@@ -36,6 +36,11 @@ yq = "latest"
 "github:halkn/mdvu" = { version = "latest", minimum_release_age = "0s" }
 
 # vcs
+# git is not in the mise registry, and conda-forge is the one prebuilt source for both macOS and
+# Linux. Its prefix also holds perl and other dependency commands, so mise starts git through a
+# launcher that puts them ahead of PATH for everything git spawns (hooks, pager, editor, aliases).
+# The OS git (apt / Xcode CLT) stays for the clone before mise exists (mise.toml).
+"conda:git" = "latest"
 gh = "latest"
 delta = "latest"
 "github:halkn/git-fz" = { version = "latest", minimum_release_age = "0s" }

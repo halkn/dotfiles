@@ -18,7 +18,8 @@
 "~/.local/bin/*" = { source = "bin/*" }
 
 # git and curl are already installed by the manual steps in README before the clone, but stay
-# declared here because it is idempotent.
+# declared here because it is idempotent. Once mise is active the shell's git is the mise one
+# (.config/mise/config.toml); this one is what the clone and anything outside mise use.
 # macOS needs none of the rest: zsh and unzip ship with the OS, and the Claude Code sandbox uses
 # Seatbelt rather than bubblewrap and socat. Its /bin/bash is too old for current
 # bash scripts, hence bash from Homebrew.
