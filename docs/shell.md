@@ -6,7 +6,7 @@
 
 shell（zsh・bash）の設定は、どのツールが欠けたマシンでもエラーなく起動する形に保つ。tool の初期化と plugin の読込は、それぞれの存在を確かめてから行う。herdr は手で起動する。`.zshrc` から自動で起動しない。起動してよい端末の判定（端末の種類・`:terminal`・入れ子）は端末ごとに外れ、外れた端末で挙動が変わるため。
 
-bash は zsh から移すかを試している段階にある。bash の設定は、bash の既定と各ツールの標準の初期化だけで組み、zsh の補完・履歴・widget を再現しない。例外は、flyline のキーを readline の emacs の既定に揃える設定だけにする（「決定と理由」）。zsh と同じ使い心地より、設定の単純さを優先する。試用中は環境変数を `.config/bash/bash_profile.bash` に複製し、`.config/zsh/.zshenv` と同時に直す。追跡外の `.zshenv.local` / `.zshrc.local` に当たるものは bash に置かず、試用中はマシン固有の値が bash に届かない。両方の shell から読む共通のファイルは作らない。最後にどちらかを消す前提で、共通化の手間がそれまでしか役に立たないため。
+bash は zsh から移している段階にあり、login shell は bash にしている。zsh は herdr の script（`herdr-*.zsh`）と bootstrap の hook が使うので残す。bash の設定は、bash の既定と各ツールの標準の初期化だけで組み、zsh の補完・履歴・widget を再現しない。例外は、flyline のキーを readline の emacs の既定に揃える設定だけにする（「決定と理由」）。zsh と同じ使い心地より、設定の単純さを優先する。試用中は環境変数を `.config/bash/bash_profile.bash` に複製し、`.config/zsh/.zshenv` と同時に直す。追跡外の `.zshenv.local` / `.zshrc.local` に当たるものは bash に置かず、試用中はマシン固有の値が bash に届かない。両方の shell から読む共通のファイルは作らない。最後にどちらかを消す前提で、共通化の手間がそれまでしか役に立たないため。
 
 独自の機能はコマンドのサブコマンドとして作り、shell が要らないものは shell の外に置く。
 

@@ -37,9 +37,10 @@
 "brew-cask:ghostty" = { os = "macos" }
 "brew-cask:font-udev-gothic-nf" = { os = "macos" }
 
-# /bin/zsh exists on both Ubuntu (via usrmerge) and macOS.
+# Absolute paths: a bare name resolves against the caller's PATH, which on a fresh Mac
+# finds /bin/bash (3.2) first. /bin/bash on Ubuntu is the usrmerge link to /usr/bin/bash.
 [bootstrap.user]
-login_shell = "/bin/zsh"
+login_shell = "{% if os() == 'macos' %}/opt/homebrew/bin/bash{% else %}/bin/bash{% endif %}"
 
 [bootstrap.repos]
 "~/.local/share/zsh/plugins/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions" }
