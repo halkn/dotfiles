@@ -26,6 +26,15 @@ alias :q='exit'
 # Ahead of the tools below, whose checks find mise-installed ones through it.
 command -v mise >/dev/null && eval "$(mise activate bash)"
 
+# bash-completion reads completions/<command>.bash under this on the first Tab.
+BASH_COMPLETION_USER_DIR=${XDG_CONFIG_HOME:-$HOME/.config}/bash
+# Homebrew's, then apt's. The script itself skips bash < 4.2 and a second load.
+# Homebrew's is read from opt/: mise's brew installer does not link a keg's etc/.
+for _bc in /opt/homebrew/opt/bash-completion@2/etc/profile.d/bash_completion.sh /etc/profile.d/bash_completion.sh; do
+  [[ -r $_bc ]] && source "$_bc" && break
+done
+unset _bc
+
 if command -v fzf >/dev/null; then
   export FZF_DEFAULT_OPTS="
     --height 60%

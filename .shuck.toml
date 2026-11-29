@@ -14,6 +14,15 @@ files = [".config/zsh/.zshenv"]
 [lint.contracts.custom.consumes]
 names = ["skip_global_compinit"]
 
+# Read by bash-completion's loader on each Tab, outside this repository.
+[[lint.contracts.custom]]
+id = "bash-completion"
+when = "always"
+files = [".config/bash/bashrc.bash"]
+
+[lint.contracts.custom.consumes]
+names = ["BASH_COMPLETION_USER_DIR"]
+
 [format]
 indent-style = "space"
 indent-width = 2

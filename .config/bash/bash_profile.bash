@@ -49,8 +49,10 @@ export LESSHISTFILE=-
 export RIPGREP_CONFIG_PATH="$XDG_CONFIG_HOME/ripgrep/config"
 
 # Prepended in reverse so XDG_BIN_HOME ends up first. The check keeps a nested
-# login shell from stacking duplicates.
-for _dir in "$CARGO_HOME/bin" "$BUN_INSTALL_BIN" "$GOPATH/bin" "$XDG_BIN_HOME"; do
+# login shell from stacking duplicates. mise bootstrap installs Homebrew packages
+# without `brew shellenv`; /opt/homebrew/bin goes ahead of /usr/bin so Homebrew's
+# git wins over Apple's.
+for _dir in /opt/homebrew/bin "$CARGO_HOME/bin" "$BUN_INSTALL_BIN" "$GOPATH/bin" "$XDG_BIN_HOME"; do
   [[ -d $_dir && ":$PATH:" != *":$_dir:"* ]] && PATH=$_dir:$PATH
 done
 unset _dir
