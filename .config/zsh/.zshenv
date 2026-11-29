@@ -73,8 +73,7 @@ path=(
   $GOPATH/bin(N-/)
   $BUN_INSTALL_BIN(N-/)
   $CARGO_HOME/bin(N-/)
-  # mise bootstrap installs Homebrew packages without `brew shellenv`. Ahead of
-  # /usr/bin so Homebrew's git wins over Apple's.
+  # Ahead of /usr/bin: Homebrew's git over Apple's (docs/shell.md).
   /opt/homebrew/bin(N-/)
   $path
 )

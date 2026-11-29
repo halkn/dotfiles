@@ -21,8 +21,7 @@
 # declared here because it is idempotent.
 # macOS needs none of the rest: zsh and unzip ship with the OS, and the Claude Code sandbox uses
 # Seatbelt rather than bubblewrap and socat. Its /bin/bash is too old for current
-# bash scripts, hence bash from Homebrew. Homebrew's git replaces Apple's because it installs
-# its bash completion where bash-completion finds it, as apt's git does.
+# bash scripts, hence bash from Homebrew. Homebrew's git replaces Apple's (docs/shell.md).
 # The casks stay off Linux: under WSL the terminal and its font belong to the Windows host.
 [bootstrap.packages]
 "apt:git" = { os = "linux" }
