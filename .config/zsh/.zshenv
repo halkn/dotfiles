@@ -28,8 +28,8 @@ export WT_ROOT
 # zsh
 skip_global_compinit=1
 
-# rumdl
-export RUMDL_CACHE_DIR=$XDG_CACHE_HOME/rumdl
+# shuck (scans skip .shuck_cache)
+export SHUCK_CACHE_DIR=.shuck_cache
 
 # uv
 export UV_CACHE_DIR=$XDG_CACHE_HOME/uv

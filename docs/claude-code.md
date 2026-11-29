@@ -68,7 +68,7 @@
   - 認証情報を持つ `.config/gh` は、塞ぐのではなく `Read` / `Edit` deny にする
 - 副作用として、塞いだパスを変える `git switch` / `git merge` は sandbox 内で失敗する。formatter も塞いだパスを書き換えられないので、`mise run fmt` は差分のあるときだけ書く形にする
 - ツールの data / state ディレクトリ（`~/.local/share`・`~/.local/state` の下）は読取だけを開ける。PATH に載るバイナリと mise の trust があり、書ければ外のシェルが、コマンド名を打つだけ・ディレクトリに入るだけで差し替えたものを実行する。副作用として、インストール系の操作と `mise trust` は sandbox 内で失敗するので、ユーザーに `!` で頼む
-- キャッシュは、sandbox の中のツールが自分で中身を作るものだけ書込を開ける。外で埋めた中身を読むだけのもの（GOMODCACHE、`CARGO_HOME` の registry）は読取だけにする。外のシェルの PATH に直接効くキャッシュ（mise の `bin_paths`）は、`env` の `MISE_CACHE_DIR` で sandbox 用に分ける。分けられない共有キャッシュ（GOCACHE・uv・bun）は外で実行されうる経路として受け入れ、それ以上隔離するなら Claude Code をコンテナなどで動かす
+- キャッシュは、sandbox の中のツールが自分で中身を作るものだけ書込を開ける。linter・formatter のキャッシュは作業ディレクトリに置き（`docs/shell.md`）、`~/.cache` に開けない。外で埋めた中身を読むだけのもの（GOMODCACHE、`CARGO_HOME` の registry）は読取だけにする。外のシェルの PATH に直接効くキャッシュ（mise の `bin_paths`）は、`env` の `MISE_CACHE_DIR` で sandbox 用に分ける。分けられない共有キャッシュ（GOCACHE・uv・bun）は外で実行されうる経路として受け入れ、それ以上隔離するなら Claude Code をコンテナなどで動かす
 - deny と `allowRead` は symlink を解決した実体パスで書く。sandbox は実体パスで判定する。そのため `~/.config` は実ディレクトリにし、中身をエントリごとに symlink にする（`mise.toml` の `[dotfiles]`）。symlink 側のパスの rule は足さない
 - 追跡されている公開設定は閉じない（`~/.config` は丸ごと開ける）。閉じるのは追跡外で認証情報を持つものだけで、`sandbox.credentials` に宣言する
 - 認証情報の閉じ方は、それを使うツールが sandbox のどちら側で動くかで決まる。外で動くツール（`gh`）の認証情報は `sandbox.credentials` で閉じる。中で動くツール（`az`）の認証情報は、閉じるとツール自身も読めないので開け、コマンドからの参照を `block-secret-read.sh` の列挙に足して塞ぐ。このリポジトリにある実体（`.config/gh`）は作業ディレクトリの中なので、`Read` / `Edit` の deny で閉じる。認証情報を渡す環境変数は `credentials.envVars` で閉じ、中のツールはトークンキャッシュで認証させる

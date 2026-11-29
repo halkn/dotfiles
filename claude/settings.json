@@ -172,8 +172,6 @@
         "~/.cache/gopls",
         "~/.cache/bun",
         "~/.cache/claude-sandbox",
-        "~/.cache/rumdl",
-        "~/.cache/shuck",
         "~/.cache/staticcheck"
       ],
       "denyWrite": [
@@ -190,8 +188,6 @@
         "~/.cache/gopls",
         "~/.cache/bun",
         "~/.cache/claude-sandbox",
-        "~/.cache/rumdl",
-        "~/.cache/shuck",
         "~/.cache/staticcheck",
         "~/.local/share/uv",
         "~/.local/share/bun",
