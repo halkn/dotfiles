@@ -56,7 +56,9 @@ for _dir in /opt/homebrew/bin "$CARGO_HOME/bin" "$BUN_INSTALL_BIN" "$GOPATH/bin"
   _path=":$PATH:"
   _path=${_path//":$_dir:"/:}
   _path=${_path#:}
-  PATH=$_dir:${_path%:}
+  _path=${_path%:}
+  # No trailing colon from an empty PATH, which would put the cwd on it.
+  PATH=$_dir${_path:+:$_path}
 done
 unset _dir _path
 
