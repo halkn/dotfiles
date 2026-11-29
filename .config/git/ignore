@@ -12,6 +12,9 @@
 # Personal scratch workspace
 .scratch/
 
+# shuck
+.shuck_cache/
+
 # claude
 **/.claude/settings.local.json
 **/.claude/.cc-writes/
