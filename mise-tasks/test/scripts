@@ -3,6 +3,11 @@
 set -uo pipefail
 
 rc=0
+# The zsh scripts under test would read the user's .zshenv, whose PATH goes
+# ahead of the stubs' PATH.
+ZDOTDIR=$(mktemp -d "${TMPDIR:-/tmp}/zdotdir.XXXXXX") || exit 1
+export ZDOTDIR
+trap 'rm -rf -- "$ZDOTDIR"' EXIT
 # The interpreter follows the extension so a test runs without an execute bit.
 for f in test/**/*_test.(zsh|sh); do
   case $f in

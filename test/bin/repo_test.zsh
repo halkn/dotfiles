@@ -49,9 +49,6 @@ check 'root (unset)' "$HOME/repos" "$(unset REPO_ROOT && repo root)"
 
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/repo-test.XXXXXX") || exit 1
 trap 'rm -rf -- "$scratch"' EXIT
-# bin/repo is a zsh script, and ~/.zshenv would put the real git ahead of the
-# stubs' PATH below.
-export ZDOTDIR=$scratch
 
 # A clone is recognised by the .git it carries. The second depth is the
 # <host>/<org>/<project>/<repo> Azure DevOps needs.
