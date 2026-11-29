@@ -3,7 +3,7 @@
 
 [lint]
 select = ["google"]
-per-file-ignores = { ".config/zsh/.zshenv" = ["S017"] }
+per-file-ignores = { ".config/zsh/.zshenv" = ["S017"], ".config/zsh/.zprofile" = ["S017"] }
 
 # A reserved variable that zsh's compinit reads at startup, invisible to a static source graph.
 [[lint.contracts.custom]]
@@ -22,6 +22,13 @@ files = [".config/bash/bashrc.bash"]
 
 [lint.contracts.custom.consumes]
 names = ["BASH_COMPLETION_USER_DIR"]
+
+# zsh reads .zshenv before .zprofile in the same login shell, with no source between them.
+[[lint.contracts.custom]]
+id = "zsh-startup-path"
+when = "always"
+files = [".config/zsh/.zprofile"]
+provides = { variables = ["dotfiles_path"] }
 
 [format]
 indent-style = "space"

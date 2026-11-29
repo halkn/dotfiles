@@ -18,9 +18,10 @@ tool の cache・state・data は XDG の各ディレクトリに置く。消え
 
 | 層 | 持つもの | 持たないもの |
 | --- | --- | --- |
-| `.config/zsh/.zshenv` | 非対話のプロセス（`bin/`・herdr の script・agent の Bash）も読む環境変数と `path` | interactive でしか使わない設定 |
+| `.config/zsh/.zshenv` | 非対話のプロセス（`bin/`・herdr の script・agent の Bash）も読む環境変数と、`path` に足すディレクトリ（`dotfiles_path`。`path` に無いものだけを足す） | interactive でしか使わない設定、`path` の並べ替え |
+| `.config/zsh/.zprofile` | login zsh で `dotfiles_path` を `path` の先頭に移すことだけ | 環境変数の値 |
 | `.config/zsh/.zshrc` | interactive zsh の基盤（history・options・completion・keybind・alias）と、tool の初期化。fzf 節の `hw` の補完 | 独自の関数 |
-| `.config/bash/bash_profile.bash`（`~/.bash_profile`） | login bash の環境変数と PATH（`.config/zsh/.zshenv` と同じ値）。最後に `bashrc.bash` を読む | interactive でしか使わない設定 |
+| `.config/bash/bash_profile.bash`（`~/.bash_profile`） | login bash の環境変数と PATH（`.config/zsh/.zshenv` と同じ値。既にあるディレクトリも先頭に移す）。最後に `bashrc.bash` を読む | interactive でしか使わない設定 |
 | `.config/bash/bashrc.bash`（`~/.bashrc`） | interactive bash の history の置き場所と、tool の標準の初期化・alias。bash-completion の読込 | 独自の関数・補完の定義・keybind（readline の emacs の既定に揃える flyline のものを除く） |
 | `.config/bash/completions/<コマンド名>.bash` | ツールが出力する補完を読む 1 行。bash-completion がそのコマンドで初めて Tab を押したときに読む | 自分で書いた補完関数・`complete` の定義。OS のパッケージが補完を入れるツール（git） |
 | `bin/repo` | clone の置き場所、list / get、create / setup（GitHub 側の設定） | herdr の知識 |
@@ -95,5 +96,6 @@ worktree は git で作り、`herdr worktree open --cwd <メイン checkout> --p
 - bash では flyline で readline を置き換え、履歴は flyline の JSONL に置く。fzf の init は flyline を読み込めなかった bash でだけ行い、fzf のキーと補完は flyline に付け替えない。付け替えは `bashrc.bash` に keybind と独自の関数を持ち込むので、flyline の履歴検索と Tab の補完で代える。flyline のキーは、readline の emacs の既定と同じ操作にする `key bind` / `key remap` だけを `bashrc.bash` に置く。readline の既定は `bind -p` で確かめ、flyline に対応する action が無い操作は割り当てない
 - flyline は mise で入れ、`bashrc.bash` は mise の installs の下にある `latest` のリンクを直接読む。起動のたびに `mise where` を呼ぶと、offline にする・起動ディレクトリの未 trust の設定を避けるといった回避が要るため。mise はパスを組み立てずに `mise where` を使うよう勧めているので、mise の更新で flyline が読み込まれなくなったら（fzf の init に落ちる）、まずインストール先のディレクトリ名とリンクを確かめる。Homebrew は WSL で入れ方が分かれ、上流の `install.sh` は `~/.bashrc` に追記するので採らない
 - bash の補完は bash-completion の遅延読込に任せ、ツールごとに `.config/bash/completions/` の 1 行のファイルを置く（`BASH_COMPLETION_USER_DIR` をその親に向ける）。起動時に何も実行せず、読むたびにツールが今の版の補完を出すため。`bashrc.bash` で起動のたびに `eval` する形（ツールが増えるほど起動が遅くなる）と、`.zshrc` の uv・bun のようにキャッシュへ書き出す形（版が変わったときに書き直す処理が要る）は採らない
-- macOS の git は Homebrew のものを使い、`/opt/homebrew/bin` を `.config/zsh/.zshenv` と `.config/bash/bash_profile.bash` の PATH で `/usr/bin` より前に置く（ディレクトリがあるときだけ）。`mise bootstrap` は `brew shellenv` を設定しないため。Homebrew の git は補完を bash-completion の探索先に置くので、Apple の git の補完ファイルを名指しせずに済む。非対話のプロセス（`bin/`・agent の Bash）の git も Homebrew のものになる。`HOMEBREW_PREFIX` は設定しない。`brew` 本体が無いマシンで、`brew` があると誤認させるため。Homebrew の prefix を使う箇所が増えたら、env の層にまとめて設定する
+- PATH の並べ替えは login shell の層（`.config/zsh/.zprofile`・`.config/bash/bash_profile.bash`）で行う。macOS の `/etc/zprofile`・`/etc/profile` が実行する `path_helper` は、`/etc/paths` のディレクトリを前に置き、受け取った PATH のディレクトリを後ろに回す。zsh ではこれが `.zshenv` の後に動くため。`.zshenv` は `path` に無いディレクトリを足すだけにし、呼び出し側（`mise exec`・venv・テストの stub）が決めた並びを崩さない。login ではない shell は並べ替えを済ませた親の PATH を受け継ぐ。`GLOBAL_RCS` を外して `path_helper` を飛ばす形（`/etc/zshrc` と `/etc/paths.d` も飛ぶ）と、`/etc` のファイルを書き換える形は採らない
+- macOS の git は Homebrew のものを使い、`/opt/homebrew/bin` を `/usr/bin` より前に置く（ディレクトリがあるときだけ）。`mise bootstrap` は `brew shellenv` を設定しないため。Homebrew の git は補完を bash-completion の探索先に置くので、Apple の git の補完ファイルを名指しせずに済む。macOS は Apple Silicon だけを対象にし、Intel の Homebrew の prefix（`/usr/local`）は扱わない。`HOMEBREW_PREFIX` は設定しない。`brew` 本体が無いマシンで、`brew` があると誤認させるため。Homebrew の prefix を使う箇所が増えたら、env の層にまとめて設定する
 - herdr の Claude Code integration（`herdr integration install claude`）は入れない。書込先の `~/.claude/` の下は `claude/` へのリンクなので、追跡している設定を herdr が書き換え、追跡しない script がリポジトリに置かれる

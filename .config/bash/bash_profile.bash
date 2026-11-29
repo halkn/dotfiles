@@ -48,13 +48,17 @@ export LESSHISTFILE=-
 
 export RIPGREP_CONFIG_PATH="$XDG_CONFIG_HOME/ripgrep/config"
 
-# Prepended in reverse so XDG_BIN_HOME ends up first. The check keeps a nested
-# login shell from stacking duplicates. /opt/homebrew/bin goes ahead of /usr/bin:
-# Homebrew's git over Apple's (docs/shell.md).
+# Prepended in reverse so XDG_BIN_HOME ends up first. Moved rather than skipped
+# when present: /etc/profile's path_helper has put inherited ones behind /usr/bin
+# (docs/shell.md).
 for _dir in /opt/homebrew/bin "$CARGO_HOME/bin" "$BUN_INSTALL_BIN" "$GOPATH/bin" "$XDG_BIN_HOME"; do
-  [[ -d $_dir && ":$PATH:" != *":$_dir:"* ]] && PATH=$_dir:$PATH
+  [[ -d $_dir ]] || continue
+  _path=":$PATH:"
+  _path=${_path//":$_dir:"/:}
+  _path=${_path#:}
+  PATH=$_dir:${_path%:}
 done
-unset _dir
+unset _dir _path
 
 # A login shell reads only this file; bashrc returns at once when not interactive.
 [[ -f ~/.bashrc ]] && source ~/.bashrc
