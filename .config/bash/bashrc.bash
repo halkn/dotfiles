@@ -65,8 +65,8 @@ fi
 # `type -t`, not `enable flyline`: a bare enable also loads a `flyline` file from `.`.
 if ((BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404)) && [[ -t 0 && -t 1 ]] &&
   [[ -o emacs || -o vi ]] && [[ $(type -t flyline) != builtin ]]; then
-  # Offline: an uninstalled tool makes mise query GitHub. $HOME: an untrusted config fails.
-  _flyline=("$(MISE_OFFLINE=1 mise -C "$HOME" where github:HalFrgrd/flyline 2>/dev/null)"/libflyline.*)
+  # mise's `latest` link, not `mise where`, which needs offline and trust workarounds.
+  _flyline=("${MISE_INSTALLS_DIR:-${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/installs}"/github-hal-frgrd-flyline/latest/libflyline.*)
   if [[ -f ${_flyline[0]} ]] && enable -f "${_flyline[0]}" flyline; then
     # The default path is under ~/Library on macOS.
     flyline history --backend flyline \
