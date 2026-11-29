@@ -21,7 +21,7 @@
 # declared here because it is idempotent.
 # macOS needs none of the rest: zsh and unzip ship with the OS, and the Claude Code sandbox uses
 # Seatbelt rather than bubblewrap and socat. Its /bin/bash is too old for current
-# bash scripts, hence bash from Homebrew.
+# bash scripts, hence bash from Homebrew. Homebrew's git replaces Apple's (docs/shell.md).
 # The casks stay off Linux: under WSL the terminal and its font belong to the Windows host.
 [bootstrap.packages]
 "apt:git" = { os = "linux" }
@@ -30,7 +30,10 @@
 "apt:unzip" = { os = "linux" }
 "apt:bubblewrap" = { os = "linux" }
 "apt:socat" = { os = "linux" }
+"apt:bash-completion" = { os = "linux" }
 "brew:bash" = { os = "macos" }
+"brew:bash-completion@2" = { os = "macos" }
+"brew:git" = { os = "macos" }
 "brew-cask:ghostty" = { os = "macos" }
 "brew-cask:font-udev-gothic-nf" = { os = "macos" }
 

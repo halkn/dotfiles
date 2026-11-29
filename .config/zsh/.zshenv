@@ -68,13 +68,16 @@ export RIPGREP_CONFIG_PATH=$XDG_CONFIG_HOME/ripgrep/config
 # path
 # ---------------------------------------------------------------------------
 typeset -U path
-path=(
+# Ordering is left to .zprofile (docs/shell.md); only the missing ones are added
+# here, so a caller's PATH keeps its order.
+dotfiles_path=(
   $XDG_BIN_HOME(N-/)
   $GOPATH/bin(N-/)
   $BUN_INSTALL_BIN(N-/)
   $CARGO_HOME/bin(N-/)
-  $path
+  /opt/homebrew/bin(N-/)
 )
+path=(${dotfiles_path:|path} $path)
 
 # ---------------------------------------------------------------------------
 # machine-local overrides (not tracked in git)
