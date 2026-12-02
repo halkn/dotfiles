@@ -4,7 +4,7 @@
   ],
   "env": {
     "MISE_PARANOID": "config",
-    "MISE_TRUSTED_CONFIG_PATHS": "~/repos/github.com/halkn/dotfiles"
+    "MISE_TRUSTED_CONFIG_PATHS": "~/repos/github.com/halkn/dotfiles:~/.local/share/worktrees/halkn/dotfiles"
   },
   "permissions": {
     "allow": [
