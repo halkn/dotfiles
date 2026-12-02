@@ -68,9 +68,9 @@
   - 認証情報を持つ `.config/gh` は、塞ぐのではなく `Read` / `Edit` deny にする
 - 副作用として、塞いだパスを変える `git switch` / `git merge` は sandbox 内で失敗する。formatter も塞いだパスを書き換えられないので、`mise run fmt` は差分のあるときだけ書く形にする
 - ツールの data / state ディレクトリ（`~/.local/share`・`~/.local/state` の下）は読取だけを開ける。PATH に載るバイナリと mise の trust があり、書ければ外のシェルが、コマンド名を打つだけ・ディレクトリに入るだけで差し替えたものを実行する。副作用として、インストール系の操作と `mise trust` は sandbox 内で失敗するので、ユーザーに `!` で頼む
-  - mise の `run`・`exec`・`install` は、trust 済みの設定でも trust を記録し直そうとして sandbox 内で失敗する。このリポジトリのセッションでは、`.claude/settings.json` の `env` の `MISE_PARANOID=config` で暗黙の trust を止め、このリポジトリのメイン checkout と `hw` の worktree（`$WT_ROOT` の下。`.claude/worktrees/` はメイン checkout の下に入る）を `MISE_TRUSTED_CONFIG_PATHS` でパスにより trust する。Claude が mise の task を使うのはこのリポジトリだけ、という前提に立ち、他のリポジトリのセッションでは `mise run` が失敗するままにする。他のリポジトリで Claude に mise の task を使わせるようになったら見直す
+  - mise の `run`・`exec`・`install` は、trust 済みの設定でも trust を記録し直そうとして sandbox 内で失敗する。このリポジトリのセッションでは、`.claude/settings.json` の `env` の `MISE_PARANOID=config` で暗黙の trust を止め、このリポジトリのメイン checkout と `hw` の worktree（`$WT_ROOT` の下。`.claude/worktrees/` はメイン checkout の下に入る）を `MISE_TRUSTED_CONFIG_PATHS` でパスにより trust する。Claude が mise を使うのはこのリポジトリだけ、という前提に立ち、他のリポジトリのセッションでは `mise run` が失敗するままにする。他のリポジトリで Claude に mise を使わせるようになったら、mise の `env` ごと `claude/settings.json` に移すかを見直す
   - 採らないもの: mise の内部向けの `__MISE_REQUIRE_EXPLICIT_TRUST`（docs に無く、予告なく変わる）。`CI`（全ての設定を trust 済みとして扱う）。`MISE_SAFE`（task を実行できない）。`mise run` の `excludedCommands` と `mise mcp`（task が sandbox の外で動く）。state ディレクトリへの書込や `MISE_STATE_DIR` の分離（sandbox の中から trust を作れる）
-- キャッシュは、sandbox の中のツールが自分で中身を作るものだけ書込を開ける。linter・formatter のキャッシュは作業ディレクトリに置き（`docs/shell.md`）、`~/.cache` に開けない。外で埋めた中身を読むだけのもの（GOMODCACHE、`CARGO_HOME` の registry）は読取だけにする。外のシェルの PATH に直接効くキャッシュ（mise の `bin_paths`）は、`env` の `MISE_CACHE_DIR` で sandbox 用に分ける。分けられない共有キャッシュ（GOCACHE・uv・bun）は外で実行されうる経路として受け入れ、それ以上隔離するなら Claude Code をコンテナなどで動かす
+- キャッシュは、sandbox の中のツールが自分で中身を作るものだけ書込を開ける。linter・formatter のキャッシュは作業ディレクトリに置き（`docs/shell.md`）、`~/.cache` に開けない。外で埋めた中身を読むだけのもの（GOMODCACHE、`CARGO_HOME` の registry）は読取だけにする。外のシェルの PATH に直接効くキャッシュ（mise の `bin_paths`）は、`.claude/settings.json` の `env` の `MISE_CACHE_DIR` で sandbox 用に分ける。Claude の Bash はスナップショットの PATH からツールを直接起動し、mise を呼ぶのはこのリポジトリで明示的に打つときだけなので、他のリポジトリのセッションには置かない（打っても `~/.cache/mise` への書込は sandbox が拒否する）。分けられない共有キャッシュ（GOCACHE・uv・bun）は外で実行されうる経路として受け入れ、それ以上隔離するなら Claude Code をコンテナなどで動かす
 - deny と `allowRead` は symlink を解決した実体パスで書く。sandbox は実体パスで判定する。そのため `~/.config` は実ディレクトリにし、中身をエントリごとに symlink にする（`mise.toml` の `[dotfiles]`）。symlink 側のパスの rule は足さない
 - 追跡されている公開設定は閉じない（`~/.config` は丸ごと開ける）。閉じるのは追跡外で認証情報を持つものだけで、`sandbox.credentials` に宣言する
 - 認証情報の閉じ方は、それを使うツールが sandbox のどちら側で動くかで決まる。外で動くツール（`gh`）の認証情報は `sandbox.credentials` で閉じる。中で動くツール（`az`）の認証情報は、閉じるとツール自身も読めないので開け、コマンドからの参照を `block-secret-read.sh` の列挙に足して塞ぐ。このリポジトリにある実体（`.config/gh`）は作業ディレクトリの中なので、`Read` / `Edit` の deny で閉じる。認証情報を渡す環境変数は `credentials.envVars` で閉じ、中のツールはトークンキャッシュで認証させる
@@ -126,7 +126,7 @@
 
 ## 置き場所
 
-- 複数のリポジトリで打つコマンドの許可は `claude/settings.json` に、このリポジトリでしか打たないものは `.claude/settings.json` に置く。sandbox の `allowRead` / `allowWrite` は、block の下ではリポジトリ側に書いても効かないので、このリポジトリでしか使わない場所も `claude/settings.json` に置く
+- 複数のリポジトリで打つコマンドの許可は `claude/settings.json` に、このリポジトリでしか打たないものは `.claude/settings.json` に置く。`env` も同じで、このリポジトリでしか動かさないツールの変数（mise）は `.claude/settings.json` に置く。sandbox の `allowRead` / `allowWrite` は、block の下ではリポジトリ側に書いても効かないので、このリポジトリでしか使わない場所も `claude/settings.json` に置く
 - このリポジトリのファイルを塞ぐ `denyWrite` と `Edit` の ask は、`.claude/settings.json` に相対パスで書く。`claude/settings.json` には clone 先の絶対パスを書かない。例外は `.config/gh` の `Read` / `Edit` deny で、他のリポジトリのセッションからも `allowRead` の `.config` で実体を開けるので `claude/settings.json` に置く
 - `autoMode` は `claude/settings.json` に置く。classifier はプロジェクト設定の `autoMode` を読まない
 - `claude/settings.json` は public repo にある。仕事用のインフラ情報（組織名・内部ホスト名）は `autoMode.environment` に書かず、追跡外の managed settings に置く
