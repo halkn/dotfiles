@@ -28,7 +28,7 @@
 | git の `pre-push` hook | 実際に更新される ref を見るので、コマンドの書き方に左右されない | リモートの ref を消す・書き換える push の拒否 |
 | GitHub の ruleset | サーバーが強制する | main の最終保証 |
 
-- 確実に止めたい読取・書込は、Bash（sandbox）と Read / Edit / Write tool（`permissions`）の両方の経路を塞ぐ。`Read` deny と `Edit` deny は sandbox の読取・書込の制限にも合流するので、両方に効く 1 箇所に書き、`denyRead` / `denyWrite` に重ねない。どこに置かれても閉じたい認証情報のファイル名（`.env`・鍵）は `Read` deny に、ホーム全体は `blockReadsOutsideWorkingDirectories` に、鍵の置き場所（`~/.ssh`・`~/.gnupg`）と `.config/gh` は `Edit` deny に置く
+- 確実に止めたい読取・書込は、Bash（sandbox）と Read / Edit / Write tool（`permissions`）の両方の経路を塞ぐ。`Read` deny と `Edit` deny は sandbox の読取・書込の制限にも合流するので、両方に効く 1 箇所に書き、`denyRead` / `denyWrite` に重ねない。ホームの下のどこに置かれても閉じたい認証情報のファイル名（`.env`・鍵）は `Read` deny に、ホーム全体は `blockReadsOutsideWorkingDirectories` に、鍵の置き場所（`~/.ssh`・`~/.gnupg`）と `.config/gh` は `Edit` deny に置く
 - `autoMode` に足すルールは、ユーザーが対象を名指しして指示すれば通してよいもの（Snowflake の破壊的 DDL）を `soft_deny` に、指示があっても越えない境界（個人と仕事の間の転送）を `hard_deny` に置く。既定ルール（`claude auto-mode defaults`）が既に覆う範囲は書かず、差分だけを書く。`environment` には環境の事実だけを書き、ルールと同じ禁止を繰り返さない
 - auto モードでは、全ての shell コマンドを classifier に通す（`autoMode.classifyAllShell`）。allow のパターンは、想定していない引数や script のパスまで通すため。`permissions.allow` の Bash ルールは他のモードに切り替えたときの予備になるので、確認なしで通っても安全な read-only の形だけを、サブコマンドまで明示して書く。組込みの read-only コマンドは全モードで確認なしに通るので、allow に書かない
 - `sandbox.autoAllowBashIfSandboxed` は `true` にしない。`true` は、server の審査が無いセッションと他のモードで、sandbox 内のコマンドを確認も classifier も通さずに走らせる。sandbox は作業ディレクトリの中の破壊的な書込や、classifier が文脈で止める操作（`soft_deny`）を閉じないので、モードやセッションの種類で審査が黙って外れる
@@ -72,10 +72,10 @@
 - deny と `allowRead` は symlink を解決した実体パスで書く。sandbox は実体パスで判定する。そのため `~/.config` は実ディレクトリにし、中身をエントリごとに symlink にする（`mise.toml` の `[dotfiles]`）。symlink 側のパスの rule は足さない
 - 追跡されている公開設定は閉じない（`~/.config` は丸ごと開ける）。閉じるのは追跡外で認証情報を持つものだけで、`sandbox.credentials` に宣言する
 - 認証情報の閉じ方は、それを使うツールが sandbox のどちら側で動くかで決まる。外で動くツール（`gh`）の認証情報は `sandbox.credentials` で閉じる。中で動くツール（`az`）の認証情報は、閉じるとツール自身も読めないので開け、コマンドからの参照を `block-secret-read.sh` の列挙に足して塞ぐ。このリポジトリにある実体（`.config/gh`）は作業ディレクトリの中なので、`Read` / `Edit` の deny で閉じる。認証情報を渡す環境変数は `credentials.envVars` で閉じ、中のツールはトークンキャッシュで認証させる
-- 認証情報のファイル名の `Read` deny は、`//**/` と `~/**/` の両方を起点にして書く。`//**/` は Read tool と macOS の sandbox でファイルシステム全体を覆う。Linux / WSL の sandbox は、パスの最初のディレクトリ名より前の wildcard を扱わずに `//**/` の entry を読み飛ばすので、Bash には `~/**/` で効かせる。`*.pem` は、全体にすると OS の CA バンドルも塞ぎ、sandbox 内の TLS 接続が全て失敗するので、`~/**/` だけで書く
-  - Linux / WSL の Bash では、ホームの外（`/tmp`、WSL の `/mnt`）は覆わない。Linux / WSL の sandbox は glob を Bash コマンドごとにファイルシステムを走査して展開するので、起点はホームより広げない
+- 認証情報のファイル名の `Read` deny は `~/**/` を起点に書く。Linux / WSL の sandbox は、パスの最初のディレクトリ名より前の wildcard を扱わず、`//**/` の entry は何も塞がない。`*.pem` は、全体にすると OS の CA バンドルも塞ぎ、sandbox 内の TLS 接続が全て失敗するので、どのみち `~/` の下に限る
+  - ホームの外（`/tmp`、macOS の外部ボリューム、WSL の `/mnt`）は覆わない。プロジェクトはホームの下でだけ開く。Linux / WSL の sandbox は glob を Bash コマンドごとにファイルシステムを走査して展開するので、起点はホームより広げない
   - Linux / WSL の Bash では、展開はコマンドの開始時なので、同じコマンドの中で現れたファイル（`git checkout <branch> && cat .env`、展開・コピーした直後の読取）も塞がない。このファイル名の deny を、Linux / WSL の Bash に対する完全な境界として扱わない
-  - 採らないもの: 作業ディレクトリからの相対パス（`Read(**/.env)`）。走査は作業ディレクトリだけになるが、sandbox への渡り方が docs に無く、`/add-dir` で足したディレクトリと `allowRead` の下を覆わない。ホームの外を最上位のディレクトリごとに足す形（`//tmp/**/.env`）。`/mnt` の走査は Windows 側のドライブ全体に及ぶ
+  - 採らないもの: 作業ディレクトリからの相対パス（`Read(**/.env)`）。走査は作業ディレクトリだけになるが、sandbox への渡り方が docs に無く、`/add-dir` で足したディレクトリと `allowRead` の下を覆わない。ホームの外を最上位のディレクトリごとに足す形（`//tmp/**/.env`）。`/mnt` の走査は Windows 側のドライブ全体に及ぶ。`//**/` を `~/**/` と併記する形。Read tool と macOS の sandbox ではホームの外も覆うが、ホームの外でプロジェクトを開かないので得るものが少なく、Linux / WSL では効かない entry として警告に並ぶ。ホームの外のプロジェクトを開くようになったら見直す
   - `/doctor` の「Glob patterns in sandbox settings are not fully supported on Linux and WSL」は、Linux で効く `~/**/` の形も含め、wildcard を含む `Read` / `Edit` rule を全て数える。この警告の件数を、効いていない rule の数として扱わない
 - `excludedCommands` のコマンドは sandbox の外で動き、読取制限も `credentials` も効かない。除外は sandbox 内で動かないもの（`gh`）と、git のネットワークや認証を使うサブコマンドだけを足す。送信先の制限を迂回する経路になるもの（`az *`）と、作業ツリーを書き換えるもの（`pull`・`submodule`）は除外しない。git を丸ごと除外しないのは、`-c`・alias・hook で任意のコマンドを外で動かせるため。除外は裸のコマンド（と `2>&1`）でだけ保たれる前提に立ち、それ以外の形は `block-piped-excluded.sh` が拒否する。除外を変えたら、その列挙も合わせる
 - `allowRead` には、ツールが Bash から読む場所を足す（`[dotfiles]` の配置先、`[bootstrap.repos]` の clone 先、nvim のプラグインの置き場所）。リポジトリ側の `additionalDirectories` は block の下で効かないので、ユーザー設定に置く。減らしたら `mise run lint` を通す。設定を読めなくなったツールは、エラーを出さずに既定値で動くことが多い
