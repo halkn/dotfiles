@@ -3,11 +3,18 @@
     "**/.config/herdr/plugins/github*/**"
   ],
   "env": {
+    "MISE_CACHE_DIR": "~/.cache/claude-sandbox/mise",
     "MISE_PARANOID": "config",
     "MISE_TRUSTED_CONFIG_PATHS": "~/repos/github.com/halkn/dotfiles"
   },
   "permissions": {
     "allow": [
+      "Bash(mise tasks)",
+      "Bash(mise tasks ls *)",
+      "Bash(mise tasks info *)",
+      "Bash(mise tasks deps *)",
+      "Bash(mise task info*)",
+      "Bash(mise config explain*)",
       "Bash(mise bootstrap status*)",
       "Bash(mise bootstrap plan*)",
       "Bash(mise bootstrap --dry-run*)",
