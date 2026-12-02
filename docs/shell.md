@@ -69,11 +69,12 @@ tool の cache・state・data は XDG の各ディレクトリに置く。消え
 
 worktree は git で作り、`herdr worktree open --cwd <メイン checkout> --path <path>` で開く。herdr 標準の `new_worktree` はキーを外す（`config.toml`）。
 
-`$WT_ROOT` の場所を変えるときは、次の 3 箇所を揃える。
+`$WT_ROOT` の場所を変えるときは、次の箇所を揃える。
 
 - `.config/zsh/.zshenv` と `.config/bash/bash_profile.bash` の `$WT_ROOT`
 - `.config/herdr/config.toml` の `[worktrees] directory`
 - `bin/hw` の既定値（`$WT_ROOT` が未設定のときに使われる）
+- `.claude/settings.json` の `MISE_TRUSTED_CONFIG_PATHS`（`$WT_ROOT` の既定値の下の、このリポジトリの worktree を書いている）
 
 ## テスト
 
