@@ -23,6 +23,7 @@
 
 - 版で変わる仕様（Claude Code の設定・CLI のフラグ・API・Snowflake や dbt の機能）と、その版・価格・制限値・非推奨を名指しするときは、知っている名前でも公式 docs か `--help` を引いてから書く。数か月で変わるため。web を検索するときは、検索語にユーザーの表記をそのまま含める。commit や PR に残した実測で代えられるのは、記録された版が現行と一致するときだけ
 - ツールの設定を変える・新しい版に追従するときは、変更の前に公式 docs の該当ページを読み、変更点に加えて、docs から見て直すべき点と、新機能で置き換えられる既存の設定も挙げる。`--help` とリリースノートからは変わった箇所しか分からない
+- ツールの不具合への回避策を提案する前に、公式 docs の設定・セキュリティの頁を読み、docs にある手段を先に挙げる。ソースや内部変数で見つけた手段は、docs の手段と並べて比べる。docs に無い手段は予告なく変わる
 - 仕様に由来する表や定数（プロトコルの符号表など）は記憶で書かず、一次資料か既存の実装から取り出して照合する。記憶の誤りは一部の項目にだけ混ざり、見た目では気付けない
 - 答えがユーザーの環境の書かれていない事実に依存するときは、推測で埋めず、聞くか分岐ごとに書く。github.com/halkn には試作のまま使っていないリポジトリもあるので、リポジトリがあることを使っている根拠にしない
 - 分類や整理を示すときは、出所（特定の文献・慣行か、その場の整理か）を添える。1 つの軸に複数の観点が混ざっていたら軸を分ける。混ざった分類は項目の抜けと重複を隠す
@@ -68,12 +69,16 @@ macOS / WSL の端末で、この dotfiles の sandbox・hook・ツールが効�
 
 - 検索は `rg`。値の確認は `jq` / `yq`、YAML 構文は `ryl`
 - `allowedDomains` にある docs は `curl` で取得して `rg` で原文を確かめる。それ以外は WebFetch
-  - Bash に `allowed_domains` を付けない（`strictAllowlist` で拒否される）。allowlist に無いホストへの通信が要るコマンドは、`!` での実行を頼む
+  - Bash に `allowed_domains` を付けない（`strictAllowlist` で拒否される）
 - Bash は作業ディレクトリの中で動かす。作業ディレクトリの外のパスを書いた Bash と、sandbox の外で動くコマンドの追えない展開は、auto モードでも `blockReadsOutsideWorkingDirectories` の確認になる
   - ファイルの書き換えは Edit / Write tool で行う。ハーネスは auto モードで Bash での書き換えを勧めるが、それが確認の主な原因になっている
   - `~/.claude` の skills・plugins・agents・commands・rules は Read tool で読む。Bash で読むと確認になる
   - 他のリポジトリでは `~/.claude/CLAUDE.md`・`settings.json` を Read でも読めない。CLAUDE.md は会話に読み込まれた本文を使い、settings.json が要るなら halkn/dotfiles のセッションに引き継ぐ
   - 上流のソースは `gh api -H 'Accept: application/vnd.github.raw' 'repos/<o>/<r>/contents/<path>?ref=<版>'` で読む
+    - 大きなファイルの中を探すときは raw を使わず、`gh api 'repos/<o>/<r>/contents/<path>?ref=<版>' --jq '.content | @base64d | split("\n") | to_entries[] | select(.value | test("<re>")) | "\(.key+1): \(.value)"'` で行番号付きに絞る。raw の大きな出力は tool-results に退避され、Bash から読めない
   - 手元にある他のリポジトリの clone（`~/repos` の下）は、読む前に `/add-dir` を頼む。`~/.local/share` のインストール先は Bash で読み、確認を受け入れる
 - `gh` の全サブコマンド（読取を含む）と git の push・fetch・clone・ls-remote は、他のコマンドとパイプ・`;`・`&&`・ループで繋がず単体で打ち、出力は `--jq` で絞る。`git pull` は `git fetch` と `git merge` に分ける
-- sandbox・`blockReadsOutsideWorkingDirectories` の拒否と依存の取得（`mise install` など）は、`/add-dir` か `!` での実行をユーザーに頼む。ただし PATH に載るバイナリやプラグインを置く data ディレクトリ（`~/.local/share` など）は `/add-dir` に出さない（sandbox の書込まで開く）。hook・`pre-push` の拒否は、メッセージに従って自分で直す
+- sandbox・`blockReadsOutsideWorkingDirectories` の拒否、allowlist に無いホストへの通信、依存の取得（`mise install` など）は、`/add-dir` か `!` での実行をユーザーに頼む
+  - `!` は、そのまま貼れる `! <command>` の 1 行で示す
+  - PATH に載るバイナリやプラグインを置く data ディレクトリ（`~/.local/share` など）は `/add-dir` に出さない（sandbox の書込まで開く）
+- hook・`pre-push` の拒否は、メッセージに従って自分で直す
