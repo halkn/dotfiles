@@ -2,6 +2,10 @@
   "claudeMdExcludes": [
     "**/.config/herdr/plugins/github*/**"
   ],
+  "env": {
+    "MISE_PARANOID": "config",
+    "MISE_TRUSTED_CONFIG_PATHS": "~/repos/github.com/halkn/dotfiles:~/.local/share/worktrees/halkn/dotfiles"
+  },
   "permissions": {
     "allow": [
       "Bash(mise bootstrap status*)",
