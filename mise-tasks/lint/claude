@@ -7,7 +7,15 @@ rc=0
 
 # ~/.claude/hooks links to claude/hooks. The git mode decides, not the worktree bit: a checkout,
 # CI's included, restores only what was committed.
-names="$(jq -r '.. | .command? | strings | scan("~/\\.claude/hooks/([A-Za-z0-9._-]+)")[]' claude/settings.json | sort -u)" || exit 1
+hook='~/\.claude/hooks/([A-Za-z0-9._-]+)'
+names="$(jq -r --arg re "$hook" '.hooks // {} | .. | .command? | strings | scan($re)[]' claude/settings.json | sort -u)" || exit 1
+# A command in another form would leave its script unchecked while lint passes.
+unmatched="$(jq -r --arg re "$hook" '.hooks // {} | .. | .command? | strings | select(test($re) | not)' claude/settings.json)" || exit 1
+while IFS= read -r cmd; do
+  [[ -n $cmd ]] || continue
+  printf 'claude/settings.json: hook の command から ~/.claude/hooks/<name> を取り出せず、実行ビットを検査できない。~/.claude/hooks/<name> の形で参照する: %s\n' "$cmd" >&2
+  rc=1
+done <<<"$unmatched"
 while IFS= read -r name; do
   [[ -n $name ]] || continue
   f="claude/hooks/$name"
@@ -21,7 +29,7 @@ while IFS= read -r name; do
   elif [[ -z $mode ]]; then
     why='git で追跡されていない。git add する'
   else
-    why="git のモードが $mode。git add で実行ビットを index に反映する"
+    why="git のモードが $mode。git update-index --chmod=+x -- $f で実行ビットを index に反映する"
   fi
   printf '%s: claude/settings.json の hook が参照しているが、%s\n' "$f" "$why" >&2
   rc=1
