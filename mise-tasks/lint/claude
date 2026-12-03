@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Claude Code の hook の存在と CLAUDE.md の不在の検査"
+#MISE description="Claude Code の hook の存在・実行ビットと CLAUDE.md の不在の検査"
 #MISE hide=true
 set -uo pipefail
 
@@ -12,18 +12,22 @@ names="$(jq -r --arg re "$hook" '.hooks // {} | .. | .command? | strings | scan(
 unmatched="$(jq -r --arg re "$hook" '.hooks // {} | .. | .command? | strings | select(test($re) | not)' claude/settings.json)" || exit 1
 while IFS= read -r cmd; do
   [[ -n $cmd ]] || continue
-  printf 'claude/settings.json: hook の command から ~/.claude/hooks/<name> を取り出せず、存在を検査できない。~/.claude/hooks/<name> の形で参照する: %s\n' "$cmd" >&2
+  printf 'claude/settings.json: hook の command から ~/.claude/hooks/<name> を取り出せず、存在と実行ビットを検査できない。~/.claude/hooks/<name> の形で参照する: %s\n' "$cmd" >&2
   rc=1
 done <<<"$unmatched"
 while IFS= read -r name; do
   [[ -n $name ]] || continue
   f="claude/hooks/$name"
-  # lint:exec checks the bit, but only of tracked files.
-  [[ -e $f && -n "$(git ls-files -- "$f")" ]] && continue
+  # The wrapper tests -x whatever the file holds, while lint:exec asks for the bit only after a #!
+  # and skips symlinks.
+  mode="$(git ls-files -s -- "$f" | cut -d' ' -f1)"
+  [[ $mode == 100755 ]] && continue
   if [[ ! -e $f ]]; then
     why='ファイルが無い'
-  else
+  elif [[ -z $mode ]]; then
     why='git で追跡されていない。git add する'
+  else
+    why="git のモードが ${mode}。#! で始まる通常のファイルにする（実行ビットの直し方は lint:exec が示す）"
   fi
   printf '%s: claude/settings.json の hook が参照しているが、%s\n' "$f" "$why" >&2
   rc=1
