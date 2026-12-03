@@ -55,6 +55,7 @@
 - `WebFetch` の allow は書かない。auto モードでは allow が無くても通り、残る効果は確認を出すモード向けと sandbox の送信先への暗黙の合流だけになる。docs を原文で読む経路は `network.allowedDomains` で明示的に開ける
 - パターンは、実際に打たれる形を確かめてから書く。オプションは `--opt=value` の形も併記する
 - subagent に委譲するかどうかはハーネスの既定に任せ、CLAUDE.md にも設定の上限（同時実行数・入れ子の深さ）にも置かない
+- model を指定せずに起動した subagent は sonnet で動かす（`CLAUDE_CODE_SUBAGENT_MODEL`）。調査・検索の下請けに親と同じ上位の model は要らない。呼び出し側や agent 定義が model を指定したときはそちらが優先されるので、上位の model が要る subagent はそこで指定する。`CLAUDE_CODE_SUBAGENT_MODEL_FORCE` は使わない。既定で軽い model に下げている subagent（web-fetch）まで引き上げてしまう
 
 ## sandbox の基準
 
