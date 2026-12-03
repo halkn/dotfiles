@@ -3,7 +3,7 @@
     "**/.config/herdr/plugins/github*/**"
   ],
   "env": {
-    "MISE_CACHE_DIR": "~/.cache/claude-sandbox/mise",
+    "MISE_CACHE_DIR": ".mise_cache",
     "MISE_PARANOID": "config",
     "MISE_TRUSTED_CONFIG_PATHS": "~/repos/github.com/halkn/dotfiles:~/.local/share/worktrees/halkn/dotfiles"
   },
