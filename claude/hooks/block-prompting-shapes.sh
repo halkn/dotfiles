@@ -44,8 +44,9 @@ def jq_code: reduce (explode[] | [.] | implode) as $c ({o: "", st: [0], esc: fal
        else . end)
       | .o += $c
     end) | .o;
-(.tool_input.command // "" | gsub("\u0000"; ""))
-| ., strip(true), strip(false), (if test("\\A\\s*gh\\s") then jq_prog | jq_code | gsub("\\bas\\s+\\["; "as (") else "" end)
+(.cwd // "" | gsub("\u0000"; "")) as $cwd
+| (.tool_input.command // "" | gsub("\u0000"; ""))
+| ., strip(true), strip(false), (if test("\\A\\s*gh\\s") then jq_prog | jq_code | gsub("\\bas\\s+\\["; "as (") else "" end), $cwd
 | ., "\u0000"
 JQ
 {
@@ -53,6 +54,7 @@ JQ
   IFS= read -r -d '' unquoted
   IFS= read -r -d '' unquoted_single
   IFS= read -r -d '' jq_code
+  IFS= read -r -d '' cwd
 } < <(jq -j "${split}")
 
 s='[[:space:]]'
@@ -110,5 +112,180 @@ if [[ "${unquoted}" =~ ${bare_gh} ]] && [[ "${unquoted}" =~ ${jq_flag} ]]; then
 複数の値は文字列補間（`.[] | "\(.a)\t\(.b)"`）で並べ、配列の要素をまとめるときは `.x | map(.name) | join(",")` を使ってください。添字（`.x[0]`・`.[]`）はそのまま使えます。'
   fi
 fi
+
+# git switch / checkout / merge / restore that write a path under the sandbox denyWrite of the
+# repo's .claude/settings.json fail halfway inside the sandbox and leave the work tree mixed. The
+# paths differ per repo and that file is their source, so a repo without it is left alone. A shape
+# whose target this cannot work out (quoted or expanded words, an unknown ref, --orphan, --patch)
+# is let through to the sandbox failure, since refusing it would leave no way to approve it.
+git_write="(^|[;&|({${nl}]|(then|do|else)${s})${s}*git${s}+(switch|checkout|merge|restore)(${s}|$)"
+if ! [[ "${unquoted}" =~ ${git_write} ]] || [ -z "${cwd}" ]; then
+  exit 0
+fi
+top=$(git -C "${cwd}" rev-parse --show-toplevel 2>/dev/null) || exit 0
+[ -f "${top}/.claude/settings.json" ] || exit 0
+denied=()
+while IFS= read -r d; do
+  [ -n "${d}" ] && denied+=("${d%/}")
+done < <(jq -r '.sandbox.filesystem.denyWrite[]? | strings | select(test("^(\\./)?[^/~.]")) | sub("^\\./"; "")' \
+  "${top}/.claude/settings.json" 2>/dev/null || true)
+[ "${#denied[@]}" -gt 0 ] || exit 0
+
+commit_of() {
+  local ref=$1
+  [ "${ref}" = - ] && ref='@{-1}'
+  git -C "${cwd}" rev-parse --verify --quiet "${ref}^{commit}" 2>/dev/null
+}
+# The remote-tracking branch that `git switch <name>` and `git checkout <name>` would start from.
+remote_of() {
+  local refs
+  refs=$(git -C "${cwd}" for-each-ref --format='%(objectname)' "refs/remotes/*/$1" 2>/dev/null) || return 1
+  [ -n "${refs}" ] && [ "${refs}" = "${refs%%"${nl}"*}" ] && printf '%s\n' "${refs}"
+}
+hit=''
+# under_denied <file>...: set hit to the first repo-relative file under a denied path.
+under_denied() {
+  local f d
+  for f in "$@"; do
+    for d in "${denied[@]}"; do
+      if [ "${f}" = "${d}" ] || [ "${f#"${d}"/}" != "${f}" ]; then
+        hit=${f}
+        return 0
+      fi
+    done
+  done
+  return 1
+}
+# diff_hits <git diff args>...: whether the files the diff names reach a denied path.
+diff_hits() {
+  local files
+  files=$(git -C "${cwd}" diff --name-only --no-relative "$@" 2>/dev/null) || return 1
+  [ -n "${files}" ] || return 1
+  local IFS=${nl}
+  # shellcheck disable=SC2086 # one file per line
+  under_denied ${files}
+}
+# writes_denied <sub> <args>...: whether `git <sub> <args>` writes under a denied path. skip is
+# set by an option that takes the next word as its value, to `source` for restore's tree.
+writes_denied() {
+  local sub=$1 a create='' staged='' worktree='' source='' dd='' skip=''
+  local -a pos=() paths=()
+  shift
+  for a in "$@"; do
+    if [ -n "${skip}" ]; then
+      [ "${skip}" = source ] && source=${a}
+      skip=''
+      continue
+    fi
+    if [ -n "${dd}" ]; then
+      paths+=("${a}")
+      continue
+    fi
+    case "${sub}:${a}" in
+      *:--) dd=1 ;;
+      *:--orphan* | *:-p | *:--patch | *:--pathspec-from-file* | merge:--abort | merge:--continue | merge:--quit | merge:--skip)
+        return 1
+        ;;
+      switch:-c | switch:-C | switch:--create | switch:--force-create | checkout:-b | checkout:-B)
+        create=1 skip=1
+        ;;
+      switch:-[cC]?* | switch:--create=* | switch:--force-create=* | checkout:-[bB]?*) create=1 ;;
+      merge:-m | merge:-F | merge:-s | merge:-X | merge:--file | merge:--strategy | merge:--strategy-option | merge:--into-name)
+        skip=1
+        ;;
+      restore:-s | restore:--source) skip=source ;;
+      restore:--source=*) source=${a#--source=} ;;
+      restore:-s?*) source=${a#-s} ;;
+      restore:--staged) staged=1 ;;
+      restore:--worktree) worktree=1 ;;
+      restore:-[SW]*)
+        [[ "${a}" == *S* ]] && staged=1
+        [[ "${a}" == *W* ]] && worktree=1
+        ;;
+      *:-?*) ;;
+      *) pos+=("${a}") ;;
+    esac
+  done
+  local c
+  case "${sub}" in
+    merge)
+      [ "${#pos[@]}" -gt 0 ] || return 1
+      for a in "${pos[@]}"; do
+        c=$(commit_of "${a}") || return 1
+        diff_hits "HEAD...${c}" -- "${denied[@]/#/:(top)}" && return 0
+      done
+      return 1
+      ;;
+    restore)
+      [ -n "${staged}" ] && [ -z "${worktree}" ] && return 1
+      paths=(${pos[@]+"${pos[@]}"} ${paths[@]+"${paths[@]}"})
+      [ "${#paths[@]}" -gt 0 ] || return 1
+      if [ -n "${source}" ]; then
+        c=$(commit_of "${source}") || return 1
+        diff_hits "${c}" -- "${paths[@]}"
+      else
+        diff_hits -- "${paths[@]}"
+      fi
+      return
+      ;;
+  esac
+  # switch / checkout: a ref to move to, or for checkout, paths to check out from a tree or the index.
+  if [ "${sub}" = checkout ] && [ -n "${dd}" ]; then
+    [ "${#paths[@]}" -gt 0 ] || return 1
+    case "${#pos[@]}" in
+      0) diff_hits -- "${paths[@]}" ;;
+      1) c=$(commit_of "${pos[0]}") && diff_hits "${c}" -- "${paths[@]}" ;;
+      *) return 1 ;;
+    esac
+    return
+  fi
+  [ "${#pos[@]}" -gt 0 ] || return 1
+  if c=$(commit_of "${pos[0]}"); then
+    if [ "${sub}" = checkout ] && [ "${#pos[@]}" -gt 1 ]; then
+      diff_hits "${c}" -- "${pos[@]:1}"
+      return
+    fi
+  elif [ -z "${create}" ] && c=$(remote_of "${pos[0]}"); then
+    :
+  elif [ "${sub}" = checkout ] && [ -z "${create}" ]; then
+    diff_hits -- "${pos[@]}"
+    return
+  else
+    return 1
+  fi
+  diff_hits HEAD "${c}" -- "${denied[@]/#/:(top)}"
+}
+
+# Quoted strings are emptied in `unquoted`, so a word holding one is an undeterminable target.
+separator='[;&|(){}]'
+segments=${unquoted//>&/>}
+segments=${segments//${separator}/${nl}}
+while IFS= read -r seg; do
+  read -ra words <<<"${seg}"
+  while [ "${#words[@]}" -gt 0 ] && [[ "${words[0]}" =~ ^(then|do|else)$ ]]; do
+    words=("${words[@]:1}")
+  done
+  [ "${#words[@]}" -ge 2 ] && [ "${words[0]}" = git ] || continue
+  [[ "${words[1]}" =~ ^(switch|checkout|merge|restore)$ ]] || continue
+  args=()
+  redirect=''
+  for w in "${words[@]:2}"; do
+    if [ -n "${redirect}" ]; then
+      redirect=''
+      continue
+    fi
+    case "${w}" in
+      *\'* | *\"* | *\$* | *\`* | *\\* | ~*) continue 2 ;;
+      *[\<\>]) redirect=1 ;;
+      *[\<\>]*) ;;
+      *) args+=("${w}") ;;
+    esac
+  done
+  if writes_denied "${words[1]}" ${args[@]+"${args[@]}"}; then
+    refuse "sandbox の denyWrite で塞いだパス（\`${hit}\`）を書き換えるため止めました。sandbox の中では途中まで進んで失敗し、作業ツリーが新旧混在になります。
+ユーザーに次の 1 行を頼んでください:
+! git ${words[1]}${args[@]+ ${args[*]}}"
+  fi
+done <<<"${segments}"
 
 exit 0

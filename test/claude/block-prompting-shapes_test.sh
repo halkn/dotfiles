@@ -91,5 +91,90 @@ expect 0 "jq '[.a, .b]' x.json"
 expect 0 "rg -n \"--jq '[.a]'\" docs/claude-code.md"
 expect 0 'echo ok'
 
+# git commands that would rewrite a path under the repo's sandbox denyWrite.
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/shapes.XXXXXX") || exit 1
+trap 'rm -rf -- "$tmp"' EXIT
+# A failed init must not let the git commands below reach the repo that holds $TMPDIR.
+export GIT_CEILING_DIRECTORIES=$tmp
+g() { git -C "$repo" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
+# expect_in <dir> <exit code> <command>
+expect_in() {
+  local got
+  jq -n --arg c "$3" --arg d "$1" '{cwd: $d, tool_input: {command: $c}}' \
+    | bash "$hooks/block-prompting-shapes.sh" >/dev/null 2>&1
+  got=$?
+  if [ "$got" -ne "$2" ]; then
+    printf 'FAIL block-prompting-shapes.sh: want %s, got %s in %s: %.80s\n' "$2" "$got" "${1#"$tmp"/}" "$3" >&2
+    rc=1
+  fi
+}
+# make_repo <dir>: main; main2 changes claude/; feat changes claude/; feat2 is feat plus other/;
+# origin/rfeat is main. HEAD is feat, with @{-1} main and claude/a modified in the work tree.
+make_repo() {
+  repo=$1
+  mkdir -p "$repo/claude" "$repo/other"
+  # The template's sample hooks land in .git/hooks, which the Claude Code sandbox refuses to write.
+  g init -q -b main --template= || {
+    echo "FAIL block-prompting-shapes.sh: git init $repo" >&2
+    exit 1
+  }
+  echo a >"$repo/claude/a"
+  echo x >"$repo/other/x"
+  g add -A && g commit -qm init
+  g switch -qc main2 && echo b >"$repo/claude/b" && g add -A && g commit -qm main2
+  g switch -q main && g switch -qc feat && echo a2 >"$repo/claude/a" && g commit -qam feat
+  g switch -qc feat2 && echo x2 >"$repo/other/x" && g commit -qam feat2
+  g update-ref refs/remotes/origin/rfeat main
+  g switch -q main && g switch -q feat
+  echo dirty >"$repo/claude/a"
+}
+make_repo "$tmp/r"
+mkdir -p "$tmp/r/.claude"
+printf '%s\n' '{"sandbox": {"filesystem": {"denyWrite": ["./claude", "./.config/git"]}}}' >"$tmp/r/.claude/settings.json"
+make_repo "$tmp/n"
+r=$tmp/r
+
+expect_in "$r" 2 'git switch main'
+expect_in "$r" 2 'git checkout main'
+expect_in "$r" 2 'git switch -c new main'
+expect_in "$r" 2 'git checkout -b new main'
+expect_in "$r" 2 'git switch -'
+expect_in "$r" 2 'git switch rfeat'
+expect_in "$r" 2 'git status && git switch main'
+expect_in "$r/other" 2 'git switch main'
+expect_in "$r" 2 'git merge main2'
+expect_in "$r" 2 'git merge --no-ff main2'
+expect_in "$r" 2 'git checkout -- claude/a'
+expect_in "$r" 2 'git checkout claude/a'
+expect_in "$r" 2 'git checkout main -- claude/a'
+expect_in "$r" 2 'git restore claude/a'
+expect_in "$r" 2 'git restore .'
+expect_in "$r" 2 'git restore --source=main2 claude'
+expect_in "$r" 2 'git restore -s main2 claude'
+
+expect_in "$r" 0 'git switch feat2'
+expect_in "$r" 0 'git switch -c new'
+expect_in "$r" 0 'git switch nonexistent'
+expect_in "$r" 0 'git merge main'
+expect_in "$r" 0 'git merge feat2'
+expect_in "$r" 0 'git checkout main -- other/x'
+expect_in "$r" 0 'git restore other/x'
+expect_in "$r" 0 'git restore --staged claude/a'
+expect_in "$r" 0 'git -C sub switch main'
+expect_in "$r" 0 "git commit -m 'git switch main'"
+expect_in "$r" 0 'git log main'
+expect_in "$tmp/n" 0 'git switch main'
+expect_in "$tmp/n" 0 'git restore claude/a'
+
+msg=$(jq -n --arg d "$r" '{cwd: $d, tool_input: {command: "git status && git switch main 2>&1"}}' \
+  | bash "$hooks/block-prompting-shapes.sh" 2>&1 >/dev/null)
+case $msg in
+  *"! git switch main${nl}"* | *'! git switch main') ;;
+  *)
+    printf 'FAIL block-prompting-shapes.sh: the refusal does not show `! git switch main`: %s\n' "$msg" >&2
+    rc=1
+    ;;
+esac
+
 [ "$rc" -eq 0 ] && echo 'block-prompting-shapes_test: ok'
 exit $rc
