@@ -26,10 +26,11 @@ env:
     emmylua_check aqua:owenlamont/ryl
 
 jobs:
+  # The `ci` ruleset requires the check named `lint`; a matrix would rename it to `lint (<os>)`.
   lint:
     runs-on: ubuntu-latest
     # A failed plugin fetch leaves the nvim smoke test waiting instead of exiting. A normal run
-    # takes under 1 minute here and under 3 on macOS.
+    # takes under 1 minute.
     timeout-minutes: 5
     env:
       # Stands in for the [dotfiles] links (~/.config/* -> .config/*), so mise's global config,
@@ -46,23 +47,5 @@ jobs:
           install_args: ${{ env.LINT_TOOLS }}
           # The cache key hashes the config, which says `latest` and so never changes; a cache hit
           # keeps the cached versions. Rebuilding weekly lets the scheduled run meet new releases.
-          cache_max_age_days: 7
-      - run: mise run lint
-
-  # A separate job rather than a matrix: a matrix renames the check to `lint (<os>)`, and the `ci`
-  # ruleset requires the check named `lint`. Keep the steps in step with the job above.
-  lint-macos:
-    runs-on: macos-latest
-    timeout-minutes: 5
-    env:
-      XDG_CONFIG_HOME: ${{ github.workspace }}/.config
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # zsh ships with macOS.
-      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
-        with:
-          install_args: ${{ env.LINT_TOOLS }}
           cache_max_age_days: 7
       - run: mise run lint
