@@ -10,18 +10,23 @@ rc=0
 if ! commands="$(jq -r '.. | objects | .command? | strings' claude/settings.json)"; then
   exit 1
 fi
-names="$(grep -oE '~/\.claude/hooks/[^"; ]+' <<<"$commands" | sed 's|^~/\.claude/hooks/||' | sort -u)"
+names="$(grep -oE '~/\.claude/hooks/[A-Za-z0-9._-]+' <<<"$commands" | sed 's|^~/\.claude/hooks/||' | sort -u)"
 while IFS= read -r name; do
   [[ -n $name ]] || continue
   f="claude/hooks/$name"
   mode="$(git ls-files -s -- "$f" | cut -d' ' -f1)"
-  if [[ -z $mode ]]; then
-    printf '%s: claude/settings.json の hook が参照しているが、git で追跡されていない\n' "$f" >&2
-    rc=1
-  elif [[ $mode != 100755 ]]; then
-    printf '%s: claude/settings.json の hook が参照しているが、git のモードが %s で実行ビットが無い。chmod +x をユーザーに ! で頼む\n' "$f" "$mode" >&2
-    rc=1
+  [[ $mode == 100755 ]] && continue
+  # The worktree only picks the advice: chmod again does nothing once the bit is there.
+  if [[ ! -e $f ]]; then
+    printf '%s: claude/settings.json の hook が参照しているが、ファイルが無い\n' "$f" >&2
+  elif [[ ! -x $f ]]; then
+    printf '%s: claude/settings.json の hook が参照しているが、実行ビットが無い。chmod +x をユーザーに ! で頼み、git add する\n' "$f" >&2
+  elif [[ -z $mode ]]; then
+    printf '%s: claude/settings.json の hook が参照しているが、git で追跡されていない。git add する\n' "$f" >&2
+  else
+    printf '%s: claude/settings.json の hook が参照しているが、git のモードが %s。git add で実行ビットを index に反映する\n' "$f" "$mode" >&2
   fi
+  rc=1
 done <<<"$names"
 
 # Claude Code reads any of these even when untracked, and then skips AGENTS.md.
