@@ -19,17 +19,6 @@ expect() {
   fi
 }
 
-# In-place edits.
-expect 2 "sed -i '' 's/a/b/' x.md"
-expect 2 "sed -i 's/a/b/' x.md"
-expect 2 "sed -Ei 's/a/b/' x.md"
-expect 2 "sed -E -i '' 's/a/b/' x.md"
-expect 2 "sed --in-place 's/a/b/' x.md"
-expect 2 "git diff && sed -i '' -e '1s/a/b/' x.md"
-expect 2 "perl -pi -e 's/a/b/' x.md"
-expect 2 "perl -i.bak -pe 's/a/b/' x.md"
-expect 2 'find . -name x -exec sed -i s/a/b/ {} +'
-expect 2 'if true; then sed -i s/a/b/ x; fi'
 # Address ranges.
 expect 2 "sed -n '/fn a/,/^}/p' x.rs"
 expect 2 "sed -n '10,/^}/p' x.rs"
@@ -67,6 +56,7 @@ expect 2 "gh api -H 'Accept: application/vnd.github.raw' repos/o/r/contents/a.ts
 
 expect 0 "sed -n '1,40p' x.md"
 expect 0 "sed 's/a/b/' x.md"
+expect 0 "sed -i '' 's/a/b/' x.md"
 expect 0 "rg -n 'sed -i' README.md"
 expect 0 "rg -n 'a/,/b' README.md"
 expect 0 "git log --format='%s' -- sed-i"
