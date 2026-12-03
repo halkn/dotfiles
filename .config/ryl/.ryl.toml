@@ -52,3 +52,5 @@ max = 2
 
 [lint.rules.quoted-strings]
 required = "only-when-needed"
+# The formatter writes double quotes where single quotes would need escaping; false rejects that.
+allow-double-quotes-for-escaping = true
