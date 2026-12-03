@@ -47,7 +47,6 @@ tool の cache・state・data は XDG の各ディレクトリに置く。消え
 - picker の行はタブ区切りの `<表示>\t<キー>...` にし、表示列だけを見せる。script は表示用の文字列を解析しない
 - 行は picker を開く前に取得し、失敗したら popup が閉じる前に止める（`_ui_die`）。キャンセルは成功（exit 0）として扱う
 - script はリンク先のパス（`~/.config/herdr/...`）で `.config/herdr/config.toml` から呼ばれる。移動・改名するときは、`config.toml` の参照も同時に直す
-- script（`herdr-*.zsh`）には実行ビットを付ける
 - `.config/herdr/` は herdr の runtime state と同居するので、`.gitignore` で追跡するファイルだけを許可している。`config.toml`・直下の `*.zsh`・plugin の `config.toml` 以外のファイルを足すときは、`.gitignore` に `!` の行を足す。足さないと git にも `mise run lint` にも黙って含まれない
 
 ## script の書き方
@@ -79,6 +78,7 @@ worktree は git で作り、`herdr worktree open --cwd <メイン checkout> --p
 ## テスト
 
 - `bin/` のコマンドや `ui.zsh` の関数を足したり振る舞いを変えたりしたら、テストを足す。テストは直下の `test/` に置き、対象の置き場所に合わせて分ける（`bin/` → `test/bin/`、`.config/herdr/` → `test/herdr/`、`claude/hooks/` → `test/claude/`、`.config/git/hooks/` → `test/git/`）。`bin/` の中身は全て PATH に載るので、テストを `bin/` に入れない。Neovim のテストは [neovim.md](neovim.md) を参照
+- テストは `*_test.sh` / `*_test.zsh` の名前にし、実行ビットを付けない。`test:scripts` が拡張子でインタプリタを選んで渡すので、Write tool で書いたテストも chmod 無しで走る。`lint:exec` は、他のファイルには `#!` と実行ビットの一致を、この名前のファイルには `#!` の有無によらず実行ビットが無いことを求める
 - `hw` のテストは、`herdr`・`gh`・`az` を PATH 上のスタブに置き換え、呼ばれた引数をログで照合する。git は一時リポジトリで実際に動かす
 - picker を開く処理そのものは検査できない。行データと判断を `hw` に寄せて、そちらを検査する
 
