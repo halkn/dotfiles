@@ -118,7 +118,8 @@ fi
 # paths differ per repo and that file is their source, so a repo without it is left alone. A shape
 # whose target this cannot work out (quoted or expanded words, an unknown ref, --orphan, --patch)
 # is let through to the sandbox failure, since refusing it would leave no way to approve it.
-git_write="(^|[;&|({${nl}]|(then|do|else)${s})${s}*git${s}+(switch|checkout|merge|restore)(${s}|$)"
+git_subs='switch|checkout|merge|restore'
+git_write="${at}git${s}+(${git_subs})(${s}|$)"
 if ! [[ "${unquoted}" =~ ${git_write} ]] || [ -z "${cwd}" ]; then
   exit 0
 fi
@@ -130,6 +131,7 @@ while IFS= read -r d; do
 done < <(jq -r '.sandbox.filesystem.denyWrite[]? | strings | select(test("^(\\./)?[^/~.]")) | sub("^\\./"; "")' \
   "${top}/.claude/settings.json" 2>/dev/null || true)
 [ "${#denied[@]}" -gt 0 ] || exit 0
+denied_specs=("${denied[@]/#/:(top)}")
 
 commit_of() {
   local ref=$1
@@ -165,15 +167,28 @@ diff_hits() {
   # shellcheck disable=SC2086 # one file per line
   under_denied ${files}
 }
-# writes_denied <sub> <args>...: whether `git <sub> <args>` writes under a denied path. skip is
-# set by an option that takes the next word as its value, to `source` for restore's tree.
+# tree_hits <tree-ish, or empty for the index> <path>...: whether checking the paths out of it
+# writes under a denied path.
+tree_hits() {
+  local c=''
+  if [ -n "$1" ]; then
+    c=$(commit_of "$1") || return 1
+  fi
+  shift
+  [ "$#" -gt 0 ] || return 1
+  diff_hits ${c:+"${c}"} -- "$@"
+}
+# writes_denied <sub> <args>...: whether `git <sub> <args>` writes under a denied path.
 writes_denied() {
-  local sub=$1 a create='' staged='' worktree='' source='' dd='' skip=''
+  local sub=$1 a create='' staged='' worktree='' source='' dd='' skip='' want_source=''
   local -a pos=() paths=()
   shift
   for a in "$@"; do
+    if [ -n "${want_source}" ]; then
+      source=${a} want_source=''
+      continue
+    fi
     if [ -n "${skip}" ]; then
-      [ "${skip}" = source ] && source=${a}
       skip=''
       continue
     fi
@@ -193,7 +208,7 @@ writes_denied() {
       merge:-m | merge:-F | merge:-s | merge:-X | merge:--file | merge:--strategy | merge:--strategy-option | merge:--into-name)
         skip=1
         ;;
-      restore:-s | restore:--source) skip=source ;;
+      restore:-s | restore:--source) want_source=1 ;;
       restore:--source=*) source=${a#--source=} ;;
       restore:-s?*) source=${a#-s} ;;
       restore:--staged) staged=1 ;;
@@ -212,31 +227,20 @@ writes_denied() {
       [ "${#pos[@]}" -gt 0 ] || return 1
       for a in "${pos[@]}"; do
         c=$(commit_of "${a}") || return 1
-        diff_hits "HEAD...${c}" -- "${denied[@]/#/:(top)}" && return 0
+        diff_hits "HEAD...${c}" -- "${denied_specs[@]}" && return 0
       done
       return 1
       ;;
     restore)
       [ -n "${staged}" ] && [ -z "${worktree}" ] && return 1
-      paths=(${pos[@]+"${pos[@]}"} ${paths[@]+"${paths[@]}"})
-      [ "${#paths[@]}" -gt 0 ] || return 1
-      if [ -n "${source}" ]; then
-        c=$(commit_of "${source}") || return 1
-        diff_hits "${c}" -- "${paths[@]}"
-      else
-        diff_hits -- "${paths[@]}"
-      fi
+      tree_hits "${source}" ${pos[@]+"${pos[@]}"} ${paths[@]+"${paths[@]}"}
       return
       ;;
   esac
   # switch / checkout: a ref to move to, or for checkout, paths to check out from a tree or the index.
   if [ "${sub}" = checkout ] && [ -n "${dd}" ]; then
-    [ "${#paths[@]}" -gt 0 ] || return 1
-    case "${#pos[@]}" in
-      0) diff_hits -- "${paths[@]}" ;;
-      1) c=$(commit_of "${pos[0]}") && diff_hits "${c}" -- "${paths[@]}" ;;
-      *) return 1 ;;
-    esac
+    [ "${#pos[@]}" -le 1 ] || return 1
+    tree_hits "${pos[0]:-}" ${paths[@]+"${paths[@]}"}
     return
   fi
   [ "${#pos[@]}" -gt 0 ] || return 1
@@ -245,15 +249,13 @@ writes_denied() {
       diff_hits "${c}" -- "${pos[@]:1}"
       return
     fi
-  elif [ -z "${create}" ] && c=$(remote_of "${pos[0]}"); then
-    :
-  elif [ "${sub}" = checkout ] && [ -z "${create}" ]; then
-    diff_hits -- "${pos[@]}"
+  elif [ -n "${create}" ] || ! c=$(remote_of "${pos[0]}"); then
+    # Not a ref, so checkout reads the words as paths.
+    [ "${sub}" = checkout ] && [ -z "${create}" ] || return 1
+    tree_hits '' "${pos[@]}"
     return
-  else
-    return 1
   fi
-  diff_hits HEAD "${c}" -- "${denied[@]/#/:(top)}"
+  diff_hits HEAD "${c}" -- "${denied_specs[@]}"
 }
 
 # Quoted strings are emptied in `unquoted`, so a word holding one is an undeterminable target.
@@ -266,7 +268,7 @@ while IFS= read -r seg; do
     words=("${words[@]:1}")
   done
   [ "${#words[@]}" -ge 2 ] && [ "${words[0]}" = git ] || continue
-  [[ "${words[1]}" =~ ^(switch|checkout|merge|restore)$ ]] || continue
+  [[ "${words[1]}" =~ ^(${git_subs})$ ]] || continue
   args=()
   redirect=''
   for w in "${words[@]:2}"; do

@@ -7,17 +7,25 @@ hooks="$(CDPATH= cd -- "$(dirname -- "$0")/../../claude/hooks" && pwd)"
 rc=0
 nl=$'\n'
 
-# expect <exit code> <command>
-expect() {
+tmp=''
+
+# run_hook <cwd> <command>: print the hook's stderr and return its exit code.
+run_hook() {
+  jq -n --arg d "$1" --arg c "$2" '{cwd: $d, tool_input: {command: $c}}' \
+    | bash "$hooks/block-prompting-shapes.sh" 2>&1 >/dev/null
+}
+# expect_in <cwd> <exit code> <command>
+expect_in() {
   local got
-  jq -n --arg c "$2" '{cwd: "/repo", tool_input: {command: $c}}' \
-    | bash "$hooks/block-prompting-shapes.sh" >/dev/null 2>&1
+  run_hook "$1" "$3" >/dev/null
   got=$?
-  if [ "$got" -ne "$1" ]; then
-    printf 'FAIL block-prompting-shapes.sh: want %s, got %s: %.80s\n' "$1" "$got" "$2" >&2
+  if [ "$got" -ne "$2" ]; then
+    printf 'FAIL block-prompting-shapes.sh: want %s, got %s in %s: %.80s\n' "$2" "$got" "${1#"$tmp"/}" "$3" >&2
     rc=1
   fi
 }
+# expect <exit code> <command>
+expect() { expect_in /repo "$@"; }
 
 # Address ranges.
 expect 2 "sed -n '/fn a/,/^}/p' x.rs"
@@ -97,17 +105,6 @@ trap 'rm -rf -- "$tmp"' EXIT
 # A failed init must not let the git commands below reach the repo that holds $TMPDIR.
 export GIT_CEILING_DIRECTORIES=$tmp
 g() { git -C "$repo" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
-# expect_in <dir> <exit code> <command>
-expect_in() {
-  local got
-  jq -n --arg c "$3" --arg d "$1" '{cwd: $d, tool_input: {command: $c}}' \
-    | bash "$hooks/block-prompting-shapes.sh" >/dev/null 2>&1
-  got=$?
-  if [ "$got" -ne "$2" ]; then
-    printf 'FAIL block-prompting-shapes.sh: want %s, got %s in %s: %.80s\n' "$2" "$got" "${1#"$tmp"/}" "$3" >&2
-    rc=1
-  fi
-}
 # make_repo <dir>: main; main2 changes claude/; feat changes claude/; feat2 is feat plus other/;
 # origin/rfeat is main. HEAD is feat, with @{-1} main and claude/a modified in the work tree.
 make_repo() {
@@ -128,11 +125,12 @@ make_repo() {
   g switch -q main && g switch -q feat
   echo dirty >"$repo/claude/a"
 }
-make_repo "$tmp/r"
-mkdir -p "$tmp/r/.claude"
-printf '%s\n' '{"sandbox": {"filesystem": {"denyWrite": ["./claude", "./.config/git"]}}}' >"$tmp/r/.claude/settings.json"
-make_repo "$tmp/n"
 r=$tmp/r
+n=$tmp/n
+make_repo "$r"
+mkdir -p "$r/.claude"
+printf '%s\n' '{"sandbox": {"filesystem": {"denyWrite": ["./claude", "./.config/git"]}}}' >"$r/.claude/settings.json"
+make_repo "$n"
 
 expect_in "$r" 2 'git switch main'
 expect_in "$r" 2 'git checkout main'
@@ -163,11 +161,10 @@ expect_in "$r" 0 'git restore --staged claude/a'
 expect_in "$r" 0 'git -C sub switch main'
 expect_in "$r" 0 "git commit -m 'git switch main'"
 expect_in "$r" 0 'git log main'
-expect_in "$tmp/n" 0 'git switch main'
-expect_in "$tmp/n" 0 'git restore claude/a'
+expect_in "$n" 0 'git switch main'
+expect_in "$n" 0 'git restore claude/a'
 
-msg=$(jq -n --arg d "$r" '{cwd: $d, tool_input: {command: "git status && git switch main 2>&1"}}' \
-  | bash "$hooks/block-prompting-shapes.sh" 2>&1 >/dev/null)
+msg=$(run_hook "$r" 'git status && git switch main 2>&1')
 case $msg in
   *"! git switch main${nl}"* | *'! git switch main') ;;
   *)
