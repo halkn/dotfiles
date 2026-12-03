@@ -70,7 +70,7 @@ worktree は git で作り、`herdr worktree open --cwd <メイン checkout> --p
 
 ## テスト
 
-- `bin/` のコマンド、`ui.zsh` の関数、hook の判定を足したり振る舞いを変えたりしたら、テストを足す。置き場所・名前・実行ビットは `lint:layout` と `lint:exec` が検査する。Neovim のテストは [neovim.md](neovim.md) を参照
+- `bin/` のコマンド、`ui.zsh` の関数、hook の判定を足したり振る舞いを変えたりしたら、テストを足す。置き場所・名前・実行ビットは `lint:layout` と `lint:exec` が検査する。Neovim のテストは neovim.md を参照
 - `hw` のテストは、`herdr`・`gh`・`az` を PATH 上のスタブに置き換え、呼ばれた引数をログで照合する。git は一時リポジトリで実際に動かす
 - picker を開く処理そのものは検査できない。行データと判断を `hw` に寄せて、そちらを検査する
 
