@@ -13,6 +13,9 @@
 .config/mise/config.local.toml
 .config/mise/config.*.local.toml
 
+# mise cache of Claude Code sessions (MISE_CACHE_DIR in .claude/settings.json)
+.mise_cache/
+
 # machine-local neovim overrides
 .config/nvim/lua/local.lua
 

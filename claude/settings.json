@@ -166,7 +166,6 @@
         "~/.cache/go/build",
         "~/.cache/gopls",
         "~/.cache/bun",
-        "~/.cache/claude-sandbox",
         "~/.cache/staticcheck"
       ],
       "denyWrite": [
@@ -182,7 +181,6 @@
         "~/.cache/go",
         "~/.cache/gopls",
         "~/.cache/bun",
-        "~/.cache/claude-sandbox",
         "~/.cache/staticcheck",
         "~/.local/share/uv",
         "~/.local/share/bun",
