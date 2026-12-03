@@ -106,30 +106,44 @@ trap 'rm -rf -- "$tmp"' EXIT
 export GIT_CEILING_DIRECTORIES=$tmp
 g() { git -C "$repo" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
 # make_repo <dir>: main; main2 changes claude/; feat changes claude/; feat2 is feat plus other/;
-# origin/rfeat is main. HEAD is feat, with @{-1} main and claude/a modified in the work tree.
+# cfg is feat plus .config/git/; jp is feat plus a claude/ file with a non-ASCII name; tag v1 and
+# origin/rfeat are main; origin/team/foo is main2; feat tracks origin/up, which is main2.
+# HEAD is feat, with @{-1} main, claude/a modified in the work tree and claude/s in the index.
 make_repo() {
   repo=$1
-  mkdir -p "$repo/claude" "$repo/other"
+  mkdir -p "$repo/claude" "$repo/other" "$repo/.config/git"
   # The template's sample hooks land in .git/hooks, which the Claude Code sandbox refuses to write.
   g init -q -b main --template= || {
     echo "FAIL block-prompting-shapes.sh: git init $repo" >&2
     exit 1
   }
   echo a >"$repo/claude/a"
+  echo s >"$repo/claude/s"
   echo x >"$repo/other/x"
+  echo c >"$repo/.config/git/config"
   g add -A && g commit -qm init
+  g tag v1
   g switch -qc main2 && echo b >"$repo/claude/b" && g add -A && g commit -qm main2
   g switch -q main && g switch -qc feat && echo a2 >"$repo/claude/a" && g commit -qam feat
   g switch -qc feat2 && echo x2 >"$repo/other/x" && g commit -qam feat2
+  g switch -q feat && g switch -qc cfg && echo c2 >"$repo/.config/git/config" && g commit -qam cfg
+  g switch -q feat && g switch -qc jp && echo j >"$repo/claude/日本" && g add -A && g commit -qm jp
+  g remote add origin "$repo/none"
   g update-ref refs/remotes/origin/rfeat main
+  g update-ref refs/remotes/origin/team/foo main2
+  g update-ref refs/remotes/origin/up main2
+  g config branch.feat.remote origin
+  g config branch.feat.merge refs/heads/up
   g switch -q main && g switch -q feat
   echo dirty >"$repo/claude/a"
+  echo s2 >"$repo/claude/s"
+  g add claude/s
 }
 r=$tmp/r
 n=$tmp/n
 make_repo "$r"
 mkdir -p "$r/.claude"
-printf '%s\n' '{"sandbox": {"filesystem": {"denyWrite": ["./claude", "./.config/git"]}}}' >"$r/.claude/settings.json"
+printf '%s\n' '{"sandbox": {"filesystem": {"denyWrite": ["./claude", "./.config/git", "../x", "~/y", "/z"]}}}' >"$r/.claude/settings.json"
 make_repo "$n"
 
 expect_in "$r" 2 'git switch main'
@@ -149,6 +163,18 @@ expect_in "$r" 2 'git restore claude/a'
 expect_in "$r" 2 'git restore .'
 expect_in "$r" 2 'git restore --source=main2 claude'
 expect_in "$r" 2 'git restore -s main2 claude'
+expect_in "$r" 2 'git merge cfg'
+expect_in "$r" 2 'git merge @{u}'
+expect_in "$r" 2 'git switch @{-1}'
+expect_in "$r" 2 '{ git switch main; }'
+expect_in "$r" 2 'git restore --staged --worktree claude/s'
+expect_in "$r" 2 'git restore -SW claude/s'
+expect_in "$r" 2 'git checkout -f feat'
+expect_in "$r" 2 'git switch --discard-changes feat'
+expect_in "$r" 2 'git checkout -f'
+expect_in "$r" 2 'git switch jp'
+expect_in "$r" 2 'git switch --detach v1'
+expect_in "$r" 2 'git checkout v1'
 
 expect_in "$r" 0 'git switch feat2'
 expect_in "$r" 0 'git switch -c new'
@@ -161,6 +187,11 @@ expect_in "$r" 0 'git restore --staged claude/a'
 expect_in "$r" 0 'git -C sub switch main'
 expect_in "$r" 0 "git commit -m 'git switch main'"
 expect_in "$r" 0 'git log main'
+expect_in "$r" 0 'git restore claude/s'
+expect_in "$r" 0 'git switch feat'
+expect_in "$r" 0 'git switch foo'
+expect_in "$r" 0 'git switch v1'
+expect_in "$r" 0 'git switch origin/rfeat'
 expect_in "$n" 0 'git switch main'
 expect_in "$n" 0 'git restore claude/a'
 

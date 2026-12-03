@@ -115,7 +115,8 @@ fi
 
 # git switch / checkout / merge / restore that write a path under the sandbox denyWrite of the
 # repo's .claude/settings.json fail halfway inside the sandbox and leave the work tree mixed. The
-# paths differ per repo and that file is their source, so a repo without it is left alone. A shape
+# paths differ per repo, so only the list that repo declares is read, and a repo without it is
+# left alone. A shape
 # whose target this cannot work out (quoted or expanded words, an unknown ref, --orphan, --patch)
 # is let through to the sandbox failure, since refusing it would leave no way to approve it.
 git_subs='switch|checkout|merge|restore'
@@ -128,7 +129,7 @@ top=$(git -C "${cwd}" rev-parse --show-toplevel 2>/dev/null) || exit 0
 denied=()
 while IFS= read -r d; do
   [ -n "${d}" ] && denied+=("${d%/}")
-done < <(jq -r '.sandbox.filesystem.denyWrite[]? | strings | select(test("^(\\./)?[^/~.]")) | sub("^\\./"; "")' \
+done < <(jq -r '.sandbox.filesystem.denyWrite[]? | strings | select(test("^(/|~|\\.\\.(/|$))") | not) | sub("^\\./"; "")' \
   "${top}/.claude/settings.json" 2>/dev/null || true)
 [ "${#denied[@]}" -gt 0 ] || exit 0
 denied_specs=("${denied[@]/#/:(top)}")
@@ -138,14 +139,27 @@ commit_of() {
   [ "${ref}" = - ] && ref='@{-1}'
   git -C "${cwd}" rev-parse --verify --quiet "${ref}^{commit}" 2>/dev/null
 }
-# The remote-tracking branch that `git switch <name>` and `git checkout <name>` would start from.
+# The remote-tracking branch that `git switch <name>` and `git checkout <name>` would start from:
+# git takes <remote>/<name> only when exactly one remote has it.
 remote_of() {
-  local refs
-  refs=$(git -C "${cwd}" for-each-ref --format='%(objectname)' "refs/remotes/*/$1" 2>/dev/null) || return 1
-  [ -n "${refs}" ] && [ "${refs}" = "${refs%%"${nl}"*}" ] && printf '%s\n' "${refs}"
+  local r c found=''
+  while IFS= read -r r; do
+    if c=$(git -C "${cwd}" rev-parse --verify --quiet "refs/remotes/${r}/$1" 2>/dev/null); then
+      [ -z "${found}" ] || return 1
+      found=${c}
+    fi
+  done < <(git -C "${cwd}" remote 2>/dev/null || true)
+  [ -n "${found}" ] && printf '%s\n' "${found}"
+}
+# `git switch` without --detach takes only a branch.
+branch_of() {
+  case "$1" in
+    - | @\{-*\}) commit_of "$1" ;;
+    *) git -C "${cwd}" rev-parse --verify --quiet "refs/heads/$1" 2>/dev/null || remote_of "$1" ;;
+  esac
 }
 hit=''
-# under_denied <file>...: set hit to the first repo-relative file under a denied path.
+# under_denied <file>...: sets hit.
 under_denied() {
   local f d
   for f in "$@"; do
@@ -158,17 +172,17 @@ under_denied() {
   done
   return 1
 }
-# diff_hits <git diff args>...: whether the files the diff names reach a denied path.
+# diff_hits <git diff args>...
+# -z: core.quotePath would quote non-ASCII names, and they would no longer start with the path.
 diff_hits() {
-  local files
-  files=$(git -C "${cwd}" diff --name-only --no-relative "$@" 2>/dev/null) || return 1
-  [ -n "${files}" ] || return 1
-  local IFS=${nl}
-  # shellcheck disable=SC2086 # one file per line
-  under_denied ${files}
+  local f
+  local -a files=()
+  while IFS= read -r -d '' f; do
+    files+=("${f}")
+  done < <(git -C "${cwd}" diff --name-only -z --no-relative "$@" 2>/dev/null || true)
+  [ "${#files[@]}" -gt 0 ] && under_denied "${files[@]}"
 }
-# tree_hits <tree-ish, or empty for the index> <path>...: whether checking the paths out of it
-# writes under a denied path.
+# tree_hits <tree-ish, or empty for the index> <path>...
 tree_hits() {
   local c=''
   if [ -n "$1" ]; then
@@ -178,9 +192,9 @@ tree_hits() {
   [ "$#" -gt 0 ] || return 1
   diff_hits ${c:+"${c}"} -- "$@"
 }
-# writes_denied <sub> <args>...: whether `git <sub> <args>` writes under a denied path.
+# writes_denied <sub> <args>...
 writes_denied() {
-  local sub=$1 a create='' staged='' worktree='' source='' dd='' skip='' want_source=''
+  local sub=$1 a create='' detach='' force='' staged='' worktree='' source='' dd='' skip='' want_source=''
   local -a pos=() paths=()
   shift
   for a in "$@"; do
@@ -205,6 +219,8 @@ writes_denied() {
         create=1 skip=1
         ;;
       switch:-[cC]?* | switch:--create=* | switch:--force-create=* | checkout:-[bB]?*) create=1 ;;
+      switch:-d | switch:--detach) detach=1 ;;
+      switch:-f | switch:--force | switch:--discard-changes | checkout:-f | checkout:--force) force=1 ;;
       merge:-m | merge:-F | merge:-s | merge:-X | merge:--file | merge:--strategy | merge:--strategy-option | merge:--into-name)
         skip=1
         ;;
@@ -233,6 +249,8 @@ writes_denied() {
       ;;
     restore)
       [ -n "${staged}" ] && [ -z "${worktree}" ] && return 1
+      # With both, git restores the work tree from HEAD, not from the index.
+      [ -n "${staged}" ] && [ -z "${source}" ] && source=HEAD
       tree_hits "${source}" ${pos[@]+"${pos[@]}"} ${paths[@]+"${paths[@]}"}
       return
       ;;
@@ -243,8 +261,14 @@ writes_denied() {
     tree_hits "${pos[0]:-}" ${paths[@]+"${paths[@]}"}
     return
   fi
-  [ "${#pos[@]}" -gt 0 ] || return 1
-  if c=$(commit_of "${pos[0]}"); then
+  if [ "${#pos[@]}" -eq 0 ]; then
+    # `git checkout -f` alone resets the work tree to HEAD.
+    [ "${sub}" = checkout ] && [ -n "${force}" ] && diff_hits HEAD -- "${denied_specs[@]}"
+    return
+  fi
+  if [ "${sub}" = switch ] && [ -z "${create}" ] && [ -z "${detach}" ]; then
+    c=$(branch_of "${pos[0]}") || return 1
+  elif c=$(commit_of "${pos[0]}"); then
     if [ "${sub}" = checkout ] && [ "${#pos[@]}" -gt 1 ]; then
       diff_hits "${c}" -- "${pos[@]:1}"
       return
@@ -255,16 +279,19 @@ writes_denied() {
     tree_hits '' "${pos[@]}"
     return
   fi
+  # A forced move also discards the work tree changes.
+  [ -n "${force}" ] && diff_hits HEAD -- "${denied_specs[@]}" && return 0
   diff_hits HEAD "${c}" -- "${denied_specs[@]}"
 }
 
 # Quoted strings are emptied in `unquoted`, so a word holding one is an undeterminable target.
-separator='[;&|(){}]'
+# Braces are not separators, since a ref holds them (`@{u}`); a group's `{` is a word of its own.
+separator='[;&|()]'
 segments=${unquoted//>&/>}
 segments=${segments//${separator}/${nl}}
 while IFS= read -r seg; do
   read -ra words <<<"${seg}"
-  while [ "${#words[@]}" -gt 0 ] && [[ "${words[0]}" =~ ^(then|do|else)$ ]]; do
+  while [ "${#words[@]}" -gt 0 ] && [[ "${words[0]}" =~ ^(then|do|else|\{)$ ]]; do
     words=("${words[@]:1}")
   done
   [ "${#words[@]}" -ge 2 ] && [ "${words[0]}" = git ] || continue
