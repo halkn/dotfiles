@@ -7,6 +7,8 @@ set -uo pipefail
 # The git mode decides, not the worktree bit: a checkout, CI's included, restores only what was
 # committed.
 rc=0
+# The loop cannot see the exit status of its process substitution on bash 3.2.
+git ls-files -s >/dev/null || exit 1
 while IFS= read -r -d '' line; do
   mode="${line%% *}"
   f="${line#*$'\t'}"
@@ -14,12 +16,19 @@ while IFS= read -r -d '' line; do
   [[ -f $f ]] || continue
   # test:scripts hands tests to the interpreter, so a test needs no bit and one written with the
   # Write tool runs without a chmod.
-  [[ $f == test/*_test.sh || $f == test/*_test.zsh ]] && continue
-  want=100644
-  [[ "$(head -c 2 -- "$f")" == '#!' ]] && want=100755
+  if [[ $f == test/*_test.sh || $f == test/*_test.zsh ]]; then
+    want=100644
+    drop="テストは test:scripts がインタプリタに渡すので付けない。git update-index --chmod=-x -- $f で外す"
+  else
+    first=
+    IFS= read -r -n 2 first <"$f"
+    want=100644
+    [[ $first == '#!' ]] && want=100755
+    drop="#! で始まらない。#! を足すか、実行しないなら git update-index --chmod=-x -- $f で外す"
+  fi
   [[ $mode == "$want" ]] && continue
   if [[ $want == 100644 ]]; then
-    why="git のモードに実行ビットがあるが、#! で始まらない。#! を足すか、実行しないなら git update-index --chmod=-x -- $f で外す"
+    why="git のモードに実行ビットがあるが、$drop"
   elif [[ -x $f ]]; then
     why="#! で始まるが、git のモードに実行ビットが無い。git update-index --chmod=+x -- $f で実行ビットを index に反映する"
   else
@@ -28,5 +37,4 @@ while IFS= read -r -d '' line; do
   printf '%s: %s\n' "$f" "$why" >&2
   rc=1
 done < <(git ls-files -s -z)
-wait $! || exit 1
 exit $rc

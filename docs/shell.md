@@ -78,7 +78,7 @@ worktree は git で作り、`herdr worktree open --cwd <メイン checkout> --p
 ## テスト
 
 - `bin/` のコマンドや `ui.zsh` の関数を足したり振る舞いを変えたりしたら、テストを足す。テストは直下の `test/` に置き、対象の置き場所に合わせて分ける（`bin/` → `test/bin/`、`.config/herdr/` → `test/herdr/`、`claude/hooks/` → `test/claude/`、`.config/git/hooks/` → `test/git/`）。`bin/` の中身は全て PATH に載るので、テストを `bin/` に入れない。Neovim のテストは [neovim.md](neovim.md) を参照
-- テストは `*_test.sh` / `*_test.zsh` の名前にし、実行ビットを付けない。`test:scripts` が拡張子でインタプリタを選んで渡すので、Write tool で書いたテストも chmod 無しで走る。`lint:exec` は `#!` と実行ビットの一致を、この名前のファイルだけ除いて検査する
+- テストは `*_test.sh` / `*_test.zsh` の名前にし、実行ビットを付けない。`test:scripts` が拡張子でインタプリタを選んで渡すので、Write tool で書いたテストも chmod 無しで走る。`lint:exec` は、他のファイルには `#!` と実行ビットの一致を、この名前のファイルには `#!` の有無によらず実行ビットが無いことを求める
 - `hw` のテストは、`herdr`・`gh`・`az` を PATH 上のスタブに置き換え、呼ばれた引数をログで照合する。git は一時リポジトリで実際に動かす
 - picker を開く処理そのものは検査できない。行データと判断を `hw` に寄せて、そちらを検査する
 
