@@ -80,6 +80,7 @@ depends = [
   "fmt-check",
   "lint:config",
   "lint:claude",
+  "lint:exec",
   "lint:tasks",
   "lint:shell",
   "lint:yaml",

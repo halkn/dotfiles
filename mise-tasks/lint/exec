@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+#MISE description="#! と実行ビットの一致の検査"
+#MISE hide=true
+set -uo pipefail
+
+# A script that loses its bit breaks silently where it is run directly (statusline, file tasks).
+# The git mode decides, not the worktree bit: a checkout, CI's included, restores only what was
+# committed.
+rc=0
+while IFS= read -r -d '' line; do
+  mode="${line%% *}"
+  f="${line#*$'\t'}"
+  [[ $mode == 100644 || $mode == 100755 ]] || continue
+  [[ -f $f ]] || continue
+  # test:scripts hands tests to the interpreter, so a test needs no bit and one written with the
+  # Write tool runs without a chmod.
+  [[ $f == test/*_test.sh || $f == test/*_test.zsh ]] && continue
+  shebang=false
+  [[ "$(head -c 2 -- "$f")" == '#!' ]] && shebang=true
+  if $shebang && [[ $mode == 100644 ]]; then
+    if [[ -x $f ]]; then
+      why="git update-index --chmod=+x -- $f で実行ビットを index に反映する"
+    else
+      why='chmod +x をユーザーに ! で頼み、git add する'
+    fi
+    printf '%s: #! で始まるが、git のモードに実行ビットが無い。%s\n' "$f" "$why" >&2
+    rc=1
+  elif ! $shebang && [[ $mode == 100755 ]]; then
+    printf '%s: git のモードに実行ビットがあるが、#! で始まらない。#! を足すか、実行しないなら git update-index --chmod=-x -- %s で外す\n' "$f" "$f" >&2
+    rc=1
+  fi
+done < <(git ls-files -s -z)
+wait $! || exit 1
+exit $rc
