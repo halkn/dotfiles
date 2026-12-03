@@ -19,12 +19,11 @@ while IFS= read -r name; do
   [[ -n $name ]] || continue
   f="claude/hooks/$name"
   # lint:exec checks the bit, but only of tracked files.
+  [[ -e $f && -n "$(git ls-files -- "$f")" ]] && continue
   if [[ ! -e $f ]]; then
     why='ファイルが無い'
-  elif [[ -z "$(git ls-files -- "$f")" ]]; then
-    why='git で追跡されていない。git add する'
   else
-    continue
+    why='git で追跡されていない。git add する'
   fi
   printf '%s: claude/settings.json の hook が参照しているが、%s\n' "$f" "$why" >&2
   rc=1

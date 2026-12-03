@@ -15,20 +15,18 @@ while IFS= read -r -d '' line; do
   # test:scripts hands tests to the interpreter, so a test needs no bit and one written with the
   # Write tool runs without a chmod.
   [[ $f == test/*_test.sh || $f == test/*_test.zsh ]] && continue
-  shebang=false
-  [[ "$(head -c 2 -- "$f")" == '#!' ]] && shebang=true
-  if $shebang && [[ $mode == 100644 ]]; then
-    if [[ -x $f ]]; then
-      why="git update-index --chmod=+x -- $f で実行ビットを index に反映する"
-    else
-      why='chmod +x をユーザーに ! で頼み、git add する'
-    fi
-    printf '%s: #! で始まるが、git のモードに実行ビットが無い。%s\n' "$f" "$why" >&2
-    rc=1
-  elif ! $shebang && [[ $mode == 100755 ]]; then
-    printf '%s: git のモードに実行ビットがあるが、#! で始まらない。#! を足すか、実行しないなら git update-index --chmod=-x -- %s で外す\n' "$f" "$f" >&2
-    rc=1
+  want=100644
+  [[ "$(head -c 2 -- "$f")" == '#!' ]] && want=100755
+  [[ $mode == "$want" ]] && continue
+  if [[ $want == 100644 ]]; then
+    why="git のモードに実行ビットがあるが、#! で始まらない。#! を足すか、実行しないなら git update-index --chmod=-x -- $f で外す"
+  elif [[ -x $f ]]; then
+    why="#! で始まるが、git のモードに実行ビットが無い。git update-index --chmod=+x -- $f で実行ビットを index に反映する"
+  else
+    why='#! で始まるが、git のモードに実行ビットが無い。chmod +x をユーザーに ! で頼み、git add する'
   fi
+  printf '%s: %s\n' "$f" "$why" >&2
+  rc=1
 done < <(git ls-files -s -z)
 wait $! || exit 1
 exit $rc
