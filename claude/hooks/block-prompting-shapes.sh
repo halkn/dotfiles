@@ -59,8 +59,6 @@ s='[[:space:]]'
 nl=$'\n'
 at="(^|[;&|({${nl}]|(then|do|else)${s}|-exec(dir)?${s})${s}*"
 prefix="([[:alpha:]_][[:alnum:]_]*=[^[:space:]]*${s}+)*(xargs(${s}+-[^[:space:]]+)*${s}+)?"
-# Only clusters of flags that take no argument, so perl's `-Mstrict` is not read as `-i`.
-in_place="${at}${prefix}(sed|perl)(${s}+[^;&|[:space:]]+)*${s}+(-[EnrsuzplawF]*i|--in-place)"
 cd_cmd="${at}${prefix}(cd|pushd)(${s}|$)"
 # A sed script that opens with an address range (`/re/` or `\#re#`) is read as a path.
 address="${at}${prefix}sed${s}[^;&|${nl}]*['\"][0-9,\$]*(/|\\\\)"
@@ -85,11 +83,6 @@ refuse() {
   printf '%s\n' "$1" >&2
   exit 2
 }
-
-if [[ "${unquoted}" =~ ${in_place} ]]; then
-  refuse '`sed -i` / `perl -i` での書き換えは、作業ディレクトリの中でも確認になることが多いため止めました。
-書き換えは Edit / Write tool で行ってください。'
-fi
 
 if [[ "${raw}" =~ ${address} ]]; then
   refuse 'sed の `/re/` アドレスはパスとみなされて確認になるため止めました。
