@@ -15,7 +15,7 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
 | `.claude/` | Claude Code settings for working on this repository | — |
 | `mise.toml`, `mise-tasks/` | What a machine gets besides tools (links, OS packages, repositories, login shell), and the tasks below | — |
 | `test/` | Tests for `bin/`, `.config/herdr/`, the Claude Code hooks and the git `pre-push` hook | — |
-| `docs/` | Design notes for changing this repository | — |
+| `docs/` | [Design notes](docs/README.md) for changing this repository | — |
 | `.github/` | The pull request template | — |
 
 ## Setup
@@ -116,7 +116,7 @@ plugin change.
 
 ## Changing this repository
 
-Read the design notes in `docs/` for the area you are about to
+Read the design notes in [docs/](docs/README.md) for the area you are about to
 change. [AGENTS.md](AGENTS.md) has the checks to run and the commit and pull
 request conventions. It is written for coding agents and applies to people as
 well.
