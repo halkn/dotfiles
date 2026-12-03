@@ -28,7 +28,7 @@
 - コードコメントは英語で書く。識別子やコマンド名と同じ語彙で書けるため。ユーザーに表示される文字列（hook の拒否メッセージ、mise の task description）は日本語で書く
 - sandbox の `denyWrite` で塞いだパス（`claude/`・`.config/git` など。一覧は `docs/claude-code.md` の「sandbox の基準」）は、Bash から書けない。Edit / Write tool で変える。`mise run fmt` がこれらへの書込で失敗したら、`mise run fmt-check` の差分を Edit で当てる
 - 塞いだパスを書き換える `git switch` / `git merge` / `git checkout -- <path>` は sandbox 内で途中まで進んで失敗し、作業ツリーが新旧混在になる。ユーザーに `!` で頼む。マージ直後の main への移動は、tree が同じなら `git update-ref refs/heads/main origin/main` の後に `git switch main` で書込なしに行える。tree が違うときは `! git sm`（既定ブランチへの switch・pull・マージ済みブランチの削除）を頼む
-- `claude/hooks/` の新しい hook は実行ビットが要る（Write tool では付かない）。git から持ち込むか chmod するのをユーザーに `!` で頼み、置けたことを確かめてから `settings.json` で参照する。先に参照すると、hook の欠落チェックで全ての Bash が止まる
+- `claude/hooks/` の新しい hook は、Write tool では実行ビットが付かない。chmod をユーザーに `!` で頼み、付いてから `settings.json` で参照する。先に参照すると、hook の欠落チェックで全ての Bash が止まり、`lint` も走らせられない
 - macOS には GNU `timeout` が無い。timeout が要る script は `timeout` → `gtimeout` → 直接実行の順にフォールバックする
 - commit: 小文字の conventional prefix（`fix:` `add:` `feat:` `refactor:` `docs:`）と短い英語の要約。1 コミットに 1 ツール・1 テーマ（例: `fix: python lsp settings.`）
 - PR: 本文は `.github/pull_request_template.md` の節構成に沿って書く。`gh pr create --body` はテンプレートを適用しないので、本文を書く前にテンプレートを読む
