@@ -114,19 +114,22 @@ while IFS=$'\t' read -r key line; do
   [[ -n $key ]] || continue
   case $key in
     npm:* | pipx:*)
-      report .config/mise/config.toml "$key: node や python に依存する配布（npm・pipx）で入れない" ;;
+      report .config/mise/config.toml "$key: node や python に依存する配布（npm・pipx）で入れない"
+      ;;
     node)
-      report .config/mise/config.toml 'node を入れない。JavaScript の runtime は bun だけにし、npm の配布物は bun x --bun --no-install で起動する' ;;
+      report .config/mise/config.toml 'node を入れない。JavaScript の runtime は bun だけにし、npm の配布物は bun x --bun --no-install で起動する'
+      ;;
     rust | python | pyright | ruff | tsc | typescript | oxlint | oxfmt | rust-analyzer | rustfmt | clippy)
-      report .config/mise/config.toml "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境か rustup から起動する）" ;;
+      report .config/mise/config.toml "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境か rustup から起動する）"
+      ;;
   esac
   [[ $line == *'"latest"'* ]] || report .config/mise/config.toml "$key: 版を固定しない（\"latest\"）。版を動かす入口は mise run update だけにする"
 done <<<"$tools"
 
 # lint is the entry point of every check: a lint:* or test:* task left out of its depends never runs
 # in CI.
-depends="$(awk '/^\[tasks\.lint\]/ { t = 1; next } /^\[/ { t = 0 } t' mise.toml |
-  awk '/^depends/ { d = 1 } d { print } d && /\]/ { exit }' | grep -oE '"[^"]+"' | tr -d '"')"
+depends="$(awk '/^\[tasks\.lint\]/ { t = 1; next } /^\[/ { t = 0 } t' mise.toml \
+  | awk '/^depends/ { d = 1 } d { print } d && /\]/ { exit }' | grep -oE '"[^"]+"' | tr -d '"')"
 tasks="$({
   grep -oE '^\[tasks\."(lint|test):[^"]+"\]' mise.toml | sed -E 's/^\[tasks\."(.*)"\]$/\1/'
   grep -E '^mise-tasks/(lint|test)/[^/]+$' <<<"$files" | sed -E 's|^mise-tasks/([^/]+)/|\1:|'

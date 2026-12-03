@@ -81,6 +81,7 @@ depends = [
   "lint:config",
   "lint:claude",
   "lint:exec",
+  "lint:layout",
   "lint:tasks",
   "lint:shell",
   "lint:yaml",
