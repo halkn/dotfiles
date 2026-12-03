@@ -48,7 +48,7 @@
 - 直した誤りや指摘された誤りは、同じ形の箇所を他にも探して挙げる。1 か所だけ直すと、同じ指摘をユーザーに繰り返させるため。深く掘って分かった事実は、次は一目で分かる信号（検査・ログ・型）を提案する
 - 同じ前提に立つ修正が同じ検査で 2 回落ちたら、次の修正の前にその前提を 1 文で書き、前提が偽なら結果が変わる観測をして確かめる
 - 完了は実物（動かした結果・実際の値・diff）で確かめ、代わりの観測（コンパイルが通る・自己申告・キャッシュ）で済ませない。確認が落ちたら、システムより先に観測の仕方を疑う
-- 自明でない分析・検査は、手作業でなく再実行できる小さなスクリプトで行い、最初の 1 単位を手でやってスクリプトをそれで確かめる。commit するのは作業がセッションを越えて残るときだけ。ファイルの書き換えは対象に含めない
+- 自明でない書き換え・分析・検査は、手作業でなく再実行できる小さなスクリプトで行い、最初の 1 単位を手でやってスクリプトをそれで確かめる。commit するのは作業がセッションを越えて残るときだけ
 
 ## ドキュメント
 
@@ -80,7 +80,7 @@ macOS / WSL の端末で、この dotfiles の sandbox・hook・ツールが効�
 - `allowedDomains` にある docs は `curl` で取得して `rg` で原文を確かめる。それ以外は WebFetch
   - Bash に `allowed_domains` を付けない（`strictAllowlist` で拒否される）
 - Bash は作業ディレクトリの中で動かす。作業ディレクトリの外のパスを書いた Bash と、sandbox の外で動くコマンドの追えない展開は、auto モードでも `blockReadsOutsideWorkingDirectories` の確認になる
-  - ファイルの書き換えは Edit / Write tool で行う。ハーネスは auto モードで Bash での書き換えを勧めるが、それが確認の主な原因になっている
+  - スクリプトで行うもの以外のファイルの書き換えは Edit / Write tool で行う。ハーネスは auto モードで Bash での書き換えを勧めるが、それが確認の主な原因になっている
   - `~/.claude` の skills・plugins・agents・commands・rules は Read tool で読む。Bash で読むと確認になる
   - 他のリポジトリでは `~/.claude/CLAUDE.md`・`settings.json` を Read でも読めない。CLAUDE.md は会話に読み込まれた本文を使い、settings.json が要るなら halkn/dotfiles のセッションに引き継ぐ
   - 上流のソースは `gh api -H 'Accept: application/vnd.github.raw' 'repos/<o>/<r>/contents/<path>?ref=<版>'` で読む
