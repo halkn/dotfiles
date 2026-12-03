@@ -17,7 +17,7 @@
 ## Verification
 
 - 変更後は `mise run fmt` → `mise run lint`。`lint` は整形チェック・各言語の検査・テストを全て含む
-- PR では GitHub Actions が同じ `mise run lint` を ubuntu で走らせる（job `lint`。ruleset `ci` の必須チェック）。macOS は CI で走らせず、Mac の手元の `lint` で確かめる。このリポジトリは主に Mac で直すので、macOS の runner を待つ分に見合わない。クラウドのセッションで直した変更は、Mac で `lint` を走らせるまで macOS では確かめていない。job 名を変えるときは `ci` の `context` も同時に直す（古い名前のチェックは pending のまま残り、マージできなくなる）。手元の `lint` は省かない
+- PR では GitHub Actions が同じ `mise run lint` を ubuntu で走らせる（job `lint`。ruleset `ci` の必須チェック）。macOS は CI で走らせず、Mac の手元の `lint` で確かめる。このリポジトリは主に Mac で直すので、macOS の runner を待つ分に見合わない。クラウドのセッションで直した変更は macOS で確かめていないので、PR 本文の「範囲外 / 既知の問題」にそう書く。job 名を変えるときは `ci` の `context` も同時に直す（古い名前のチェックは pending のまま残り、マージできなくなる）。手元の `lint` は省かない
 - CI は lint が使うツールだけを入れる（`.github/workflows/lint.yml` の `LINT_TOOLS`）。`lint` の task が新しいツールを呼ぶようにしたら、同じ変更で `LINT_TOOLS` にも足す
 - ツールが無ければ、先にユーザーに `mise install` を頼む
 - `mise run sync` / `update` と `mise bootstrap` はユーザーが手で実行する
