@@ -48,11 +48,6 @@ tool の cache・state・data は XDG の各ディレクトリに置く。消え
 - 行は picker を開く前に取得し、失敗したら popup が閉じる前に止める（`_ui_die`）。キャンセルは成功（exit 0）として扱う
 - `.config/herdr/` は herdr の runtime state と同居するので、`.gitignore` で追跡するファイルだけを許可している。`config.toml`・直下の `*.zsh`・plugin の `config.toml` 以外のファイルを足すときは、`.gitignore` に `!` の行を足す。足さないと git にも `mise run lint` にも黙って含まれない
 
-## script の書き方
-
-- `set -e`・拡張子と shebang の一致・`timeout` のフォールバックは `lint:layout` が検査する。claude の hook と `pre-push` は、判定できないときに拒否へ倒すため `set -e` を使う（対象外）
-- shell のファイルは、shuck が拡張子か shebang から方言を判定できる形にする。判定できないファイルは `mise run lint` の検査から黙って外れ、方言の組込み変数も未使用と誤検知される。bash が決まった名前で読む設定は、`.bash` の本体を置き、その名前からリンクする
-
 ## worktree
 
 | | `hw` / herdr | Claude Code |
@@ -67,20 +62,6 @@ tool の cache・state・data は XDG の各ディレクトリに置く。消え
 worktree は git で作り、`herdr worktree open --cwd <メイン checkout> --path <path>` で開く。herdr 標準の `new_worktree` はキーを外す（`config.toml`）。
 
 `$WT_ROOT` を書いた箇所が揃っていることは `lint:layout` が検査する。
-
-## テスト
-
-- `bin/` のコマンド、`ui.zsh` の関数、hook の判定を足したり振る舞いを変えたりしたら、テストを足す。置き場所・名前・実行ビットは `lint:layout` と `lint:exec` が検査する。Neovim のテストは [neovim.md](neovim.md) を参照
-- `hw` のテストは、`herdr`・`gh`・`az` を PATH 上のスタブに置き換え、呼ばれた引数をログで照合する。git は一時リポジトリで実際に動かす
-- picker を開く処理そのものは検査できない。行データと判断を `hw` に寄せて、そちらを検査する
-
-次のものは lint でもテストでも確かめられない。実端末で新しいシェルを開いて確認する。
-
-- fzf の widget と補完
-- herdr の keybinding と `herdr-*.zsh`
-- 追跡外の `.zshenv.local` / `.zshrc.local`
-- bash の環境変数。zsh から起動した bash は zsh の環境を引き継いで漏れを隠すので、`env -i HOME="$HOME" TERM="$TERM" <bash> -l` で確かめる
-- bash での flyline の読込・キー・履歴
 
 ## 決定と理由
 
