@@ -117,6 +117,6 @@ plugin change.
 ## Changing this repository
 
 Read the design notes in [docs/](docs/README.md) for the area you are about to
-change. [AGENTS.md](AGENTS.md) has the commit and pull request
-conventions. It is written for coding agents and applies to people as
+change. [AGENTS.md](AGENTS.md) has the checks to run and the commit and pull
+request conventions. It is written for coding agents and applies to people as
 well.

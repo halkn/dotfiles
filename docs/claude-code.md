@@ -4,12 +4,12 @@
 
 `claude/` の中身は `~/.claude/` にリンクされ、全てのプロジェクトの Claude Code に効く。全プロジェクト共通の指示は `claude/CLAUDE.md` に、このリポジトリ専用の指示は `AGENTS.md` に書く。
 
-好みの設定（表示・言語・エディタ操作・output style・statusline・プラグインの選択）は対象外。既定値と同じ値は書かない。前提は macOS（Seatbelt）で、WSL（bubblewrap）には当てはめない。例外として、認証情報のファイル名を閉じる `Read` deny は WSL でも効く形で書く。
+好みの設定（表示・言語・エディタ操作・output style・statusline・プラグインの選択）は対象外。既定値と同じ値は書かない。前提は macOS（Seatbelt）で、WSL（bubblewrap）には当てはめない。例外として、認証情報のファイル名を閉じる `Read` deny は WSL でも効く形で書く（「sandbox の基準」）。
 
 ## 使い方の原則
 
 - 作業の起点は、Claude Code を起動したリポジトリ。読取は `permissions.blockReadsOutsideWorkingDirectories` でそのリポジトリに限る。ファイルツールはその外を読まず、sandbox もホームを閉じてそのリポジトリを開け直すので、リポジトリごとに `allowRead: ["./"]` を書かない。セッション中に作業ディレクトリを動かさないため、`CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` で Bash コマンドごとに起点へ戻す。git のリモートを作業ディレクトリから解決する hook も、この前提に立つ
-- ガードは、失敗やモードの切替で黙って外れないようにする。sandbox を起動できないときの素通り（`sandbox.failIfUnavailable`）、sandbox の外での再実行（`sandbox.allowUnsandboxedCommands`）、ask を飛ばすモード（`permissions.disableBypassPermissionsMode`）、hook スクリプトの欠落と異常終了を閉じる
+- ガードは、失敗やモードの切替で黙って外れないようにする。sandbox を起動できないときの素通り（`sandbox.failIfUnavailable`）、sandbox の外での再実行（`sandbox.allowUnsandboxedCommands`）、ask を飛ばすモード（`permissions.disableBypassPermissionsMode`）、hook スクリプトの欠落と異常終了（「hook の基準」）を閉じる
 - セッションと外をつなぐ経路は、このリポジトリで管理しているものだけにする。外からセッションを操作・指示できる入口（Remote Control、claude.ai から同期される skill とプラグイン、Artifact へのコメント）と、セッションの内容を外へ出す経路（claude.ai の connector）は開けない。Anthropic のサーバーを経由して送り先を人が選ぶ経路（他のマシンや cloud のセッションへの `SendMessage`、Artifact）は、開けても人の承認を挟む（`isolatePeerMachines`、`permissions.ask` の `Artifact*`）
 - CLI の認証（`gh auth login`・`az login`）は、Claude Code の外のターミナルで行う。Claude Code は、認証済みのトークンキャッシュを使うだけにする
 - Claude Code 本体の更新は `mise run update` に一本化し、自動更新は止める。プラグインの更新は Claude Code に任せる。その代わり、skill を読み込むだけでコマンドが実行される inline shell（`` !`cmd` ``）は止める（`disableSkillShellExecution`）。更新で中身が変わっても、人の目を通らずに実行されるものが増えないようにする。自作の skill も inline shell を使わず、要る情報は skill の手順で Bash から取らせる
@@ -54,6 +54,41 @@
 - パターンは、実際に打たれる形を確かめてから書く。オプションは `--opt=value` の形も併記する
 - subagent に委譲するかどうかはハーネスの既定に任せ、CLAUDE.md にも設定の上限（同時実行数・入れ子の深さ）にも置かない
 - model を指定せずに起動した subagent は sonnet で動かす（`CLAUDE_CODE_SUBAGENT_MODEL`）。調査・検索の下請けに親と同じ上位の model は要らない。呼び出し側や agent 定義が model を指定したときはそちらが優先されるので、上位の model が要る subagent はそこで指定する
+
+## sandbox の基準
+
+- 読取は既定で閉じ、ツールが必要とする場所だけを開ける（`blockReadsOutsideWorkingDirectories` と `allowRead`）。丸ごと開けて例外を列挙する形は取らない。列挙から漏れたものが開いたままになる
+- 書込を開けるのは、ツールが自分の状態を書く場所だけ。他のプロセスが後で読み込んで実行する場所には開けない（`~/.azure` の拡張と設定は `denyWrite` で塞ぐ、`~/.cache` はツール単位で開ける）。skill の出力は作業ディレクトリ（一時的なものは scratchpad）に置き、ホームに出力先を開けない。書込を開けた場所は `allowRead` にも書く（block の下では `allowWrite` は読取を開けない）
+- Claude Code が読み込む・実行するファイル（`claude/` 全体）は、組込みの保護に頼らず `denyWrite` と `Edit` の ask で塞ぐ。組込みの保護が覆う範囲は版で変わり、symlink の先まで届くとは限らない。リポジトリ側の `.claude/settings*.json` も同じく ask に入れる。ask は classifier より先に効くので、自己改変の拒否ではなく人の確認になる
+- 各ツールの設定を守る主な境界は、他のリポジトリのセッションから書けないこと。このリポジトリでの編集は意図したもので `git status` に出るので、`.config/` の下と、sandbox の外のシェルや mise が実行するもの（`.zshenv`・`bin/`・`mise.toml`・`mise-tasks/`）は確認なしで書かせる
+- その例外として、次のものは `denyWrite` と `Edit` の ask で塞ぐ。塞ぐ単位はディレクトリにし、後から足されたファイルも覆う
+  - Claude 自身の次のコマンドが、人の操作を待たずに sandbox の外で実行するもの: `core.hooksPath` の hook と git の config を持つ `.config/git`。書き換えた直後の `git push` で実行され、人がレビューする間が無い
+  - gitignore されていて、書き換えても `git status` に出ないもの: herdr のプラグインのインストール先 `.config/herdr/plugins/github-installations` と、その build の入力 `.config/herdr/plugins/github`。追跡しているプラグインの設定 `.config/herdr/plugins/config` は塞がない
+  - 認証情報を持つ `.config/gh` は、塞ぐのではなく `Read` / `Edit` deny にする
+- 副作用として、塞いだパスを変える `git switch` / `git merge` は sandbox 内で途中まで進んで失敗し、作業ツリーが新旧混在になる。そのため `block-prompting-shapes.sh` が、移動先・merge 先・戻す元との差分が作業中のリポジトリの `.claude/settings.json` の `denyWrite` に当たる `git switch` / `checkout` / `merge` / `restore` を実行前に止め、ユーザーに `!` で頼む 1 行を示す。塞ぐパスはリポジトリごとに違うので、見るのはリポジトリが宣言した `denyWrite` だけにし（組込みの保護とユーザー設定の分は見ない）、無いリポジトリでは何もしない。判定できない形（引用符や展開を含む引数、解決できない ref）は通して sandbox の失敗に任せる。formatter も塞いだパスを書き換えられないので、`mise run fmt` は差分のあるときだけ書く形にする
+- ツールの data / state ディレクトリ（`~/.local/share`・`~/.local/state` の下）は読取だけを開ける。PATH に載るバイナリと mise の trust があり、書ければ外のシェルが、コマンド名を打つだけ・ディレクトリに入るだけで差し替えたものを実行する。副作用として、インストール系の操作と `mise trust` は sandbox 内で失敗するので、ユーザーに `!` で頼む
+  - mise の `run`・`exec`・`install` は、trust 済みの設定でも trust を記録し直そうとして sandbox 内で失敗する。このリポジトリのセッションでは、`.claude/settings.json` の `env` の `MISE_PARANOID=config` で暗黙の trust を止め、このリポジトリのメイン checkout と `hw` の worktree（`$WT_ROOT` の下。`.claude/worktrees/` はメイン checkout の下に入る）を `MISE_TRUSTED_CONFIG_PATHS` でパスにより trust する。Claude が mise を使うのはこのリポジトリだけ、という前提に立ち、他のリポジトリのセッションでは `mise run` が失敗するままにする。他のリポジトリで Claude に mise を使わせるようになったら、mise の `env` ごと `claude/settings.json` に移すかを見直す
+  - 採らないもの: mise の内部向けの `__MISE_REQUIRE_EXPLICIT_TRUST`（docs に無く、予告なく変わる）。`CI`（全ての設定を trust 済みとして扱う）。`MISE_SAFE`（task を実行できない）。`mise run` の `excludedCommands` と `mise mcp`（task が sandbox の外で動く）。state ディレクトリへの書込や `MISE_STATE_DIR` の分離（sandbox の中から trust を作れる）
+- キャッシュは、sandbox の中のツールが自分で中身を作るものだけ書込を開ける。linter・formatter のキャッシュは作業ディレクトリに置き（`docs/shell.md`）、`~/.cache` に開けない。外で埋めた中身を読むだけのもの（GOMODCACHE、`CARGO_HOME` の registry）は読取だけにする。PATH に直接効くキャッシュ（mise の `bin_paths`）は、`.claude/settings.json` の `env` の `MISE_CACHE_DIR` を相対パス `.mise_cache` にして、作業ディレクトリの中（gitignore 済み）に置く。外のシェルとも、他のリポジトリのセッションとも分けるため。`~/.cache` の下の共通のディレクトリに置くと、どのリポジトリのセッションの sandbox からも書けるので、このリポジトリのセッションが `mise run` で動かすものを他のセッションから差し替えられる。worktree ごとにキャッシュが分かれ、mise はルートから実行する前提になる（サブディレクトリで打つと、そこにもう 1 つ作られる）。Claude の Bash はスナップショットの PATH からツールを直接起動し、mise を呼ぶのはこのリポジトリで明示的に打つときだけなので、他のリポジトリのセッションには置かない（打っても `~/.cache/mise` への書込は sandbox が拒否する）。分けられない共有キャッシュ（GOCACHE・uv・bun）は外で実行されうる経路として受け入れ、それ以上隔離するなら Claude Code をコンテナなどで動かす
+- deny と `allowRead` は symlink を解決した実体パスで書く。sandbox は実体パスで判定する。そのため `~/.config` は実ディレクトリにし、中身をエントリごとに symlink にする（`mise.toml` の `[dotfiles]`）。symlink 側のパスの rule は足さない
+- 追跡されている公開設定は閉じない（`~/.config` は丸ごと開ける）。閉じるのは追跡外で認証情報を持つものだけで、`sandbox.credentials` に宣言する
+- 認証情報の閉じ方は、それを使うツールが sandbox のどちら側で動くかで決まる。外で動くツール（`gh`）の認証情報は `sandbox.credentials` で閉じる。中で動くツール（`az`）の認証情報は、閉じるとツール自身も読めないので開け、コマンドからの参照を `block-secret-read.sh` の列挙に足して塞ぐ。このリポジトリにある実体（`.config/gh`）は作業ディレクトリの中なので、`Read` / `Edit` の deny で閉じる。認証情報を渡す環境変数は `credentials.envVars` で閉じ、中のツールはトークンキャッシュで認証させる
+- 認証情報のファイル名の `Read` deny は `~/**/` を起点に書く（`lint:claude` が `//**/` を拒む）。`*.pem` は、全体にすると OS の CA バンドルも塞ぎ、sandbox 内の TLS 接続が全て失敗するので、どのみち `~/` の下に限る
+  - ホームの外（`/tmp`、macOS の外部ボリューム、WSL の `/mnt`）は覆わない。プロジェクトはホームの下でだけ開く。Linux / WSL の sandbox は glob を Bash コマンドごとにファイルシステムを走査して展開するので、起点はホームより広げない
+  - Linux / WSL の Bash では、展開はコマンドの開始時なので、同じコマンドの中で現れたファイル（`git checkout <branch> && cat .env`、展開・コピーした直後の読取）も塞がない。このファイル名の deny を、Linux / WSL の Bash に対する完全な境界として扱わない
+  - 採らないもの: 作業ディレクトリからの相対パス（`Read(**/.env)`）。走査は作業ディレクトリだけになるが、sandbox への渡り方が docs に無く、`/add-dir` で足したディレクトリと `allowRead` の下を覆わない。ホームの外を最上位のディレクトリごとに足す形（`//tmp/**/.env`）。`/mnt` の走査は Windows 側のドライブ全体に及ぶ。`//**/` を `~/**/` と併記する形。Read tool と macOS の sandbox ではホームの外も覆うが、ホームの外でプロジェクトを開かないので得るものが少なく、Linux / WSL では効かない entry として警告に並ぶ。ホームの外のプロジェクトを開くようになったら見直す
+  - `/doctor` の「Glob patterns in sandbox settings are not fully supported on Linux and WSL」は、Linux で効く `~/**/` の形も含め、wildcard を含む `Read` / `Edit` rule を全て数える。この警告の件数を、効いていない rule の数として扱わない
+- `excludedCommands` のコマンドは sandbox の外で動き、読取制限も `credentials` も効かない。除外は sandbox 内で動かないもの（`gh`）と、git のネットワークや認証を使うサブコマンドだけを足す。送信先の制限を迂回する経路になるもの（`az *`）と、作業ツリーを書き換えるもの（`pull`・`submodule`）は除外しない。git を丸ごと除外しないのは、`-c`・alias・hook で任意のコマンドを外で動かせるため。除外は裸のコマンド（と `2>&1`）でだけ保たれる前提に立ち、それ以外の形は `block-piped-excluded.sh` が拒否する。除外を変えたら、その列挙も合わせる
+- `allowRead` には、ツールが Bash から読む場所を足す（`[dotfiles]` の配置先、`[bootstrap.repos]` の clone 先、nvim のプラグインの置き場所）。リポジトリ側の `additionalDirectories` は block の下で効かないので、ユーザー設定に置く。減らしたら `mise run lint` を通す。設定を読めなくなったツールは、エラーを出さずに既定値で動くことが多い
+- `~/.claude` は `allowRead` で開けない。Bash に要る部分は block が開け直すので、開け直されないものだけを足す。残りにはセッションの transcript が含まれ、要るときは `/add-dir` で足す
+- `~/.claude/skills/` の skill は、別のリポジトリへの symlink にせず、`gh skill install --agent claude-code --scope user` で実体を置く。symlink の先は作業ディレクトリの外として扱われ、読むたびに確認になる。自作の skill の変更は、skill のリポジトリに push してから `gh skill update` で反映する
+- 送信先（`network.allowedDomains`）は、sandbox の中で動くツールが通信する相手（`az` の Azure DevOps と Entra ID）と、仕様を原文で確かめる頻度が高い公式 docs だけを許可する。docs でも、誰でも読める投稿を匿名で作れる API を同じホストに持つものは足さない。`excludedCommands` のコマンドの通信先は足さない
+- `sandbox.network.strictAllowlist` を、情報流出を防ぐ仕組みとしては数えない。制御するのは送信先だけで、許可した送信先の中にも流出の経路が残る
+
+## hook の基準
+
+- hook は、`permissions` のパターンが取りこぼす形を拾うためにある。もう 1 つの用途は、安全チェックの確認や sandbox 内の失敗になると分かっている形を、代わりの形を添えて先に拒否すること（`block-prompting-shapes.sh`、`block-piped-excluded.sh`）。拒否のメッセージが代わりを教えるので、その形は CLAUDE.md に書かない。拒否するのは、機械で判定でき、代わりの形が決まるものだけにする。確認を避けるための拒否は、確認になることが多い形に限る。確認になる割合の低い形（gh の `--jq` のスライスや `select`）まで拒否すると、確認の出ない呼び出しまで止まって再試行が増えるので、出たときの承認に任せる。正当な用途と区別できない形（`~/.claude` の下の読取など）まで拒否すると、承認で通す道が無くなるので、CLAUDE.md に置く
+- hook の登録の形（`matcher`・欠落時の `exit 2`・`onFailure: "block"`）は `lint:claude` が検査する。`onFailure: "block"` の下では判定できない入力も拒否になるので、判定が通すべき入力は `exit 0` まで届くようにする
 
 ## git / gh の基準
 
