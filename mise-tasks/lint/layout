@@ -118,8 +118,8 @@ while IFS=$'\t' read -r key line; do
     node)
       report .config/mise/config.toml 'node を入れない。JavaScript の runtime は bun だけにし、npm の配布物は bun x --bun --no-install で起動する'
       ;;
-    rust | python | pyright | ruff | tsc | typescript | oxlint | oxfmt | rust-analyzer | rustfmt | clippy)
-      report .config/mise/config.toml "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境か rustup から起動する）"
+    python | pyright | ruff | tsc | typescript | oxlint | oxfmt)
+      report .config/mise/config.toml "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境から起動する）"
       ;;
   esac
   [[ $line == *'"latest"'* ]] || report .config/mise/config.toml "$key: 版を固定しない（\"latest\"）。版を動かす入口は mise run update だけにする"

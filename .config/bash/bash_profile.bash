@@ -40,9 +40,6 @@ export BUN_INSTALL_CACHE_DIR="$XDG_CACHE_HOME/bun/install/cache"
 export BUN_INSTALL_GLOBAL_DIR="$XDG_DATA_HOME/bun/install/global"
 export BUN_INSTALL_BIN="$XDG_DATA_HOME/bun/bin"
 
-export CARGO_HOME="$XDG_DATA_HOME/cargo"
-export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
-
 export LESS='-g -i -M -R -S -W -z-4 -x4'
 export LESSHISTFILE=-
 
@@ -51,7 +48,7 @@ export RIPGREP_CONFIG_PATH="$XDG_CONFIG_HOME/ripgrep/config"
 # Prepended in reverse so XDG_BIN_HOME ends up first. Moved rather than skipped
 # when present: /etc/profile's path_helper has put inherited ones behind /usr/bin
 # (docs/shell.md).
-for _dir in /opt/homebrew/bin "$CARGO_HOME/bin" "$BUN_INSTALL_BIN" "$GOPATH/bin" "$XDG_BIN_HOME"; do
+for _dir in /opt/homebrew/bin "$BUN_INSTALL_BIN" "$GOPATH/bin" "$XDG_BIN_HOME"; do
   [[ -d $_dir ]] || continue
   _path=":$PATH:"
   _path=${_path//":$_dir:"/:}

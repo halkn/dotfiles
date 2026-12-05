@@ -44,15 +44,8 @@ login_shell = "{% if os() == 'macos' %}/opt/homebrew/bin/bash{% else %}/bin/bash
 
 # Claude Code is in the mise registry, but `claude update` (run by `mise run update`) replaces it
 # in place behind mise's back, so it stays on its own installer.
-#
-# Rust stays on rustup too: a `rust` tool sets RUSTUP_TOOLCHAIN, which rustup ranks above a project's
-# rust-toolchain.toml, so every project would build with the global toolchain. `bash -lc` reads
-# ~/.bash_profile (linked by then) for CARGO_HOME and RUSTUP_HOME, which this shell does not have yet.
 [bootstrap.hooks.final]
-run = [
-  "command -v claude >/dev/null || curl -fsSL https://claude.ai/install.sh | bash",
-  "bash -lc 'command -v rustup >/dev/null || curl --proto \"=https\" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --component rust-analyzer'",
-]
+run = "command -v claude >/dev/null || curl -fsSL https://claude.ai/install.sh | bash"
 
 # herdr plugins have no declarative install; herdr itself is a tool, hence post-tools and `mise exec`.
 # `plugin list --plugin` exits 0 for a missing plugin too (herdr 0.9.5), so the JSON is checked.
