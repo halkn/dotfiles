@@ -1,6 +1,6 @@
 # dotfiles
 
-My personal dotfiles for macOS and WSL Ubuntu: zsh, Neovim, Claude Code, and
+My personal dotfiles for macOS and WSL Ubuntu: bash, Neovim, Claude Code, and
 the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
 `mise.toml` declares the machine and `.config/mise/config.toml` the tools.
 
@@ -8,12 +8,12 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
 
 | Path | Holds | Linked to |
 | --- | --- | --- |
-| `.config/` | Config for zsh, bash (on trial), git, Neovim, mise, herdr and other tools | `~/.config/*`; bash's two files also at `~/.bash_profile`, `~/.bashrc` |
+| `.config/` | Config for bash, a minimal zsh, git, Neovim, mise, herdr and other tools | `~/.config/*`; bash's two files also at `~/.bash_profile`, `~/.bashrc` |
 | `.zshenv` | Points zsh at `.config/zsh` | `~/.zshenv` |
 | `bin/` | Standalone commands (`repo`, `hw`) | `~/.local/bin/*` |
 | `claude/` | Claude Code user settings, hooks and global instructions | `~/.claude/*` |
 | `.claude/` | Claude Code settings for working on this repository | — |
-| `mise.toml`, `mise-tasks/` | What a machine gets besides tools (links, OS packages, repositories, login shell), and the tasks below | — |
+| `mise.toml`, `mise-tasks/` | What a machine gets besides tools (links, OS packages, login shell), and the tasks below | — |
 | `test/` | Tests for `bin/`, `.config/herdr/`, the Claude Code hooks and the git `pre-push` hook | — |
 | `docs/` | [Design notes](docs/README.md) for changing this repository | — |
 | `.github/` | The pull request template | — |
@@ -72,8 +72,6 @@ These files are gitignored and hold what differs per machine:
 
 | File | Holds |
 | --- | --- |
-| `.config/zsh/.zshenv.local` | Environment variables |
-| `.config/zsh/.zshrc.local` | Interactive shell settings |
 | `.config/mise/config.local.toml` | mise tools and settings for this machine only |
 | `mise.local.toml` | Overrides for this repository's mise config, except tools: `mise run update` only upgrades the global config |
 | `.config/git/config.local` | `user.name` / `user.email` |
@@ -84,7 +82,7 @@ These files are gitignored and hold what differs per machine:
 | Task | Use it when |
 | --- | --- |
 | `mise run sync` | this repository changed and the machine should follow |
-| `mise run update` | mise, tools, OS packages, zsh plugins, herdr plugins and Claude Code should move to newer versions |
+| `mise run update` | mise, tools, OS packages, herdr plugins and Claude Code should move to newer versions |
 
 Only `update` moves versions, and it does not pull, so run `sync` first.
 

@@ -5,7 +5,7 @@
 .config/gh/
 .config/snowflake/connections.toml
 
-# machine-local zsh overrides
+# Left on machines by the removed zsh config; kept out until deleted by hand.
 .config/zsh/.zshenv.local
 .config/zsh/.zshrc.local
 

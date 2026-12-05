@@ -190,8 +190,7 @@
         "~/.local/share/mise",
         "~/.local/state/mise",
         "~/.local/bin",
-        "~/.local/share/nvim",
-        "~/.local/share/zsh/plugins"
+        "~/.local/share/nvim"
       ]
     },
     "credentials": {

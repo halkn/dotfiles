@@ -14,7 +14,7 @@
 "~/.bash_profile" = { source = ".config/bash/bash_profile.bash" }
 "~/.bashrc" = { source = ".config/bash/bashrc.bash" }
 "~/.claude/*" = { source = "claude/*" }
-# Per entry, because ~/.local/bin (already on PATH via .config/zsh/.zshenv) holds other tools too.
+# Per entry, because ~/.local/bin (already on PATH via .config/bash/bash_profile.bash) holds other tools too.
 "~/.local/bin/*" = { source = "bin/*" }
 
 # git and curl are already installed by the manual steps in README before the clone, but stay
@@ -42,20 +42,16 @@
 [bootstrap.user]
 login_shell = "{% if os() == 'macos' %}/opt/homebrew/bin/bash{% else %}/bin/bash{% endif %}"
 
-[bootstrap.repos]
-"~/.local/share/zsh/plugins/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions" }
-"~/.local/share/zsh/plugins/fast-syntax-highlighting" = { url = "https://github.com/zdharma-continuum/fast-syntax-highlighting" }
-
 # Claude Code is in the mise registry, but `claude update` (run by `mise run update`) replaces it
 # in place behind mise's back, so it stays on its own installer.
 #
 # Rust stays on rustup too: a `rust` tool sets RUSTUP_TOOLCHAIN, which rustup ranks above a project's
-# rust-toolchain.toml, so every project would build with the global toolchain. `zsh -c` reads
-# ~/.zshenv (linked by then) for CARGO_HOME and RUSTUP_HOME, which this shell does not have yet.
+# rust-toolchain.toml, so every project would build with the global toolchain. `bash -lc` reads
+# ~/.bash_profile (linked by then) for CARGO_HOME and RUSTUP_HOME, which this shell does not have yet.
 [bootstrap.hooks.final]
 run = [
   "command -v claude >/dev/null || curl -fsSL https://claude.ai/install.sh | bash",
-  "zsh -c 'command -v rustup >/dev/null || curl --proto \"=https\" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --component rust-analyzer'",
+  "bash -lc 'command -v rustup >/dev/null || curl --proto \"=https\" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --component rust-analyzer'",
 ]
 
 # herdr plugins have no declarative install; herdr itself is a tool, hence post-tools and `mise exec`.

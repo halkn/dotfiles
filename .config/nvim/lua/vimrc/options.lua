@@ -97,7 +97,7 @@ opt.clipboard = 'unnamedplus'
 opt.updatetime = 250
 
 if vim.fn.executable('rg') == 1 then
-  -- .zshenv sets this, but nvim is not always started from zsh. Pointing rg at
+  -- bash_profile sets this, but nvim is not always started from a login shell. Pointing rg at
   -- the same config keeps :grep and the shell's rg from drifting apart.
   if not vim.env.RIPGREP_CONFIG_PATH then
     vim.env.RIPGREP_CONFIG_PATH = vim.fs.joinpath(
