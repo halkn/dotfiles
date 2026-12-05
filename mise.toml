@@ -63,7 +63,7 @@ run = "mise exec herdr jq -- sh -c 'herdr plugin list --plugin persiyanov.review
 
 # Full convergence, not just `mise install`: a pulled commit can change any declaration, and
 # installing tools alone would leave the rest of the machine on the previous one. No `--update`,
-# which would fast-forward [bootstrap.repos].
+# which would refresh package metadata: moving versions is `update`'s job.
 [tasks.sync]
 description = "リポジトリの更新を取り込み、宣言状態へ収束"
 run = ["git pull --ff-only", "mise bootstrap --yes"]
