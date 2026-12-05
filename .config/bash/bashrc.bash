@@ -87,6 +87,9 @@ if ((BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404)) && [[ -t 0 && -t 1 ]] &&
     flyline key remap Ctrl+f Right
     flyline key bind Ctrl+b always=moveLeft
     flyline key bind Ctrl+h always=deleteLeft
+    # nvim's terminal reads the CSI s / CSI u around these codes as DECSLRM, not
+    # save / restore, and the prompt drifts.
+    [[ -n ${NVIM-} ]] && flyline --send-shell-integration-codes none
   fi
   unset _flyline
 fi
