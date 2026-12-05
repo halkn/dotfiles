@@ -6,7 +6,7 @@
 
 shell（bash・zsh）の設定は、どのツールが欠けたマシンでもエラーなく起動する形に保つ。tool の初期化と plugin の読込は、それぞれの存在を確かめてから行う。herdr は手で起動する。shell の設定から自動で起動しない。起動してよい端末の判定（端末の種類・`:terminal`・入れ子）は端末ごとに外れ、外れた端末で挙動が変わるため。
 
-login shell は bash で、shell の設定は bash に置く。zsh は `bin/`・herdr・`test/` の script の言語として残し、対話用の設定は zsh の組込み機能だけで書いた最小のもの（history の置き場所・options・keybind・`compinit`・tool に依存しない alias）に限る。tool の初期化・plugin・環境変数は zsh に置かない。bash の設定は、bash の既定と各ツールの標準の初期化だけで組み、zsh の補完・履歴・widget を再現しない。例外は、flyline のキーを readline の emacs の既定に揃える設定だけにする（「決定と理由」）。使い心地より、設定の単純さを優先する。環境変数と PATH は `.config/bash/bash_profile.bash` の 1 か所に置き、zsh の script を含む他のプロセスは親から受け継ぐ。マシン固有の上書きファイル（追跡外の `*.local`）は bash に置かない。
+login shell は bash で、shell の設定は bash に置く。zsh は `bin/`・herdr・`test/` の script の言語として残し、対話用の設定は zsh の組込み機能だけで書いた最小のもの（history の置き場所・options・keybind・補完の設定・tool に依存しない alias）に限る。tool の初期化・plugin・環境変数は zsh に置かない。bash の設定は、bash の既定と各ツールの標準の初期化だけで組み、zsh の補完・履歴・widget を再現しない。例外は、flyline のキーを readline の emacs の既定に揃える設定だけにする（「決定と理由」）。使い心地より、設定の単純さを優先する。環境変数と PATH は `.config/bash/bash_profile.bash` の 1 か所に置き、zsh の script を含む他のプロセスは親から受け継ぐ。マシン固有の上書きファイル（追跡外の `*.local`）は bash に置かない。
 
 独自の機能はコマンドのサブコマンドとして作り、shell が要らないものは shell の外に置く。
 
@@ -19,7 +19,7 @@ tool の cache・state・data は XDG の各ディレクトリに置く。消え
 | 層 | 持つもの | 持たないもの |
 | --- | --- | --- |
 | `.zshenv`（`~/.zshenv`） | `ZDOTDIR` を `.config/zsh` に向けることだけ。非対話の zsh script も読む | 環境変数・PATH |
-| `.config/zsh/.zshrc` | interactive zsh の最小の設定（history の置き場所・options・keybind・`compinit`・tool に依存しない alias） | tool の初期化・plugin・独自の関数・環境変数 |
+| `.config/zsh/.zshrc` | interactive zsh の最小の設定（history の置き場所・options・keybind・補完の設定・tool に依存しない alias） | tool の初期化・plugin・独自の関数・環境変数 |
 | `.config/bash/bash_profile.bash`（`~/.bash_profile`） | 非対話のプロセス（`bin/`・herdr の script・agent の Bash）も受け継ぐ環境変数と PATH（既にあるディレクトリも先頭に移す）。最後に `bashrc.bash` を読む | interactive でしか使わない設定 |
 | `.config/bash/bashrc.bash`（`~/.bashrc`） | interactive bash の history の置き場所と、tool の標準の初期化・alias。bash-completion の読込 | 独自の関数・補完の定義・keybind（readline の emacs の既定に揃える flyline のものを除く） |
 | `.config/bash/completions/<コマンド名>.bash` | ツールが出力する補完を読む 1 行。bash-completion がそのコマンドで初めて Tab を押したときに読む | 自分で書いた補完関数・`complete` の定義。OS のパッケージが補完を入れるツール（git） |

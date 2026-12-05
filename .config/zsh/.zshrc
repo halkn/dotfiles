@@ -7,7 +7,7 @@
 # The XDG fallbacks cover a zsh whose parent never read bash_profile.
 zsh_state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/zsh
 zsh_cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
-mkdir -p "$zsh_state_dir" "$zsh_cache_dir"
+mkdir -p "$zsh_state_dir" "$zsh_cache_dir/zcompcache"
 
 # ── History ──────────────────────────────────────────
 HISTFILE=$zsh_state_dir/history
@@ -41,7 +41,33 @@ bindkey -e
 
 # ── completion ───────────────────────────────────────
 autoload -Uz compinit
+zmodload -i zsh/complist
 compinit -d "$zsh_cache_dir/.zcompdump"
+
+zstyle ':completion:*:default' menu select=2
+zstyle ':completion:*:default' list-colors ''
+
+# Try exact completion first, then progressively looser matching.
+zstyle ':completion:*' matcher-list \
+  '' \
+  'm:{a-zA-Z}={A-Za-z}' \
+  'm:{a-zA-Z}={A-Za-z} r:|[._-]=* r:|=*'
+
+zstyle ':completion:*' format '--- %d ---'
+zstyle ':completion:*' group-name ''
+
+zstyle ':completion:*' use-cache yes
+zstyle ':completion:*' cache-path "$zsh_cache_dir/zcompcache"
+
+zstyle ':completion:*' verbose yes
+
+setopt complete_in_word
+
+# Keep completers small; heavier fuzzy/correction completers are intentionally omitted.
+zstyle ':completion:*' completer \
+  _complete \
+  _match \
+  _prefix
 
 # ── aliases ──────────────────────────────────────────
 alias du='du -h'
