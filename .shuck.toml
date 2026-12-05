@@ -4,6 +4,15 @@
 [lint]
 select = ["google"]
 
+# A reserved variable that a distro's global zshrc reads at startup, invisible to a static source graph.
+[[lint.contracts.custom]]
+id = "zsh-compinit"
+when = "always"
+files = [".zshenv"]
+
+[lint.contracts.custom.consumes]
+names = ["skip_global_compinit"]
+
 # Read by bash-completion's loader on each Tab, outside this repository.
 [[lint.contracts.custom]]
 id = "bash-completion"
