@@ -90,9 +90,8 @@ wt="$(sed -nE 's|^directory = "~/\.local/share/(.+)"$|\1|p' "$herdr")"
 if [[ -z $wt ]]; then
   report "$herdr" '[worktrees] directory が ~/.local/share/<dir> の形でない。$WT_ROOT と同じ XDG data の下に置く'
 else
-  for f in .config/zsh/.zshenv .config/bash/bash_profile.bash; do
-    grep -qF "WT_ROOT:=\$XDG_DATA_HOME/$wt}" "$f" || report "$f" "WT_ROOT の既定値が herdr の [worktrees] directory（~/.local/share/$wt）と揃っていない"
-  done
+  f=.config/bash/bash_profile.bash
+  grep -qF "WT_ROOT:=\$XDG_DATA_HOME/$wt}" "$f" || report "$f" "WT_ROOT の既定値が herdr の [worktrees] directory（~/.local/share/$wt）と揃っていない"
   grep -qF "\${XDG_DATA_HOME:-\$HOME/.local/share}/$wt}" bin/hw || report bin/hw "WT_ROOT の既定値が herdr の [worktrees] directory（~/.local/share/$wt）と揃っていない"
   jq -e --arg p "~/.local/share/$wt/halkn/dotfiles" '.env.MISE_TRUSTED_CONFIG_PATHS | split(":") | index($p)' .claude/settings.json >/dev/null ||
     report .claude/settings.json "MISE_TRUSTED_CONFIG_PATHS に hw の worktree（~/.local/share/$wt/halkn/dotfiles）が無い"

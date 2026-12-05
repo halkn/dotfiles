@@ -1,5 +1,5 @@
-# Environment for login bash. While zsh stays in use this mirrors
-# .config/zsh/.zshenv: change the two together.
+# Environment for login bash, the one place for environment variables and PATH:
+# other processes, zsh scripts included, inherit them.
 
 export LANG=C.UTF-8
 export EDITOR=nvim

@@ -5,7 +5,7 @@
 .config/gh/
 .config/snowflake/connections.toml
 
-# machine-local zsh overrides
+# Unread zsh local overrides: ignored so a copy left on a machine is never committed.
 .config/zsh/.zshenv.local
 .config/zsh/.zshrc.local
 
