@@ -16,7 +16,7 @@ _hw_usage() {
   cat <<'USAGE'
 usage: hw <command> [<args>]
 
-  repo <spec|path>                open a workspace on the clone (`repo get` first)
+  repo <spec|path>                open a workspace on the clone (`rpo get` first)
   branch <name> [<base>]          create or reuse its worktree and open it
   pr <number>                     the same for a pull request (GitHub or Azure DevOps)
   rm [-f] <path|branch|id>...     remove worktrees, close their workspaces, delete merged branches
@@ -535,8 +535,8 @@ _hw_cmd_repo() {
   if [[ -e $spec/.git ]]; then
     dir=$spec
   else
-    _hw_require repo || return 1
-    dir=$(repo get "$spec") || return
+    _hw_require rpo || return 1
+    dir=$(rpo get "$spec") || return
   fi
   _hw_open "$dir"
 }

@@ -84,6 +84,8 @@
       "Bash(gh repo archive*)",
       "Bash(gh repo unarchive*)",
       "Bash(gh repo sync*)",
+      "Bash(rpo setup*)",
+      "Bash(rpo create*)",
       "Bash(gh alias set*)",
       "Bash(gh alias import*)",
       "Bash(git checkout -f*)",

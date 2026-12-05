@@ -23,7 +23,6 @@ tool の cache・state・data は XDG の各ディレクトリに置く。消え
 | `.config/bash/bash_profile.bash`（`~/.bash_profile`） | 非対話のプロセス（`bin/`・herdr の script・agent の Bash）も受け継ぐ環境変数と PATH（既にあるディレクトリも先頭に移す）。最後に `bashrc.bash` を読む | interactive でしか使わない設定 |
 | `.config/bash/bashrc.bash`（`~/.bashrc`） | interactive bash の history の置き場所と、tool の標準の初期化・alias。bash-completion の読込 | 独自の関数・補完の定義・keybind（readline の emacs の既定に揃える flyline のものを除く） |
 | `.config/bash/completions/<コマンド名>.bash` | ツールが出力する補完を読む 1 行。bash-completion がそのコマンドで初めて Tab を押したときに読む | 自分で書いた補完関数・`complete` の定義。OS のパッケージが補完を入れるツール（git） |
-| `bin/repo` | clone の置き場所、list / get、create / setup（GitHub 側の設定） | herdr の知識 |
 | `bin/hw` | herdr の操作の全て（workspace を開く・移動する・閉じる、worktree の作成・削除）と、picker・補完に渡す行データ。herdr を呼ぶのはこのコマンドだけ | picker・確認プロンプト |
 | `.config/herdr/herdr-*.zsh` | herdr のショートカット 1 つにつき 1 本。focused な checkout に入る、`hw` から行を受け取る、fzf を開く、選んだ行のキーを `hw` に渡す、失敗したら止めて見せる、確認を 1 回出す | 分岐する判断、行の組み立て、`herdr` の呼び出し |
 | `.config/herdr/ui.zsh` | herdr の script 同士で共有する表示の部品（fzf の見た目・プレビュー・`_ui_die`・`_ui_confirm`） | herdr への問い合わせ、他のファイルの source |
@@ -32,12 +31,15 @@ tool の cache・state・data は XDG の各ディレクトリに置く。消え
 
 1. 既存の外部ツール（git の操作なら git-fz）で足りるなら、何も作らない
 1. 選んで 1 つのコマンドを打つだけなら、関数を作らない。shell の補完に寄せる
-1. stdout と終了コードで表せるなら、`bin/` のコマンドにする。clone なら `repo`、herdr の workspace と worktree なら `hw` のサブコマンドとして足す
+1. clone の置き場所・一覧・作成と GitHub 側の設定なら、外部の CLI の [rpo](https://github.com/halkn/rpo) に足す。dotfiles には置かない
+1. stdout と終了コードで表せるなら、`bin/` のコマンドにする。herdr の workspace と worktree なら `hw` のサブコマンドとして足す
 1. 全画面の picker が要るなら、herdr の script にする。行は `hw` から受け取り、選んだ後の処理は `hw` を呼ぶ
 
 どれにも当たらない対話的なヘルパーは作らない。外部ツールが名前で呼ぶフック関数は、独自の関数に当たらない。
 
 `bin/` のコマンドは shell の設定ファイルを source しない。shell と共有するのは `$REPO_ROOT`・`$WT_ROOT` とその下のレイアウトだけにする。どのサブコマンドも引数を渡せば対話せずに動き、終了コードは git・gh・az・herdr が返したものをそのまま返す。独自の終了コードで呼び出し側に確認を求めない。
+
+rpo も同じ契約に従い、`$REPO_ROOT` とその下のレイアウトを `bin/` と共有する。例外は引数なしの `rpo get` で、stdin と stderr が端末のときだけ未 clone のリポジトリを選ぶ画面を開き、stdout には選んだパスだけを出す。中止は fzf と同じ 130 を返す。clone 済みのものを選ぶ herdr の alt+n（`herdr-repo.zsh`）は、fzf の picker のまま残す。
 
 ## herdr の script の制約
 
