@@ -36,11 +36,10 @@
   br = branch
   ba = branch -av
   sw = switch
-  # The default branch comes from origin/HEAD, as in bin/hw. Without it they stop rather than
-  # assume `main`, which is the guess these used to hard-code.
-  sm = "!f() { d=$(git symbolic-ref --short -q refs/remotes/origin/HEAD) || { echo 'origin/HEAD が未設定です。git remote set-head origin --auto で設定してください' >&2; return 1; }; git switch \"${d#origin/}\" && git pull && git pm; }; f"
+  # `branch --delete-merged` skips branches whose upstream is gone, which fetch.prune makes of
+  # every merged pull request branch.
+  sm = "!f() { d=$(git symbolic-ref --short -q refs/remotes/origin/HEAD) || { echo 'origin/HEAD が未設定です。git remote set-head origin --auto で設定してください' >&2; return 1; }; d=${d#origin/}; git switch \"$d\" && git pull || return; set -- $(git for-each-ref --merged=origin/HEAD --exclude=\"refs/heads/$d\" --format='%(if:equals=)%(worktreepath)%(then)%(refname:short)%(end)' refs/heads); [ $# -eq 0 ] || git branch -d \"$@\"; }; f"
   diff-split = -c delta.side-by-side=true diff
-  pm = "!f() { d=$(git symbolic-ref --short -q refs/remotes/origin/HEAD) || { echo 'origin/HEAD が未設定です。git remote set-head origin --auto で設定してください' >&2; return 1; }; base=\"${1:-$d}\"; current=$(git branch --show-current); git for-each-ref --format='%(refname:short)' --merged=\"$base\" refs/heads | while IFS= read -r branch; do [ -n \"$branch\" ] || continue; [ \"$branch\" = \"$current\" ] && continue; [ \"$branch\" = \"${d#origin/}\" ] && continue; git branch -d \"$branch\"; done; }; f"
 [core]
   pager = delta
   hooksPath = ~/.config/git/hooks
