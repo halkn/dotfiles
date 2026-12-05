@@ -35,6 +35,7 @@ export GOENV="$XDG_CONFIG_HOME/go/env"
 # gopls appends /gopls itself.
 export GOPLSCACHE="$XDG_CACHE_HOME"
 export STATICCHECK_CACHE="$XDG_CACHE_HOME/staticcheck"
+export GOLANGCI_LINT_CACHE="$XDG_CACHE_HOME/golangci-lint"
 
 export BUN_INSTALL_CACHE_DIR="$XDG_CACHE_HOME/bun/install/cache"
 export BUN_INSTALL_GLOBAL_DIR="$XDG_DATA_HOME/bun/install/global"

@@ -12,7 +12,7 @@ login shell は bash で、shell の設定は bash に置く。zsh は `bin/`・
 
 自作は git・gh・az・herdr の薄いラッパーに留める。判断（マージ済みか、変更を捨ててよいか）は各ツールに任せ、自作が持つのは置き場所の規約・引数の組み立て・ツール同士のつなぎだけにする。
 
-tool の cache・state・data は XDG の各ディレクトリに置く。消えてはいけない作業物（worktree）は data の下に、特定の tool が所有するディレクトリの外に置く。例外として、linter・formatter のキャッシュはプロジェクトの中に置き、各ツールの既定に任せる。既定が共有のもの（shuck）だけ環境変数の相対パスで向け（ルートから実行する前提）、`.config/git/ignore` に足す。依存の解析結果を共有する staticcheck は例外に含めない。環境変数で全ツールの置き場所を揃えない。他のリポジトリの `cache-dir` の設定を上書きするため。
+tool の cache・state・data は XDG の各ディレクトリに置く。消えてはいけない作業物（worktree）は data の下に、特定の tool が所有するディレクトリの外に置く。例外として、linter・formatter のキャッシュはプロジェクトの中に置き、各ツールの既定に任せる。既定が共有のもの（shuck）だけ環境変数の相対パスで向け（ルートから実行する前提）、`.config/git/ignore` に足す。依存の解析結果を共有する staticcheck・golangci-lint は例外に含めない。環境変数で全ツールの置き場所を揃えない。他のリポジトリの `cache-dir` の設定を上書きするため。
 
 ## どの層に置くか
 
