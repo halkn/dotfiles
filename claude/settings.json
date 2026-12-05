@@ -131,11 +131,21 @@
     "command": "~/.claude/statusline-command.sh",
     "refreshInterval": 60
   },
+  "extraKnownMarketplaces": {
+    "halkn": {
+      "source": {
+        "source": "github",
+        "repo": "halkn/agent-harness"
+      },
+      "autoUpdate": true
+    }
+  },
   "enabledPlugins": {
     "skill-creator@claude-plugins-official": true,
     "claude-md-management@claude-plugins-official": true,
     "cc-plugin-agents-md@builtin": true,
-    "cc-plugin-telemetry@builtin": false
+    "cc-plugin-telemetry@builtin": false,
+    "dev@halkn": true
   },
   "outputStyle": "Concise",
   "language": "japanese",
