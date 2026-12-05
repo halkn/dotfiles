@@ -93,7 +93,7 @@ fi
 
 if [[ "${unquoted}" =~ ${cd_cmd} ]]; then
   refuse '`cd` は shell parser が追えなくなり確認になるため止めました。
-作業ディレクトリからの相対パスで指定してください。cwd が要るツールには `go -C`・`cargo --manifest-path`・`git -C`（push・fetch・clone・ls-remote を除く）などを使ってください。'
+作業ディレクトリからの相対パスで指定してください。cwd が要るツールには `go -C`・`git -C`（push・fetch・clone・ls-remote を除く）などを使ってください。'
 fi
 
 if [[ "${unquoted_single}" =~ ${temp_var} ]] ||
