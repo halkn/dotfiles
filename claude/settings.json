@@ -145,7 +145,8 @@
     "claude-md-management@claude-plugins-official": true,
     "cc-plugin-agents-md@builtin": true,
     "cc-plugin-telemetry@builtin": false,
-    "dev@halkn": true
+    "dev@halkn": true,
+    "comms@halkn": true
   },
   "outputStyle": "Concise",
   "language": "japanese",
