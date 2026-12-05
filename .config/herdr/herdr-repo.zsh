@@ -1,7 +1,7 @@
 #!/bin/zsh
 # alt+n in herdr: pick one of the clones and open a workspace on it.
 #
-# `repo` serves the list and `hw repo` does the opening, focusing a workspace
+# `rpo` serves the list and `hw repo` does the opening, focusing a workspace
 # already open on the clone.
 set -uo pipefail
 
@@ -15,11 +15,11 @@ whence _ui_require >/dev/null || {
   read -rsk1 || true
   exit 1
 }
-_ui_require herdr-repo repo hw fzf || _ui_die
+_ui_require herdr-repo rpo hw fzf || _ui_die
 
 # Fetched before the picker opens rather than from inside it, so a failure is
 # reported instead of showing an empty list.
-rows=$(repo list --full-path) || _ui_die
+rows=$(rpo list --full-path) || _ui_die
 [[ -n $rows ]] || _ui_die herdr-repo 'no clones under $REPO_ROOT'
 
 # A cancelled picker is not a failure.

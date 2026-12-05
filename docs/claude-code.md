@@ -94,11 +94,12 @@
 
 - Claude が確認なしで進める範囲は、作業ブランチの作成から、そのブランチへの commit・push と PR の作成まで。classifier の既定ルールが通すので、allow も ask も足さない
 - CLAUDE.md の Git の規則（自分の作業ブランチだけに push する・merge やガードの変更は名指しで指示されたときだけ）は、classifier の既定ルールと重なっても残す。既定ルールは、どのブランチへの push も、人の承認後の merge も、Azure DevOps の操作も止めない
-- リモートを壊さないことは、コマンドの書き方に左右されない層で守る: GitHub の ruleset（`bin/repo setup` が入れる）と、git の `pre-push` hook。`permissions` のパターンは git のオプションの省略形や結合を拾えないので、push の判定には使わない
+- リモートを壊さないことは、コマンドの書き方に左右されない層で守る: GitHub の ruleset（`rpo setup` が入れる）と、git の `pre-push` hook。`permissions` のパターンは git のオプションの省略形や結合を拾えないので、push の判定には使わない
 - `pre-push` が Claude の push で拒否するものは、スクリプト冒頭のコメントにある。ruleset の無いリポジトリでは唯一の歯止めになる。Claude の push には解除の手段を持たせず、必要なら人が Claude Code の外のターミナルで行う
 - Claude の git には、`env` の `GIT_CONFIG_*` で `core.hooksPath` を全体の hook の置き場所に固定する。リポジトリ側が hook を作業ツリー内に向けていても全体の `pre-push` が走り、sandbox 内から書き換えられる hook が外で実行されることもない。副作用として、リポジトリ固有の hook は Claude の git では走らない
 - `pre-push` を外す経路を残さない。`--no-verify` は省略形も拾うよう deny する。git / gh の前に何かを置いた形と `&` で後ろに続けた形は、`block-piped-excluded.sh` が拒否する。除外が読み飛ばす wrapper は版で変わるので列挙せず、行頭が git / gh でない形を全て拒否する。引数に改行かバッククォートを含む形も除外から外れるので拒否し、本文はファイルで渡させる
 - gh の書込のうち、main / master を変える操作（`gh pr merge`）とリポジトリのガードの変更（`gh repo edit|rename|archive|unarchive|sync`）は、素直な形に限り `permissions.ask` で確認する。ruleset は承認を求めないので、PR を作れる Claude は merge もできる。別の形（サブコマンドの前のフラグ、`gh api`）で同じことをする経路は classifier に任せ、hook で重ねない。Claude が素直な形を避けて打つのは意図的な回り込みに限られるので許容する
+- rpo の `setup`（ruleset を変える）と `create`（リポジトリを作る）は Claude にやらせない。止めているのは sandbox で、rpo は `excludedCommands` に入れず、`network.allowedDomains` に GitHub が無いので、Claude が打つ rpo は GitHub API に届かない。gh の認証情報も `sandbox.credentials` で閉じている。rpo は gh を通さずに GitHub API へ書くので gh のパターンに掛からない。素直な形を `permissions.deny` に置き、rpo を sandbox の外に出したときの二重目の守りにする。ask にしないのは、承認すれば通ってしまうため。読取だけの `rpo setup --dry-run`・`--print-ruleset` も同じパターンで止まるが、sandbox の中では GitHub に届かないので失うものは小さい
 - トークンの表示と認証の変更（`gh auth`）、リポジトリの削除、`gh api` での ref の直接操作、拡張の導入は、素直な形を deny に置く。gh は sandbox の外で動き、`sandbox.credentials` が効かないため。すり抜ける形は classifier に任せる
 - gh のガードは、Claude 専用のトークンではなく `permissions` と classifier で持つ。merge と ref の更新は push と同じ権限で動き、トークンでは分けられない。他人が書いた内容（公開リポジトリの issue や PR）を auto モードで扱う場面が増えたら、トークンで Administration を外すことを見直す
 - Azure DevOps（`az repos`）の merge とブランチポリシーの変更は、CLAUDE.md の Git の規則だけで守る。問題が出たら、gh と同じく素直な形を ask に足す

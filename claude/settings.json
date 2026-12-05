@@ -69,6 +69,8 @@
       "Bash(gh auth status *--show-token*)",
       "Bash(gh auth status *-t*)",
       "Bash(gh repo delete*)",
+      "Bash(rpo setup*)",
+      "Bash(rpo create*)",
       "Bash(gh api *git/refs*)",
       "Bash(gh extension install*)",
       "Bash(gh ext install*)",
