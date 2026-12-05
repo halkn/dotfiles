@@ -56,7 +56,7 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
    `mise bootstrap --yes --update` again.
 
 1. Set your git identity and log in to GitHub. git authenticates to GitHub
-   through `gh`, and `rpo` and `hw` call it too.
+   through `gh`, `hw` calls it too, and `rpo` reads its login.
 
    ```sh
    git config -f "${XDG_CONFIG_HOME:-$HOME/.config}/git/config.local" user.name "Your Name"
@@ -104,7 +104,8 @@ plugin change.
 - `hw` opens herdr workspaces on clones, branches and pull requests (a
   worktree under `$WT_ROOT` for the latter two) and removes them again.
 - `rpo` does not change your directory; it prints the path:
-  `cd "$(rpo get)"` picks one not cloned yet,
+  `cd "$(rpo get)"` picks one not cloned yet (pick one: marking several
+  with tab prints a path per line),
   `cd "$(rpo list --full-path | fzf)"` one that is.
 - `rpo setup` (which `rpo create` also runs) installs, on a public
   repository, a ruleset that **blocks direct pushes to the default branch
