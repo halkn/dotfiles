@@ -46,13 +46,11 @@ tool の cache・state・data は XDG の各ディレクトリに置く。消え
 - picker は操作ごとに 1 本持つ。同じ行に対する別の操作だけは、別のキーで同じ picker に載せてよい
 - picker の行はタブ区切りの `<表示>\t<キー>...` にし、表示列だけを見せる。script は表示用の文字列を解析しない
 - 行は picker を開く前に取得し、失敗したら popup が閉じる前に止める（`_ui_die`）。キャンセルは成功（exit 0）として扱う
-- script はリンク先のパス（`~/.config/herdr/...`）で `.config/herdr/config.toml` から呼ばれる。移動・改名するときは、`config.toml` の参照も同時に直す
 - `.config/herdr/` は herdr の runtime state と同居するので、`.gitignore` で追跡するファイルだけを許可している。`config.toml`・直下の `*.zsh`・plugin の `config.toml` 以外のファイルを足すときは、`.gitignore` に `!` の行を足す。足さないと git にも `mise run lint` にも黙って含まれない
 
 ## script の書き方
 
-- `set -e` は使わず、`set -uo pipefail` で書く。失敗するコマンドは、その場で扱い方を決める（`|| exit 1`・`|| _ui_die`・`|| rc=1`）
-- 中身が zsh の script の拡張子は `.zsh` にする。`.sh` は bash / sh の script に使う
+- `set -e`・拡張子と shebang の一致・`timeout` のフォールバックは `lint:layout` が検査する。claude の hook と `pre-push` は、判定できないときに拒否へ倒すため `set -e` を使う（対象外）
 - shell のファイルは、shuck が拡張子か shebang から方言を判定できる形にする。判定できないファイルは `mise run lint` の検査から黙って外れ、方言の組込み変数も未使用と誤検知される。bash が決まった名前で読む設定は、`.bash` の本体を置き、その名前からリンクする
 
 ## worktree
@@ -68,17 +66,11 @@ tool の cache・state・data は XDG の各ディレクトリに置く。消え
 
 worktree は git で作り、`herdr worktree open --cwd <メイン checkout> --path <path>` で開く。herdr 標準の `new_worktree` はキーを外す（`config.toml`）。
 
-`$WT_ROOT` の場所を変えるときは、次の箇所を揃える。
-
-- `.config/zsh/.zshenv` と `.config/bash/bash_profile.bash` の `$WT_ROOT`
-- `.config/herdr/config.toml` の `[worktrees] directory`
-- `bin/hw` の既定値（`$WT_ROOT` が未設定のときに使われる）
-- `.claude/settings.json` の `MISE_TRUSTED_CONFIG_PATHS`（`$WT_ROOT` の既定値の下の、このリポジトリの worktree を書いている）
+`$WT_ROOT` を書いた箇所が揃っていることは `lint:layout` が検査する。
 
 ## テスト
 
-- `bin/` のコマンドや `ui.zsh` の関数を足したり振る舞いを変えたりしたら、テストを足す。テストは直下の `test/` に置き、対象の置き場所に合わせて分ける（`bin/` → `test/bin/`、`.config/herdr/` → `test/herdr/`、`claude/hooks/` → `test/claude/`、`.config/git/hooks/` → `test/git/`）。`bin/` の中身は全て PATH に載るので、テストを `bin/` に入れない。Neovim のテストは [neovim.md](neovim.md) を参照
-- テストは `*_test.sh` / `*_test.zsh` の名前にし、実行ビットを付けない。`test:scripts` が拡張子でインタプリタを選んで渡すので、Write tool で書いたテストも chmod 無しで走る。`lint:exec` は、他のファイルには `#!` と実行ビットの一致を、この名前のファイルには `#!` の有無によらず実行ビットが無いことを求める
+- `bin/` のコマンド、`ui.zsh` の関数、hook の判定を足したり振る舞いを変えたりしたら、テストを足す。置き場所・名前・実行ビットは `lint:layout` と `lint:exec` が検査する。Neovim のテストは [neovim.md](neovim.md) を参照
 - `hw` のテストは、`herdr`・`gh`・`az` を PATH 上のスタブに置き換え、呼ばれた引数をログで照合する。git は一時リポジトリで実際に動かす
 - picker を開く処理そのものは検査できない。行データと判断を `hw` に寄せて、そちらを検査する
 

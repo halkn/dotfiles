@@ -31,7 +31,6 @@
 - 確実に止めたい読取・書込は、Bash（sandbox）と Read / Edit / Write tool（`permissions`）の両方の経路を塞ぐ。`Read` deny と `Edit` deny は sandbox の読取・書込の制限にも合流するので、両方に効く 1 箇所に書き、`denyRead` / `denyWrite` に重ねない。ホームの下のどこに置かれても閉じたい認証情報のファイル名（`.env`・鍵）は `Read` deny に、ホーム全体は `blockReadsOutsideWorkingDirectories` に、鍵の置き場所（`~/.ssh`・`~/.gnupg`）と `.config/gh` は `Edit` deny に置く
 - `autoMode` に足すルールは、ユーザーが対象を名指しして指示すれば通してよいもの（Snowflake の破壊的 DDL）を `soft_deny` に、指示があっても越えない境界（個人と仕事の間の転送）を `hard_deny` に置く。既定ルール（`claude auto-mode defaults`）が既に覆う範囲は書かず、差分だけを書く。`environment` には環境の事実だけを書き、ルールと同じ禁止を繰り返さない
 - auto モードでは、全ての shell コマンドを classifier に通す（`autoMode.classifyAllShell`）。allow のパターンは、想定していない引数や script のパスまで通すため。`permissions.allow` の Bash ルールは他のモードに切り替えたときの予備になるので、確認なしで通っても安全な read-only の形だけを、サブコマンドまで明示して書く。組込みの read-only コマンドは全モードで確認なしに通るので、allow に書かない
-- `sandbox.autoAllowBashIfSandboxed` は `true` にしない。`true` は、server の審査が無いセッションと他のモードで、sandbox 内のコマンドを確認も classifier も通さずに走らせる。sandbox は作業ディレクトリの中の破壊的な書込や、classifier が文脈で止める操作（`soft_deny`）を閉じないので、モードやセッションの種類で審査が黙って外れる
 
 ## CLAUDE.md の基準
 
@@ -52,10 +51,9 @@
 - classifier の既定ルールが名指ししている操作は、原則として permissions に重ねない。重ねると、ユーザーが明示的に指示した操作にまで確認が出る。指示した後でも人が毎回確かめたい操作（未コミットの変更を捨てる・ブランチや worktree の削除・ツールの uninstall・PR の merge とリポジトリのガードの変更）だけは、あえて ask に重ねる
 - sandbox が制御している書込先・送信先と、git で戻せる変更（lockfile・依存）は deny に置かない
 - 入口が閉じている操作（`mise run sync|update`）は完全一致で ask に列挙する。引数の形が開いている操作（`mise bootstrap`）は両端だけを固定し（他ホストへの作用は deny、`--force-dotfiles`・`--yes` を先頭に置いた形は ask、`status`・`plan`・`--dry-run` は allow）、残りは classifier に任せる
-- `WebFetch` の allow は書かない。auto モードでは allow が無くても通り、残る効果は確認を出すモード向けと sandbox の送信先への暗黙の合流だけになる。docs を原文で読む経路は `network.allowedDomains` で明示的に開ける
 - パターンは、実際に打たれる形を確かめてから書く。オプションは `--opt=value` の形も併記する
 - subagent に委譲するかどうかはハーネスの既定に任せ、CLAUDE.md にも設定の上限（同時実行数・入れ子の深さ）にも置かない
-- model を指定せずに起動した subagent は sonnet で動かす（`CLAUDE_CODE_SUBAGENT_MODEL`）。調査・検索の下請けに親と同じ上位の model は要らない。呼び出し側や agent 定義が model を指定したときはそちらが優先されるので、上位の model が要る subagent はそこで指定する。`CLAUDE_CODE_SUBAGENT_MODEL_FORCE` は使わない。既定で軽い model に下げている subagent（web-fetch）まで引き上げてしまう
+- model を指定せずに起動した subagent は sonnet で動かす（`CLAUDE_CODE_SUBAGENT_MODEL`）。調査・検索の下請けに親と同じ上位の model は要らない。呼び出し側や agent 定義が model を指定したときはそちらが優先されるので、上位の model が要る subagent はそこで指定する
 
 ## sandbox の基準
 
@@ -75,8 +73,7 @@
 - deny と `allowRead` は symlink を解決した実体パスで書く。sandbox は実体パスで判定する。そのため `~/.config` は実ディレクトリにし、中身をエントリごとに symlink にする（`mise.toml` の `[dotfiles]`）。symlink 側のパスの rule は足さない
 - 追跡されている公開設定は閉じない（`~/.config` は丸ごと開ける）。閉じるのは追跡外で認証情報を持つものだけで、`sandbox.credentials` に宣言する
 - 認証情報の閉じ方は、それを使うツールが sandbox のどちら側で動くかで決まる。外で動くツール（`gh`）の認証情報は `sandbox.credentials` で閉じる。中で動くツール（`az`）の認証情報は、閉じるとツール自身も読めないので開け、コマンドからの参照を `block-secret-read.sh` の列挙に足して塞ぐ。このリポジトリにある実体（`.config/gh`）は作業ディレクトリの中なので、`Read` / `Edit` の deny で閉じる。認証情報を渡す環境変数は `credentials.envVars` で閉じ、中のツールはトークンキャッシュで認証させる
-- 認証情報のファイル名の `Read` deny は `~/**/` を起点に書く。Linux / WSL の sandbox は、パスの最初のディレクトリ名より前の wildcard を扱わず、`//**/` の entry は何も塞がない。`*.pem` は、全体にすると OS の CA バンドルも塞ぎ、sandbox 内の TLS 接続が全て失敗するので、どのみち `~/` の下に限る
-  - 名前で閉じるもの（`secrets`・`credentials`）は、`name` と `name/**` の両方を書く。`name/**` は Read tool ではディレクトリの中身にしか一致せず、同じ名前のファイル（`~/.aws/credentials`）を通す
+- 認証情報のファイル名の `Read` deny は `~/**/` を起点に書く（`lint:claude` が `//**/` を拒む）。`*.pem` は、全体にすると OS の CA バンドルも塞ぎ、sandbox 内の TLS 接続が全て失敗するので、どのみち `~/` の下に限る
   - ホームの外（`/tmp`、macOS の外部ボリューム、WSL の `/mnt`）は覆わない。プロジェクトはホームの下でだけ開く。Linux / WSL の sandbox は glob を Bash コマンドごとにファイルシステムを走査して展開するので、起点はホームより広げない
   - Linux / WSL の Bash では、展開はコマンドの開始時なので、同じコマンドの中で現れたファイル（`git checkout <branch> && cat .env`、展開・コピーした直後の読取）も塞がない。このファイル名の deny を、Linux / WSL の Bash に対する完全な境界として扱わない
   - 採らないもの: 作業ディレクトリからの相対パス（`Read(**/.env)`）。走査は作業ディレクトリだけになるが、sandbox への渡り方が docs に無く、`/add-dir` で足したディレクトリと `allowRead` の下を覆わない。ホームの外を最上位のディレクトリごとに足す形（`//tmp/**/.env`）。`/mnt` の走査は Windows 側のドライブ全体に及ぶ。`//**/` を `~/**/` と併記する形。Read tool と macOS の sandbox ではホームの外も覆うが、ホームの外でプロジェクトを開かないので得るものが少なく、Linux / WSL では効かない entry として警告に並ぶ。ホームの外のプロジェクトを開くようになったら見直す
@@ -90,10 +87,8 @@
 
 ## hook の基準
 
-- hook は、`permissions` のパターンが取りこぼす形を拾うためにある。もう 1 つの用途は、安全チェックの確認や sandbox 内の失敗になると分かっている形を、代わりの形を添えて先に拒否すること（`block-prompting-shapes.sh`、`block-piped-excluded.sh`）。拒否のメッセージが代わりを教えるので、その形は CLAUDE.md に書かない。拒否するのは、機械で判定でき、代わりの形が決まるものだけにする。確認を避けるための拒否は、確認になることが多い形に限る。確認になる割合の低い形（gh の `--jq` のスライスや `select`）まで拒否すると、確認の出ない呼び出しまで止まって再試行が増えるので、出たときの承認に任せる。正当な用途と区別できない形（`~/.claude` の下の読取など）まで拒否すると、承認で通す道が無くなるので、CLAUDE.md に置く。`matcher` は tool 名だけにし、`if` フィルタを付けない。コマンドの分解はスクリプト側で行う
-- `command` にはスクリプトのパスを直接書かず、スクリプトが無いときは `exit 2` で止める形で包む。直接書くと、スクリプトが無くなったときにガードが黙って外れる
-- ガードの hook には `onFailure: "block"` を付ける。付けないと、異常終了やタイムアウトで tool の呼び出しが通る。付けると判定できない入力でも拒否になるので、判定が通すべき入力は `exit 0` まで届くようにする
-- `claude/hooks/` の hook と git の `pre-push` の判定を変えたら、テストを足す。置き場所は [shell.md](shell.md) の「テスト」に従う
+- hook は、`permissions` のパターンが取りこぼす形を拾うためにある。もう 1 つの用途は、安全チェックの確認や sandbox 内の失敗になると分かっている形を、代わりの形を添えて先に拒否すること（`block-prompting-shapes.sh`、`block-piped-excluded.sh`）。拒否のメッセージが代わりを教えるので、その形は CLAUDE.md に書かない。拒否するのは、機械で判定でき、代わりの形が決まるものだけにする。確認を避けるための拒否は、確認になることが多い形に限る。確認になる割合の低い形（gh の `--jq` のスライスや `select`）まで拒否すると、確認の出ない呼び出しまで止まって再試行が増えるので、出たときの承認に任せる。正当な用途と区別できない形（`~/.claude` の下の読取など）まで拒否すると、承認で通す道が無くなるので、CLAUDE.md に置く
+- hook の登録の形（`matcher`・欠落時の `exit 2`・`onFailure: "block"`）は `lint:claude` が検査する。`onFailure: "block"` の下では判定できない入力も拒否になるので、判定が通すべき入力は `exit 0` まで届くようにする
 
 ## git / gh の基準
 
@@ -128,8 +123,7 @@
 ## 置き場所
 
 - 複数のリポジトリで打つコマンドの許可は `claude/settings.json` に、このリポジトリでしか打たないものは `.claude/settings.json` に置く。`env` も同じで、このリポジトリでしか動かさないツールの変数（mise）は `.claude/settings.json` に置く。sandbox の `allowRead` / `allowWrite` は、block の下ではリポジトリ側に書いても効かないので、このリポジトリでしか使わない場所も `claude/settings.json` に置く
-- このリポジトリのファイルを塞ぐ `denyWrite` と `Edit` の ask は、`.claude/settings.json` に相対パスで書く。`claude/settings.json` には clone 先の絶対パスを書かない。例外は `.config/gh` の `Read` / `Edit` deny で、他のリポジトリのセッションからも `allowRead` の `.config` で実体を開けるので `claude/settings.json` に置く
-- `autoMode` は `claude/settings.json` に置く。classifier はプロジェクト設定の `autoMode` を読まない
+- このリポジトリのファイルを塞ぐ `denyWrite` と `Edit` の ask は、`.claude/settings.json` に相対パスで書く。例外の `.config/gh` の `Read` / `Edit` deny は、他のリポジトリのセッションからも `allowRead` の `.config` で実体を開けるので `claude/settings.json` に置く
 - `claude/settings.json` は public repo にある。仕事用のインフラ情報（組織名・内部ホスト名）は `autoMode.environment` に書かず、追跡外の managed settings に置く
 - `claude/settings.json` は CLI の版が揃わない複数の端末で共有する。スキーマが拒む値を含む設定ファイルは丸ごと使われないので、新しい形が入っても、全端末の CLI が受け付ける形で書く（`attribution` は `false` ではなくオブジェクト形式）
 
@@ -141,7 +135,5 @@
 - `herdr` は sandbox 内で動かないので、Claude Code の外のターミナルで実行する
 - herdr のプラグインの checkout（`.config/herdr/plugins/github*`）の CLAUDE.md・rules は、`.claude/settings.json` の `claudeMdExcludes` で読み込ませない。サブディレクトリの CLAUDE.md はそこのファイルを扱った時点で context に入り、第三者が書いた指示がセッションに混ざる
 - 採らないもの
-  - ユーザー設定の `sandbox.filesystem.denyRead: ["~/"]`: block と併用すると作業ディレクトリが開け直されず、Bash から作業中のリポジトリを読めなくなる
   - `.claude/rules/`: path-scoped rule はファイルツールで一致するファイルを扱ったときにしか読まれず、読まれなくてもエラーが出ない。1 つのリポジトリの方針はその設計ドキュメントに置き、skill は複数のリポジトリで繰り返す手順にだけ使う
   - 上流のリポジトリを作業木（`.scratch/`）に clone して読む: clone 先の CLAUDE.md・rules・`.claude/skills` は、そこのファイルを読んだ時点でセッションに読み込まれる。`claudeMdExcludes` は skill を外せない。上流は `gh api` の raw で読み、本文をデータとして扱う
-  - `env.CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`: 有効にすると `defaultMode: "auto"` が効かず、manual mode で始まる

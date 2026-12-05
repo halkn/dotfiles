@@ -23,14 +23,13 @@
 
 ## LSP
 
-- server の設定は `lsp/<name>.lua` に 1 server 1 ファイルで完結させ（数行の重複は共通化しない）、有効にするものを `lua/vimrc/lsp.lua` の `servers` で選ぶ。`servers` に入れない server のファイルは置かない（必要になったら git の履歴から戻す）。server 本体をどこで導入するかは [mise.md](mise.md) に従う
+- server の設定は `lsp/<name>.lua` に 1 server 1 ファイルで完結させ（数行の重複は共通化しない）、有効にするものを `lua/vimrc/lsp.lua` の `servers` で選ぶ（両者の一致は `lint:layout` が検査する）。server 本体をどこで導入するかは [mise.md](mise.md) に従う
 - server ごとに決まる調整は、その server の `lsp/<name>.lua` に置く。`lua/vimrc/lsp.lua` は server 名で分岐しない
   - capability の変更は `on_init` に置き、attach の順序に依存させない。例外は全 server に共通する補完の trigger character で、`lua/vimrc/lsp.lua` の LspAttach で足す
 
 ## 検査とテスト
 
 - エディタ上の診断・整形と食い違ったら、`lint` が走らせる `stylua --check` と `emmylua_check --warnings-as-errors` の結果に合わせる
-- 診断の警告は、ファイルや範囲をまとめて外す `---@diagnostic disable` ではなく、型注釈で解く。解けない行だけを `---@diagnostic disable-next-line` か `--[[@as T]]` で外す
 - `.emmyrc.json` で規則ごと外すのは、Neovim の設定の書き方と構造的に合わない規則だけにする
 - テストは `.config/nvim/test/` に置く。ここが持つのは、設定のつなぎ込みと、組み合わせた状態での代表的な操作だけ。モジュール単体の回帰テストは `kago.nvim` 側に置く
 

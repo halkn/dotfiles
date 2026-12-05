@@ -1,0 +1,165 @@
+#!/usr/bin/env bash
+#MISE description="置き場所・命名・宣言の規約の検査（docs/ の機械的に判定できる規則）"
+#MISE hide=true
+set -uo pipefail
+
+# Rules from docs/ that a script can decide. Each message carries the reason, so the docs keep
+# only the judgement around them. Run from the repository root.
+
+rc=0
+report() {
+  printf '%s: %s\n' "$1" "$2" >&2
+  rc=1
+}
+
+files="$(git ls-files)" || exit 1
+shebang() {
+  local first=
+  IFS= read -r first <"$1" 2>/dev/null
+  [[ $first == '#!'* ]] && printf '%s' "$first"
+}
+
+# ── shell scripts (docs/shell.md) ────────────────────
+
+while IFS= read -r f; do
+  [[ -f $f ]] || continue
+  line="$(shebang "$f")"
+  case $f in
+    *.sh) [[ $line == *zsh* ]] && report "$f" '中身が zsh なら拡張子を .zsh にする。shuck は拡張子で方言を判定する' ;;
+    *.zsh) [[ -n $line && $line != *zsh* ]] && report "$f" '中身が bash / sh なら拡張子を .sh にする。shuck は拡張子で方言を判定する' ;;
+  esac
+  case $f in
+    bin/* | .config/herdr/* | test/* | mise-tasks/*)
+      if [[ $f == *.sh || $f == *.zsh || $line == *sh* ]] && grep -Eq '^[[:space:]]*set -[a-z]*e' "$f"; then
+        report "$f" 'set -e は使わず set -uo pipefail で書き、失敗するコマンドはその場で扱う（|| exit 1・|| _ui_die・|| rc=1）'
+      fi
+      ;;
+  esac
+  # A test passes a string such as `timeout 30 git fetch` to a hook; only real calls count.
+  if [[ $f != test/* && ($f == *.sh || $f == *.zsh || $line == *sh*) ]] &&
+    grep -Eq '(^|[;&|(]|then|do)[[:space:]]*timeout[[:space:]]' "$f" && ! grep -q gtimeout "$f"; then
+    report "$f" 'macOS には GNU timeout が無い。timeout → gtimeout → 直接実行の順にフォールバックする'
+  fi
+done <<<"$files"
+
+# test/<area>/<name>_test.{sh,zsh} sits beside what it tests; bin/ is on PATH, so no test lives there.
+while IFS= read -r f; do
+  [[ $f == bin/* && $f == *_test.* ]] && report "$f" 'bin/ の中身は全て PATH に載る。テストは test/bin/ に置く'
+  [[ $f == test/* ]] || continue
+  [[ $f =~ ^test/([^/]+)/(.+)_test\.(sh|zsh)$ ]] || {
+    report "$f" 'test/ の下のファイルは test/<領域>/<名前>_test.sh か _test.zsh にする。test:scripts はこの名前だけを走らせる'
+    continue
+  }
+  area=${BASH_REMATCH[1]} name=${BASH_REMATCH[2]}
+  case $area in
+    bin) target="bin/$name" ;;
+    claude) target="claude/hooks/$name.sh" ;;
+    git) target=".config/git/hooks/$name" ;;
+    herdr) target=".config/herdr/$name.zsh" ;;
+    *) target= ;;
+  esac
+  if [[ -z $target ]]; then
+    report "$f" "test/$area/ は対象の置き場所に対応しない（bin・claude・git・herdr）"
+  elif ! grep -qxF "$target" <<<"$files"; then
+    report "$f" "対象の $target が無い"
+  fi
+done <<<"$files"
+# Every hook judges what Claude Code or git may do, so a change to one needs a test that pins it.
+while IFS= read -r f; do
+  case $f in
+    claude/hooks/*.sh) want="test/claude/$(basename "$f" .sh)_test.sh" ;;
+    .config/git/hooks/*) want="test/git/$(basename "$f")_test.sh" ;;
+    bin/*) want="test/bin/$(basename "$f")_test.zsh" ;;
+    *) continue ;;
+  esac
+  grep -qxF "$want" <<<"$files" || report "$f" "テストの $want が無い"
+done <<<"$files"
+
+# ── herdr (docs/shell.md) ────────────────────────────
+
+herdr=.config/herdr/config.toml
+# config.toml calls the scripts through the link (~/.config/herdr/...); a renamed script leaves a
+# key that does nothing.
+while IFS= read -r ref; do
+  grep -qxF ".config/herdr/$ref" <<<"$files" ||
+    report "$herdr" "~/.config/herdr/$ref を参照しているが、追跡されている .config/herdr/$ref が無い（.gitignore の許可リストも確かめる）"
+done < <(grep -oE '~/\.config/herdr/[^"]+' "$herdr" | sed 's|^~/\.config/herdr/||' | sort -u)
+
+# herdr and hw place worktrees in one tree, so every place that names it moves together.
+wt="$(sed -nE 's|^directory = "~/\.local/share/(.+)"$|\1|p' "$herdr")"
+if [[ -z $wt ]]; then
+  report "$herdr" '[worktrees] directory が ~/.local/share/<dir> の形でない。$WT_ROOT と同じ XDG data の下に置く'
+else
+  for f in .config/zsh/.zshenv .config/bash/bash_profile.bash; do
+    grep -qF "WT_ROOT:=\$XDG_DATA_HOME/$wt}" "$f" || report "$f" "WT_ROOT の既定値が herdr の [worktrees] directory（~/.local/share/$wt）と揃っていない"
+  done
+  grep -qF "\${XDG_DATA_HOME:-\$HOME/.local/share}/$wt}" bin/hw || report bin/hw "WT_ROOT の既定値が herdr の [worktrees] directory（~/.local/share/$wt）と揃っていない"
+  jq -e --arg p "~/.local/share/$wt/halkn/dotfiles" '.env.MISE_TRUSTED_CONFIG_PATHS | split(":") | index($p)' .claude/settings.json >/dev/null ||
+    report .claude/settings.json "MISE_TRUSTED_CONFIG_PATHS に hw の worktree（~/.local/share/$wt/halkn/dotfiles）が無い"
+fi
+
+# ── mise (docs/mise.md) ──────────────────────────────
+
+grep -Eq '^\[tools[].]' mise.toml && report mise.toml '[tools] を置かない。ツールは全て .config/mise/config.toml に宣言する'
+
+# The [tools] section of the global config: keys and the version each pins.
+tools="$(awk '
+  /^\[tools\]/ { in_tools = 1; next }
+  /^\[tools\./ { in_tools = 0; sub(/^\[tools\./, ""); sub(/\]$/, ""); sub_tool = $0; next }
+  /^\[/ { in_tools = 0; sub_tool = ""; next }
+  in_tools && /=/ { key = $1; gsub(/"/, "", key); print key "\t" $0 }
+  sub_tool != "" && /^version[[:space:]]*=/ { print sub_tool "\t" $0 }
+' .config/mise/config.toml)"
+while IFS=$'\t' read -r key line; do
+  [[ -n $key ]] || continue
+  case $key in
+    npm:* | pipx:*)
+      report .config/mise/config.toml "$key: node や python に依存する配布（npm・pipx）で入れない"
+      ;;
+    node)
+      report .config/mise/config.toml 'node を入れない。JavaScript の runtime は bun だけにし、npm の配布物は bun x --bun --no-install で起動する'
+      ;;
+    rust | python | pyright | ruff | tsc | typescript | oxlint | oxfmt | rust-analyzer | rustfmt | clippy)
+      report .config/mise/config.toml "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境か rustup から起動する）"
+      ;;
+  esac
+  [[ $line == *'"latest"'* ]] || report .config/mise/config.toml "$key: 版を固定しない（\"latest\"）。版を動かす入口は mise run update だけにする"
+done <<<"$tools"
+
+# lint is the entry point of every check: a lint:* or test:* task left out of its depends never runs
+# in CI.
+depends="$(awk '/^\[tasks\.lint\]/ { t = 1; next } /^\[/ { t = 0 } t' mise.toml \
+  | awk '/^depends/ { d = 1 } d { print } d && /\]/ { exit }' | grep -oE '"[^"]+"' | tr -d '"')"
+tasks="$({
+  grep -oE '^\[tasks\."(lint|test):[^"]+"\]' mise.toml | sed -E 's/^\[tasks\."(.*)"\]$/\1/'
+  grep -E '^mise-tasks/(lint|test)/[^/]+$' <<<"$files" | sed -E 's|^mise-tasks/([^/]+)/|\1:|'
+})"
+while IFS= read -r task; do
+  [[ -n $task ]] || continue
+  grep -qxF "$task" <<<"$depends" || report mise.toml "$task が lint の depends に無い。lint が全ての検査の入口になる"
+done <<<"$tasks"
+
+# ── Neovim (docs/neovim.md) ──────────────────────────
+
+if grep -rnE -- '---@diagnostic disable([^-]|$)' .config/nvim >&2; then
+  report .config/nvim '---@diagnostic disable で範囲を外さない。型注釈で解き、解けない行だけ disable-next-line か --[[@as T]] で外す'
+fi
+servers="$(awk '/^local servers = \{/ { s = 1; next } s && /^\}/ { exit } s' .config/nvim/lua/vimrc/lsp.lua | grep -oE "'[^']+'" | tr -d "'" | sort)"
+present="$(grep -E '^\.config/nvim/lsp/[^/]+\.lua$' <<<"$files" | sed -E 's|.*/([^/]+)\.lua$|\1|' | sort)"
+while IFS= read -r name; do
+  [[ -n $name ]] && report ".config/nvim/lsp/$name.lua" 'lua/vimrc/lsp.lua の servers に無い server のファイルは置かない（要るときは git の履歴から戻す）'
+done < <(comm -13 <(printf '%s\n' "$servers") <(printf '%s\n' "$present"))
+while IFS= read -r name; do
+  [[ -n $name ]] && report .config/nvim/lua/vimrc/lsp.lua "servers の $name に lsp/$name.lua が無い。server の設定は 1 server 1 ファイルで完結させる"
+done < <(comm -23 <(printf '%s\n' "$servers") <(printf '%s\n' "$present"))
+
+# ── comments (AGENTS.md) ─────────────────────────────
+
+# Comments are English so they share the vocabulary of identifiers; user-facing strings are not
+# comments and stay Japanese.
+code="$(grep -E '\.(sh|zsh|bash|lua|toml|ya?ml)$|^bin/|^mise-tasks/|^\.config/git/hooks/' <<<"$files")"
+if [[ -n $code ]] && printf '%s\n' "$code" | xargs rg -n --pcre2 '^\s*(#(?!MISE)|--)\s?.*[\p{Hiragana}\p{Katakana}\p{Han}]' >&2; then
+  report comments 'コードコメントは英語で書く（ユーザーに表示する文字列は日本語のまま）'
+fi
+
+exit $rc

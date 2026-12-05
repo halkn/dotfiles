@@ -15,15 +15,13 @@
 - 固定しないことで起きる次の 2 つは許容する
   - `lint` が使うツールの版がマシン間・CI と手元の間でずれ、`lint` の結果が変わる
   - lockfile の checksum が無いので、既存のリリースの asset が差し替えられると、`minimum_release_age` を通り抜けてそのまま入る
-- ツールは、できるだけ他の依存が無い形で入れる。node や python に依存する配布（npm・pipx）は避ける。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
+- ツールは、できるだけ他の依存が無い形で入れる（npm・pipx・node は `lint:layout` が拒む）。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
 - LSP・formatter・linter は、その言語の toolchain と同じ場所に置く。Go はグローバルなので `gopls` も `.config/mise/config.toml` に、Python はプロジェクトの環境で固定するので `pyright`・`ruff` は mise で宣言せずそのプロジェクトの環境から起動する。TypeScript も同様に、`tsc`・`oxlint`・`oxfmt` はプロジェクトの `node_modules` から起動する。Rust は `rust-toolchain.toml` で固定するので、`rust-analyzer`・`rustfmt`・`clippy` は rustup の component として入れ、rustup の proxy から起動する
 - mise で入れると言語の標準の版固定を上書きする toolchain（Rust。理由は `mise.toml` のコメント）は、`[tools]` に置かない。言語の installer（rustup）を `mise.toml` の bootstrap hook で入れ、`mise run update` でその installer 自身に更新させる
-- JavaScript の runtime は bun だけを入れ、node は入れない。npm の配布物は `bun x --bun --no-install` で起動する
 - shell の alias・関数と環境変数は shell（zsh・bash）の設定に置く。mise の `[env]` は、このリポジトリの task が使うものだけを `mise.toml` に置く。マシン固有の値は追跡外の `*.local` に置き、マシン固有のツールは `mise run update` の対象に入るよう `.config/mise/config.local.toml` に置く
 - 新しい CLI が設定ディレクトリや認証情報を読む場合は、Claude Code の sandbox 側の設定も要る（[claude-code.md](claude-code.md)）
 
 ## task
 
 - 1 行のコマンドを並べるだけの task は `mise.toml` に書く。分岐・ループ・変数が要るロジックは `mise-tasks/` のファイル task にし、`shuck` の検査対象にする
-- 検査やテストを行う task を足したら、`lint` の `depends` に加える。`lint` が全ての検査の入口になる
 - 単独で走らせる意味がある task（時間のかかる検査・テスト）だけを表示し、`lint` の一部としてしか使わないものは `hide = true` にする
