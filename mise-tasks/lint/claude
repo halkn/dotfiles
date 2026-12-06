@@ -79,16 +79,16 @@ fi
 # Plugins synced from the claude.ai account run without review, so this machine's list is the
 # boundary (docs/claude-code.md). The layout under synced/ is undocumented: a bucket that no longer
 # parses is reported instead of passing.
-# Reviewed plugins from elsewhere, by claude.ai plugin id: the synced name can be a bare UUID.
+# Reviewed plugins from elsewhere, by claude.ai plugin id.
 reviewed=(
   plugin_012NRSir1irzXn9GFf9UcjkW # yomiyasu (nanaism/yomiyasu)
-  plugin_013ZVLzwpXfQ4b9BjchCpoHf # engineering (Anthropic Directory)
 )
+# The manifest can name a plugin by a bare UUID, while enabledPlugins keys it by its plugin.json name.
 synced_rules='
 ($mk[0].rows // []) as $rows |
 if ($m[0].plugins | type) != "array" then "manifest.json に plugins が無い。同期の形式が変わったので、この検査を直す"
 else
-  $m[0].plugins[] | . as $p | select($en["\($p.name)@synced"] != false) |
+  $m[0].plugins[] | (.name = ($nm[.name] // .name)) | . as $p | select($en["\($p.name)@synced"] != false) |
   ($rows | map(select(.name == $p.marketplaceName)) | first) as $r |
   select((
     $p.marketplaceKind == "anthropic_catalog"
@@ -101,7 +101,12 @@ end'
 enabled="$(jq -c '.enabledPlugins // {}' claude/settings.json)" || exit 1
 for b in "$HOME"/.claude/plugins/synced/*/; do
   [[ -d $b ]] || continue
-  if ! out="$(jq -rn --argjson en "$enabled" --slurpfile m "${b}manifest.json" --slurpfile mk "${b}.marketplaces.json" "$synced_rules" --args "${reviewed[@]}" 2>&1)"; then
+  nm="$(for f in "$b"*/.claude-plugin/plugin.json; do
+    [[ -f $f ]] || continue
+    d="${f%/.claude-plugin/plugin.json}"
+    jq -c --arg k "${d##*/}" '{($k): .name}' "$f"
+  done | jq -sc 'add // {}')" || nm='{}'
+  if ! out="$(jq -rn --argjson en "$enabled" --argjson nm "$nm" --slurpfile m "${b}manifest.json" --slurpfile mk "${b}.marketplaces.json" "$synced_rules" --args "${reviewed[@]}" 2>&1)"; then
     out="manifest.json か .marketplaces.json を読めない。同期の形式が変わったので、この検査を直す: ${out%%$'\n'*}"
   fi
   if [[ -n $out ]]; then

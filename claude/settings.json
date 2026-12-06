@@ -134,7 +134,8 @@
     "skill-creator@claude-plugins-official": true,
     "claude-md-management@claude-plugins-official": true,
     "cc-plugin-agents-md@builtin": true,
-    "cc-plugin-telemetry@builtin": false
+    "cc-plugin-telemetry@builtin": false,
+    "engineering@synced": false
   },
   "outputStyle": "Concise",
   "language": "japanese",
