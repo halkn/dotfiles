@@ -18,7 +18,7 @@ return {
       '--show-stats=false',
       '--issues-exit-code=1',
       -- gopls already reports these (lsp/gopls.lua enables every staticcheck analyzer).
-      '--disable=staticcheck,govet',
+      '--disable=staticcheck,govet,modernize',
     },
   },
 }

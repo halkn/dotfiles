@@ -13,10 +13,13 @@ local config = {
       -- true enables every staticcheck analyzer; drop the key to fall back to
       -- the subset gopls selects for precision.
       staticcheck = true,
+      -- Matches golangci-lint's govet and modernize, which projects run in CI: shadow is
+      -- off by default in gopls, and bloop and fmtappendf are left out of the modernize
+      -- suite that golangci-lint runs.
       analyses = {
         shadow = true,
-        appendclipped = true,
-        slicesdelete = true,
+        bloop = false,
+        fmtappendf = false,
       },
       codelenses = {
         test = true,

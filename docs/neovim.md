@@ -27,6 +27,7 @@
 - server ごとに決まる調整は、その server の `lsp/<name>.lua` に置く。`lua/vimrc/lsp.lua` は server 名で分岐しない
   - capability の変更は `on_init` に置き、attach の順序に依存させない。例外は全 server に共通する補完の trigger character で、`lua/vimrc/lsp.lua` の LspAttach で足す
 - 同じ検査を 2 つの server が報告するときは、言語の toolchain に近い側（Go は gopls）に寄せ、もう片方で外す。プロジェクトが設定を置いて選ぶ linter（golangci-lint）は、その設定があるリポジトリでだけ起動する
+- gopls の analyzer の集合は、golangci-lint の `govet`・`staticcheck`・`modernize` が実行できるものに合わせる。エディタで出る指摘と CI で落ちる指摘を一致させるため。golangci-lint に無い gopls 独自の analyzer は残す（コンパイルエラーの quick fix と、CI で代わりを持てない検査）
 
 ## 検査とテスト
 
