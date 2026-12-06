@@ -6,6 +6,7 @@ local servers = {
   'rumdl',
   'ryl',
   'gopls',
+  'golangci_lint_ls',
   'tsc',
   'oxlint',
   'oxfmt',

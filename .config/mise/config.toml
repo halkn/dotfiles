@@ -50,6 +50,7 @@ tree-sitter = "latest"
 rumdl = "latest"
 "go:golang.org/x/tools/gopls" = "latest"
 golangci-lint = "latest"
+golangci-lint-langserver = "latest"
 stylua = "latest"
 jactionlint = "latest"
 # No yaml language server here: ryl covers both lint and format.
