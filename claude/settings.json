@@ -72,6 +72,8 @@
       "Bash(gh api *git/refs*)",
       "Bash(gh extension install*)",
       "Bash(gh ext install*)",
+      "Bash(rpo setup*)",
+      "Bash(rpo create*)",
       "Bash(az devops invoke *--http-method *)",
       "Bash(az devops invoke *--http-method=*)"
     ],

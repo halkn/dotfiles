@@ -13,7 +13,7 @@ export PAGER=less
 : "${XDG_STATE_HOME:=$HOME/.local/state}"
 export XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_BIN_HOME XDG_STATE_HOME
 
-# `repo` and `hw` (bin/) read these; herdr's `[worktrees] directory` holds the
+# `rpo` and `hw` (bin/hw) read these; herdr's `[worktrees] directory` holds the
 # same path as WT_ROOT.
 : "${REPO_ROOT:=$HOME/repos}"
 : "${WT_ROOT:=$XDG_DATA_HOME/worktrees}"

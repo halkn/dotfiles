@@ -37,6 +37,7 @@ done <<<"$names"
 # does not repeat it. One message per line; an empty output means the file holds.
 user_rules='
 def hookcmds: [.hooks // {} | .[] | .[]];
+(.permissions.deny // []) as $d0 |
 [
   (hookcmds[] | select(has("if")) | "hook の \(.matcher) に if フィルタがある。matcher は tool 名だけにし、コマンドの分解は hook のスクリプトで行う"),
   (hookcmds[] | select(.matcher | test("^[A-Za-z_|*]+$") | not) | "hook の matcher \(.matcher) が tool 名ではない。コマンドの分解は hook のスクリプトで行う"),
@@ -56,6 +57,8 @@ def hookcmds: [.hooks // {} | .[] | .[]];
   (.permissions.deny // [] | .[] | select(startswith("Read(//")) | "\(.): Read deny は ~/**/ を起点に書く。Linux / WSL の sandbox は最初のディレクトリ名より前の wildcard を扱わず、//**/ は何も塞がない"),
   (.permissions.deny // [] | . as $d | .[] | capture("^Read\\(~/\\*\\*/(?<n>[A-Za-z][^/*]*)/\\*\\*\\)$")? | .n as $n | select(($d | index("Read(~/**/\($n))")) | not) | "Read(~/**/\($n)) が無い。\($n)/** は Read tool ではディレクトリの中身にしか一致せず、同じ名前のファイルを通す"),
   (select(.permissions.deny // [] | index("Bash(git push *--no-veri*)") | not) | "permissions.deny に Bash(git push *--no-veri*) が無い。pre-push を飛ばす口になる"),
+  ("Bash(rpo setup*)", "Bash(rpo create*)" | . as $r | select($d0 | index($r) | not) | "permissions.deny に \($r) が無い。rpo を sandbox の外に出したときに、Claude が ruleset を変えたりリポジトリを作ったりできる"),
+  (.sandbox.excludedCommands // [] | .[] | select(test("^rpo([ *]|$)")) | "sandbox.excludedCommands に \(.) を置かない。rpo が GitHub API に届き、setup / create を止めるのが deny の素直な形だけになる"),
   (.autoMode // {} | to_entries[] | select((.value | type) == "array" and (.value | index("$defaults") | not)) | "autoMode.\(.key) に \"$defaults\" が無い。既定ルールが消え、書いた差分だけになる"),
   ([.. | strings | select(test("repos/github\\.com/halkn/dotfiles"))] | .[] | select(test("/\\.config(/gh/\\*\\*\\))?$") | not) | "clone 先の絶対パスを書いている: \(.)。このリポジトリのファイルの rule は .claude/settings.json に相対パスで書く（例外は .config/gh と allowRead の .config）")
 ] | .[]'
