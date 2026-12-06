@@ -2,7 +2,7 @@
 
 `claude/settings.json`（全リポジトリ共通）と `.claude/settings.json`（このリポジトリ専用）は JSON でコメントを書けないため、設定の理由はこの doc が持つ。各 hook の理由は `claude/hooks/*.sh` の冒頭コメントにある。
 
-`claude/` の中身は `~/.claude/` にリンクされ、全てのプロジェクトの Claude Code に効く。全プロジェクト共通の指示は `claude/CLAUDE.md` に、このリポジトリ専用の指示は `AGENTS.md` に書く。
+`claude/` の中身は `~/.claude/` にリンクされ、全てのプロジェクトの Claude Code に効く。この dotfiles は複数の PC で共用し、PC ごとに別の claude.ai アカウントでサインインする。作業の規範は、アカウントから同期する plugin が持つ。`claude/CLAUDE.md` には、この dotfiles の端末に限る指示と、plugin が無くても外れてはならない安全の規則（「CLAUDE.md の基準」）を書く。このリポジトリ専用の指示は `AGENTS.md` に書く。
 
 好みの設定（表示・言語・エディタ操作・output style・statusline・プラグインの選択）は対象外。既定値と同じ値は書かない。前提は macOS（Seatbelt）で、WSL（bubblewrap）には当てはめない。例外として、認証情報のファイル名を閉じる `Read` deny は WSL でも効く形で書く（「sandbox の基準」）。
 
@@ -10,9 +10,9 @@
 
 - 作業の起点は、Claude Code を起動したリポジトリ。読取は `permissions.blockReadsOutsideWorkingDirectories` でそのリポジトリに限る。ファイルツールはその外を読まず、sandbox もホームを閉じてそのリポジトリを開け直すので、リポジトリごとに `allowRead: ["./"]` を書かない。セッション中に作業ディレクトリを動かさないため、`CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` で Bash コマンドごとに起点へ戻す。git のリモートを作業ディレクトリから解決する hook も、この前提に立つ
 - ガードは、失敗やモードの切替で黙って外れないようにする。sandbox を起動できないときの素通り（`sandbox.failIfUnavailable`）、sandbox の外での再実行（`sandbox.allowUnsandboxedCommands`）、ask を飛ばすモード（`permissions.disableBypassPermissionsMode`）、hook スクリプトの欠落と異常終了（「hook の基準」）を閉じる
-- セッションと外をつなぐ経路は、このリポジトリで管理しているものだけにする。外からセッションを操作・指示できる入口（Remote Control、claude.ai から同期される skill とプラグイン、Artifact へのコメント）と、セッションの内容を外へ出す経路（claude.ai の connector）は開けない。Anthropic のサーバーを経由して送り先を人が選ぶ経路（他のマシンや cloud のセッションへの `SendMessage`、Artifact）は、開けても人の承認を挟む（`isolatePeerMachines`、`permissions.ask` の `Artifact*`）
+- セッションと外をつなぐ経路は、このリポジトリで管理しているものだけにする。外からセッションを操作・指示できる入口（Remote Control、claude.ai から同期される skill、Artifact へのコメント）と、セッションの内容を外へ出す経路（claude.ai の connector）は開けない。Anthropic のサーバーを経由して送り先を人が選ぶ経路（他のマシンや cloud のセッションへの `SendMessage`、Artifact）は、開けても人の承認を挟む（`isolatePeerMachines`、`permissions.ask` の `Artifact*`）。例外は claude.ai から同期する plugin で、指示（skill・rules）と実行（hook・MCP）の両方を持ち込む入口を開ける（`syncClaudeAiPlugins` を既定のままにする）。共用の `settings.json` で plugin を有効にすると、あるアカウントの plugin が別のアカウントの PC にも入るため。境界は、アカウントで有効にした plugin の一覧になる。この一覧はリポジトリの外にあるので、ユーザー自身が main に merge するリポジトリと公式以外の plugin が入っていないかを、`lint:claude` が端末の同期先で検査する。それ以外の plugin は、中身を確かめたものを `lint:claude` の許可リストに足して使う。組織が配る plugin は組織の管理に任せる。plugin が持ち込む MCP サーバーも、connector と同じく外へ出す経路になるので、許可するときに確かめる
 - CLI の認証（`gh auth login`・`az login`）は、Claude Code の外のターミナルで行う。Claude Code は、認証済みのトークンキャッシュを使うだけにする
-- Claude Code 本体の更新は `mise run update` に一本化し、自動更新は止める。プラグインの更新は Claude Code に任せる。その代わり、skill を読み込むだけでコマンドが実行される inline shell（`` !`cmd` ``）は止める（`disableSkillShellExecution`）。更新で中身が変わっても、人の目を通らずに実行されるものが増えないようにする。自作の skill も inline shell を使わず、要る情報は skill の手順で Bash から取らせる
+- Claude Code 本体の更新は `mise run update` に一本化し、自動更新は止める。プラグインの更新は Claude Code に任せる。その代わり、skill を読み込むだけでコマンドが実行される inline shell（`` !`cmd` ``）は止める（`disableSkillShellExecution`）。更新で中身が変わっても、人の目を通らずに実行されるものが増えないようにする。同期した plugin は起動のたびに更新され、hook も更新後のセッションで確認なしに動く。自作の skill も inline shell を使わず、要る情報は skill の手順で Bash から取らせる
 - Claude Code が作った commit・PR もユーザーの成果物として扱い、Claude Code の署名とセッションへのリンク（`attribution`）を付けない
 
 ## 層の使い分け
@@ -36,10 +36,10 @@
 
 `claude/CLAUDE.md` は全セッションで読まれ、行が増えるほど個々の規則が守られにくくなる。そのため、迷ったときに結論を変える判断基準だけを置く。
 
-- 置くもの: ユーザーの好みのうち既定と違うもの、ガードが事前に教えない環境の罠、ハーネスの既定（システムプロンプト・ツールの説明）から意図して外れる点。外れる点は、外れることと理由を書く。書かないと既定が採られるか、どちらが採られるか不定になる
+- 置くもの: この dotfiles の sandbox・hook・ツールを前提にする規則のうち、ガードが事前に教えない環境の罠と、ハーネスの既定（システムプロンプト・ツールの説明）から意図して外れる点。外れる点は、外れることと理由を書く。書かないと既定が採られるか、どちらが採られるか不定になる
 - 置かないもの: システムプロンプトやツールの説明が既に言うこと、hook・`pre-push` が拒否のメッセージで教えること（拒否は実行前に起き、次の呼び出しで直る）、手順（skill へ）、理由（この doc へ）、実測（commit へ）
 - 強調（太字・IMPORTANT）は使わない。規則には、例外を判断できる短い理由を添える
-- どの環境でも成り立つ基準を先に置き、この dotfiles の sandbox・hook・ツールを前提にする規則は最後の節に集めて、冒頭で適用範囲を限る。同じ本文をクラウドのセッションや claude.ai に渡しても、効かない環境の規則が混ざらないようにするため
+- どの環境でも成り立つ規範（ユーザーの好みを含む）は、アカウントから同期する plugin に置き、ここにも claude.ai の個人設定にも写さない。写すと同じ規範が 2 回読まれ、片方だけ直したときに食い違う。例外は、このリポジトリのガードが前提にする安全の規則（「git / gh の基準」の Git の規則）で、plugin が読み込まれないセッション（サインインの前・オフライン・その規則を持たない組織の plugin）でも外れないよう、ここにも置く。plugin 側を直したら、ここも合わせる
 - 見直すのは、モデルや Claude Code を更新したとき（`/doctor prompt-audit`）と、同じ失敗が繰り返されたとき。足すのは、繰り返された失敗に対する 1 行と、思想ごと取り込むと決めた原則集（cursor/plugins の pstack）の原則だけにする。原則は手順を除いた判断基準の形にし、既存の行に重なるならその行への補足にする。消した規則は、transcript で同じ失敗が増えていないかを確かめる
 
 ## ガードを足す・消すときの基準
@@ -81,7 +81,8 @@
 - `excludedCommands` のコマンドは sandbox の外で動き、読取制限も `credentials` も効かない。除外は sandbox 内で動かないもの（`gh`）と、git のネットワークや認証を使うサブコマンドだけを足す。送信先の制限を迂回する経路になるもの（`az *`）と、作業ツリーを書き換えるもの（`pull`・`submodule`）は除外しない。git を丸ごと除外しないのは、`-c`・alias・hook で任意のコマンドを外で動かせるため。除外は裸のコマンド（と `2>&1`）でだけ保たれる前提に立ち、それ以外の形は `block-piped-excluded.sh` が拒否する。除外を変えたら、その列挙も合わせる
 - `allowRead` には、ツールが Bash から読む場所を足す（`[dotfiles]` の配置先、nvim のプラグインの置き場所）。リポジトリ側の `additionalDirectories` は block の下で効かないので、ユーザー設定に置く。減らしたら `mise run lint` を通す。設定を読めなくなったツールは、エラーを出さずに既定値で動くことが多い
 - `~/.claude` は `allowRead` で開けない。Bash に要る部分は block が開け直すので、開け直されないものだけを足す。残りにはセッションの transcript が含まれ、要るときは `/add-dir` で足す
-- `~/.claude/skills/` の skill は、別のリポジトリへの symlink にせず、`gh skill install --agent claude-code --scope user` で実体を置く。symlink の先は作業ディレクトリの外として扱われ、読むたびに確認になる。自作の skill の変更は、skill のリポジトリに push してから `gh skill update` で反映する
+- 自作の skill は claude.ai のアカウントから同期する plugin で入れ、`~/.claude/skills/` に同じ skill を置かない。plugin の skill は `<plugin>:<name>` の名前で入るので、同じ skill が別名で 2 つ候補に並び、`~/.claude/skills/` の側は更新されない。plugin へ移した skill の古い実体は `lint:claude` が見つける
+- plugin に無い skill を `~/.claude/skills/` に置くときは、別のリポジトリへの symlink にせず、`gh skill install --agent claude-code --scope user` で実体を置く。symlink の先は作業ディレクトリの外として扱われ、読むたびに確認になる
 - 送信先（`network.allowedDomains`）は、sandbox の中で動くツールが通信する相手（`az` の Azure DevOps と Entra ID）と、仕様を原文で確かめる頻度が高い公式 docs だけを許可する。docs でも、誰でも読める投稿を匿名で作れる API を同じホストに持つものは足さない。`excludedCommands` のコマンドの通信先は足さない
 - `sandbox.network.strictAllowlist` を、情報流出を防ぐ仕組みとしては数えない。制御するのは送信先だけで、許可した送信先の中にも流出の経路が残る
 

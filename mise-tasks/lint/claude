@@ -79,6 +79,57 @@ if [[ -n $out ]]; then
   rc=1
 fi
 
+# Plugins synced from the claude.ai account run without review, so this machine's list is the
+# boundary (docs/claude-code.md). The layout under synced/ is undocumented: a bucket that no longer
+# parses is reported instead of passing.
+# Reviewed plugins from elsewhere, by claude.ai plugin id.
+reviewed=(
+  plugin_012NRSir1irzXn9GFf9UcjkW # yomiyasu (nanaism/yomiyasu)
+)
+# The manifest can name a plugin by a bare UUID, while enabledPlugins keys it by its plugin.json name.
+synced_rules='
+($mk[0].rows // []) as $rows |
+if ($m[0].plugins | type) != "array" then "manifest.json に plugins が無い。同期の形式が変わったので、この検査を直す"
+else
+  $m[0].plugins[] | (.name = ($nm[.name] // .name)) | . as $p | select($en["\($p.name)@synced"] != false) |
+  ($rows | map(select(.name == $p.marketplaceName)) | first) as $r |
+  select((
+    $p.marketplaceKind == "anthropic_catalog"
+    or ($p.pluginId | IN($ARGS.positional[]))
+    or ($r != null and ($r.scope | IN("account", "default") | not))
+    or ($r.scope == "account" and (($r.source.source == "github" and ($r.source.repo | startswith("halkn/"))) or $r.source.source == "claudeai"))
+  ) | not) |
+  "\($p.name)@synced（\($p.pluginId)、\($p.marketplaceName)\(if $r.source.repo then ": " + $r.source.repo else "" end)）: 自分が merge するリポジトリと公式以外の plugin で、hook や MCP が確認なしに動く。claude.ai で外すか、claude/settings.json の enabledPlugins に \"\($p.name)@synced\": false を置く。中身を確かめて使うなら、この検査の reviewed に plugin id を足す"
+end'
+enabled="$(jq -c '.enabledPlugins // {}' claude/settings.json)" || exit 1
+for b in "$HOME"/.claude/plugins/synced/*/; do
+  [[ -d $b ]] || continue
+  nm="$(for f in "$b"*/.claude-plugin/plugin.json; do
+    [[ -f $f ]] || continue
+    d="${f%/.claude-plugin/plugin.json}"
+    jq -c --arg k "${d##*/}" '{($k): .name}' "$f"
+  done | jq -sc 'add // {}')" || nm='{}'
+  if ! out="$(jq -rn --argjson en "$enabled" --argjson nm "$nm" --slurpfile m "${b}manifest.json" --slurpfile mk "${b}.marketplaces.json" "$synced_rules" --args "${reviewed[@]}" 2>&1)"; then
+    out="manifest.json か .marketplaces.json を読めない。同期の形式が変わったので、この検査を直す: ${out%%$'\n'*}"
+  fi
+  if [[ -n $out ]]; then
+    printf '~/.claude/plugins/synced: %s\n' "${out//$'\n'/$'\n'~/.claude/plugins/synced: }" >&2
+    rc=1
+  fi
+  # A copy left by gh skill install shows up beside the plugin's <plugin>:<name> and no longer updates.
+  for s in "$b"*/skills/*/; do
+    [[ -d $s ]] || continue
+    s="${s%/}"
+    n="${s##*/}"
+    p="${s%/skills/*}"
+    p="${p##*/}"
+    if [[ -e $HOME/.claude/skills/$n ]]; then
+      printf '~/.claude/skills/%s: plugin の %s:%s と重複し、こちらは更新されない。! rm -r ~/.claude/skills/%s で消す\n' "$n" "$p" "$n" "$n" >&2
+      rc=1
+    fi
+  done
+done
+
 # Claude Code reads any of these even when untracked, and then skips AGENTS.md.
 for f in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do
   if [[ -e $f ]]; then
