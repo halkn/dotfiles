@@ -169,7 +169,8 @@
         "~/.cache/go/build",
         "~/.cache/gopls",
         "~/.cache/bun",
-        "~/.cache/staticcheck"
+        "~/.cache/staticcheck",
+        "~/.cache/golangci-lint"
       ],
       "denyWrite": [
         "~/.azure/cliextensions",
@@ -185,6 +186,7 @@
         "~/.cache/gopls",
         "~/.cache/bun",
         "~/.cache/staticcheck",
+        "~/.cache/golangci-lint",
         "~/.local/share/uv",
         "~/.local/share/bun",
         "~/.local/share/mise",
