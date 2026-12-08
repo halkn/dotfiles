@@ -2,7 +2,7 @@
 
 `claude/settings.json`（全リポジトリ共通）と `.claude/settings.json`（このリポジトリ専用）は JSON でコメントを書けないため、設定の理由はこの doc が持つ。各 hook の理由は `claude/hooks/*.sh` の冒頭コメントにある。
 
-`claude/` の中身は `~/.claude/` にリンクされ、全てのプロジェクトの Claude Code に効く。この dotfiles は複数の PC で共用し、PC ごとに別の claude.ai アカウントでサインインする。作業の規範は、アカウントから同期する plugin が持つ。`claude/CLAUDE.md` には、ユーザーについての事実と、この dotfiles の端末に限る指示と、plugin が無くても外れてはならない安全の規則（「CLAUDE.md の基準」）を書く。このリポジトリ専用の指示は `AGENTS.md` に書く。
+`claude/` の中身は `~/.claude/` にリンクされ、全てのプロジェクトの Claude Code に効く。この dotfiles は複数の PC で共用し、PC ごとに別の claude.ai アカウントでサインインする。作業の規範は、アカウントから同期する plugin が持つ。`claude/CLAUDE.md` には、ユーザーについての事実と、この dotfiles の端末に限る指示を書く（「CLAUDE.md の基準」）。このリポジトリ専用の指示は `AGENTS.md` に書く。
 
 好みの設定（表示・言語・エディタ操作・output style・statusline・プラグインの選択）は対象外。既定値と同じ値は書かない。前提は macOS（Seatbelt）で、WSL（bubblewrap）には当てはめない。例外として、認証情報のファイル名を閉じる `Read` deny は WSL でも効く形で書く（「sandbox の基準」）。
 
@@ -39,9 +39,9 @@
 - 置くもの: この dotfiles の sandbox・hook・ツールを前提にする規則のうち、ガードが事前に教えない環境の罠と、ハーネスの既定（システムプロンプト・ツールの説明）から意図して外れる点。外れる点は、外れることと理由を書く。書かないと既定が採られるか、どちらが採られるか不定になる
 - 置かないもの: システムプロンプトやツールの説明が既に言うこと、hook・`pre-push` が拒否のメッセージで教えること（拒否は実行前に起き、次の呼び出しで直る）、手順（skill へ）、理由（この doc へ）、実測（commit へ）
 - 強調（太字・IMPORTANT）は使わない。規則には、例外を判断できる短い理由を添える
-- どの環境でも成り立つ規範（ユーザーの好みを含む）は、アカウントから同期する plugin に置き、ここに写さない。写すと同じ規範が 2 回読まれ、片方だけ直したときに食い違う。例外は、このリポジトリのガードが前提にする安全の規則（「git / gh の基準」の Git の規則）で、plugin が読み込まれないセッション（サインインの前・オフライン・その規則を持たない組織の plugin）でも外れないよう、ここにも置く。plugin 側を直したら、ここも合わせる
+- どの環境でも成り立つ規範（ユーザーの好みを含む）は、アカウントから同期する plugin に置き、ここに写さない。写すと同じ規範が 2 回読まれ、片方だけ直したときに食い違う。Git の安全の規則も例外にしない。plugin が読み込まれないセッション（サインインの前・オフライン・その規則を持たない組織の plugin）では外れるが、手元の端末では `pre-push` と permissions が push・merge・ガードの変更の主な守りになる
 - ユーザーについての事実（作業環境・慣れている領域・厚めに指摘してほしい領域）は、plugin でなくここに置く。どの PC・アカウントでも同じ事実で、個人のアカウントにしか無い plugin に置くと、別のアカウントの PC で読まれない
-- claude.ai の個人設定には、このファイルから「ローカルの端末」の節を除いたものをそのまま貼る。個人設定は同期されないので、ここを直したら貼り直す。クラウドのセッションでは Git の規則が plugin と 2 回読まれるが、同じ文なので食い違わない
+- claude.ai の個人設定には、このファイルから「ローカルの端末」の節を除いたものをそのまま貼る。個人設定は同期されないので、ここを直したら貼り直す
 - 見直すのは、モデルや Claude Code を更新したとき（`/doctor prompt-audit`）と、同じ失敗が繰り返されたとき。足すのは、繰り返された失敗に対する 1 行と、思想ごと取り込むと決めた原則集（cursor/plugins の pstack）の原則だけにする。原則は手順を除いた判断基準の形にし、既存の行に重なるならその行への補足にする。消した規則は、transcript で同じ失敗が増えていないかを確かめる
 
 ## ガードを足す・消すときの基準
@@ -50,7 +50,7 @@
 - 防ぐ対象は、道具（インタプリタ名・読取コマンド名）ではなく、守る資産（認証情報のパス・環境変数名・push 先ブランチ）の側で列挙する。道具は代わりがいくらでもあるが、資産の集合は閉じている
 - deny に置くのは、取り返しがつかず、正当な用途もほぼ無いものだけ（権限の昇格、ローカルの復旧手段を消す操作、専用のサブコマンドを迂回する汎用の書込口、proxy を通らない生のソケット、ガードを飛ばす口、トークンの表示）。破壊的でも正当な用途がある操作は ask に置く。引数の書き方が開いていてパターンで捉えきれない操作（`git push` のオプション）は、作用を見る層（`pre-push`）で拒否し、必要なら人が Claude Code の外で行う
 - ガードの照合そのものを外せる操作（`git config *alias.*`・`gh alias set`）は ask に置く。alias を作ると、以降のコマンドが permissions のパターンにも hook の照合にも当たらなくなる
-- classifier の既定ルールが名指ししている操作は、原則として permissions に重ねない。重ねると、ユーザーが明示的に指示した操作にまで確認が出る。指示した後でも人が毎回確かめたい操作（未コミットの変更を捨てる・ブランチや worktree の削除・ツールの uninstall・PR の merge とリポジトリのガードの変更）だけは、あえて ask に重ねる
+- classifier の既定ルールが名指ししている操作は、原則として permissions に重ねない。重ねると、ユーザーが明示的に指示した操作にまで確認が出る。指示した後でも人が毎回確かめたい操作（未コミットの変更を捨てる・worktree の削除・ツールの uninstall・PR の merge とリポジトリのガードの変更）だけは、あえて ask に重ねる。ローカルのブランチの削除（`git branch -D`）は重ねない。消したブランチのコミットは HEAD の reflog から戻せ、reflog を消す操作（`git reflog expire`・`git gc --prune`）は deny にある。worktree の削除は、別のセッションの未 push の作業を消しうるので残す
 - sandbox が制御している書込先・送信先と、git で戻せる変更（lockfile・依存）は deny に置かない
 - 入口が閉じている操作（`mise run sync|update`）は完全一致で ask に列挙する。引数の形が開いている操作（`mise bootstrap`）は両端だけを固定し（他ホストへの作用は deny、`--force-dotfiles`・`--yes` を先頭に置いた形は ask、`status`・`plan`・`--dry-run` は allow）、残りは classifier に任せる
 - パターンは、実際に打たれる形を確かめてから書く。オプションは `--opt=value` の形も併記する
@@ -96,7 +96,7 @@
 ## git / gh の基準
 
 - Claude が確認なしで進める範囲は、作業ブランチの作成から、そのブランチへの commit・push と PR の作成まで。classifier の既定ルールが通すので、allow も ask も足さない
-- CLAUDE.md の Git の規則（自分の作業ブランチだけに push する・merge やガードの変更は名指しで指示されたときだけ）は、classifier の既定ルールと重なっても残す。既定ルールは、どのブランチへの push も、人の承認後の merge も、Azure DevOps の操作も止めない
+- plugin の規範の Git の規則（自分の作業ブランチだけに push する・merge やガードの変更は名指しで指示されたときだけ）は、classifier の既定ルールと重なっても残す。既定ルールは、どのブランチへの push も、人の承認後の merge も、Azure DevOps の操作も止めない
 - リモートを壊さないことは、コマンドの書き方に左右されない層で守る: GitHub の ruleset（`rpo setup` が入れる）と、git の `pre-push` hook。`permissions` のパターンは git のオプションの省略形や結合を拾えないので、push の判定には使わない
 - `pre-push` が Claude の push で拒否するものは、スクリプト冒頭のコメントにある。ruleset の無いリポジトリでは唯一の歯止めになる。Claude の push には解除の手段を持たせず、必要なら人が Claude Code の外のターミナルで行う
 - Claude の git には、`env` の `GIT_CONFIG_*` で `core.hooksPath` を全体の hook の置き場所に固定する。リポジトリ側が hook を作業ツリー内に向けていても全体の `pre-push` が走り、sandbox 内から書き換えられる hook が外で実行されることもない。副作用として、リポジトリ固有の hook は Claude の git では走らない
@@ -105,7 +105,7 @@
 - rpo の `setup`（ruleset を変える）と `create`（リポジトリを作る）は Claude にやらせず、人が Claude Code の外のターミナルで打つ。止めているのは sandbox で、rpo は `excludedCommands` に入れず、`network.allowedDomains` に GitHub が無いので、Claude が打つ rpo は GitHub API に届かない。rpo は gh を通さずに GitHub API へ書くので gh のパターンに掛からない。素直な形を `permissions.deny` に置き、rpo を sandbox の外に出したときの二重目の守りにする。ask にしないのは、承認すれば通ってしまうため。読取だけの `rpo setup --dry-run`・`--print-ruleset` も同じパターンで止まるので、これらも外のターミナルで打つ
 - トークンの表示と認証の変更（`gh auth`）、リポジトリの削除、`gh api` での ref の直接操作、拡張の導入は、素直な形を deny に置く。gh は sandbox の外で動き、`sandbox.credentials` が効かないため。すり抜ける形は classifier に任せる
 - gh のガードは、Claude 専用のトークンではなく `permissions` と classifier で持つ。merge と ref の更新は push と同じ権限で動き、トークンでは分けられない。他人が書いた内容（公開リポジトリの issue や PR）を auto モードで扱う場面が増えたら、トークンで Administration を外すことを見直す
-- Azure DevOps（`az repos`）の merge とブランチポリシーの変更は、CLAUDE.md の Git の規則だけで守る。問題が出たら、gh と同じく素直な形を ask に足す
+- Azure DevOps（`az repos`）の merge とブランチポリシーの変更は、plugin の規範の Git の規則だけで守る。問題が出たら、gh と同じく素直な形を ask に足す
 - 人の gh のトークンにも、Claude の作業に要らない scope（`admin:public_key`・`workflow`）は付けない。git の通信は SSH で、gh のトークンを使わない
 - git / gh のネットワーク系は、起動したリポジトリで単体のコマンドとして打つことを CLAUDE.md に置く。hook の拒否で直るが、繰り返されるため。対象は「ネットワーク系」とまとめずコマンドを名指しする（まとめると `gh` の読取が対象外と読まれる）。他のリポジトリの GitHub 操作は `gh -R` で行い、push はそのリポジトリで起動したセッションから行う
 

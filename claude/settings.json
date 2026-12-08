@@ -88,7 +88,6 @@
       "Bash(gh alias set*)",
       "Bash(gh alias import*)",
       "Bash(git checkout -f*)",
-      "Bash(git branch -D*)",
       "Bash(git worktree remove*)",
       "Bash(uv tool uninstall*)",
       "Bash(uv python uninstall*)",
