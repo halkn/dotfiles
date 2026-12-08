@@ -105,7 +105,7 @@
 - rpo の `setup`（ruleset を変える）と `create`（リポジトリを作る）は Claude にやらせず、人が Claude Code の外のターミナルで打つ。止めているのは sandbox で、rpo は `excludedCommands` に入れず、`network.allowedDomains` に GitHub が無いので、Claude が打つ rpo は GitHub API に届かない。rpo は gh を通さずに GitHub API へ書くので gh のパターンに掛からない。素直な形を `permissions.deny` に置き、rpo を sandbox の外に出したときの二重目の守りにする。ask にしないのは、承認すれば通ってしまうため。読取だけの `rpo setup --dry-run`・`--print-ruleset` も同じパターンで止まるので、これらも外のターミナルで打つ
 - トークンの表示と認証の変更（`gh auth`）、リポジトリの削除、`gh api` での ref の直接操作、拡張の導入は、素直な形を deny に置く。gh は sandbox の外で動き、`sandbox.credentials` が効かないため。すり抜ける形は classifier に任せる
 - gh のガードは、Claude 専用のトークンではなく `permissions` と classifier で持つ。merge と ref の更新は push と同じ権限で動き、トークンでは分けられない。他人が書いた内容（公開リポジトリの issue や PR）を auto モードで扱う場面が増えたら、トークンで Administration を外すことを見直す
-- Azure DevOps（`az repos`）の merge とブランチポリシーの変更は、plugin の規範の Git の規則だけで守る。問題が出たら、gh と同じく素直な形を ask に足す
+- Azure DevOps（`az repos`）の merge は、gh と同じく素直な形（`az repos pr update` の `--status completed` と、`pr update` / `pr create` の `--auto-complete true`）を `permissions.ask` で確認する。auto-complete はポリシーを満たした時点で merge されるので merge と同じに扱う。plugin の規範が読み込まれないセッションでも merge を止めるため。ブランチポリシーの変更は plugin の規範の Git の規則だけで守り、問題が出たら素直な形を ask に足す
 - 人の gh のトークンにも、Claude の作業に要らない scope（`admin:public_key`・`workflow`）は付けない。git の通信は SSH で、gh のトークンを使わない
 - git / gh のネットワーク系は、起動したリポジトリで単体のコマンドとして打つことを CLAUDE.md に置く。hook の拒否で直るが、繰り返されるため。対象は「ネットワーク系」とまとめずコマンドを名指しする（まとめると `gh` の読取が対象外と読まれる）。他のリポジトリの GitHub 操作は `gh -R` で行い、push はそのリポジトリで起動したセッションから行う
 
