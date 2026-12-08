@@ -29,7 +29,7 @@
 | GitHub の ruleset | サーバーが強制する | main の最終保証 |
 
 - 確実に止めたい読取・書込は、Bash（sandbox）と Read / Edit / Write tool（`permissions`）の両方の経路を塞ぐ。`Read` deny と `Edit` deny は sandbox の読取・書込の制限にも合流するので、両方に効く 1 箇所に書き、`denyRead` / `denyWrite` に重ねない。ホームの下のどこに置かれても閉じたい認証情報のファイル名（`.env`・鍵）は `Read` deny に、ホーム全体は `blockReadsOutsideWorkingDirectories` に、鍵の置き場所（`~/.ssh`・`~/.gnupg`）と `.config/gh` は `Edit` deny に置く
-- `autoMode` に足すルールは、ユーザーが対象を名指しして指示すれば通してよいもの（Snowflake の破壊的 DDL）を `soft_deny` に、指示があっても越えない境界（個人と仕事の間の転送）を `hard_deny` に置く。既定ルール（`claude auto-mode defaults`）が既に覆う範囲は書かず、差分だけを書く。`environment` には環境の事実だけを書き、ルールと同じ禁止を繰り返さない
+- `autoMode` に足すルールは、ユーザーが対象を名指しして指示すれば通してよいもの（Snowflake の破壊的 DDL）を `soft_deny` に、指示があっても越えない境界（個人と仕事の間の転送）を `hard_deny` に置く。既定ルールが日常の作業まで止めるものは、範囲を絞った例外を `allow` に置く。PR のコメントは、既定が許す「作業を頼まれた PR か自分で開いた PR への新しいコメントとタイトル・本文の編集」に加えて、同じ PR での返信・`COMMENT` のレビュー・自分が書いたコメントの編集と削除・対応したスレッドの resolve を許す。判定付きのレビュー（approve・request changes）、他人のコメントの編集、他の PR や issue への書き込みは既定のまま止める。Azure DevOps の PR コメントは `az repos` にコマンドが無く、書き込みの API を `az devops invoke` の deny で止めているので、この例外は届かない。既定ルール（`claude auto-mode defaults`）が既に覆う範囲は書かず、差分だけを書く。`environment` には環境の事実だけを書き、ルールと同じ禁止を繰り返さない
 - auto モードでは、全ての shell コマンドを classifier に通す（`autoMode.classifyAllShell`）。allow のパターンは、想定していない引数や script のパスまで通すため。`permissions.allow` の Bash ルールは他のモードに切り替えたときの予備になるので、確認なしで通っても安全な read-only の形だけを、サブコマンドまで明示して書く。組込みの read-only コマンドは全モードで確認なしに通るので、allow に書かない
 
 ## CLAUDE.md の基準
@@ -105,7 +105,7 @@
 - rpo の `setup`（ruleset を変える）と `create`（リポジトリを作る）は Claude にやらせず、人が Claude Code の外のターミナルで打つ。止めているのは sandbox で、rpo は `excludedCommands` に入れず、`network.allowedDomains` に GitHub が無いので、Claude が打つ rpo は GitHub API に届かない。rpo は gh を通さずに GitHub API へ書くので gh のパターンに掛からない。素直な形を `permissions.deny` に置き、rpo を sandbox の外に出したときの二重目の守りにする。ask にしないのは、承認すれば通ってしまうため。読取だけの `rpo setup --dry-run`・`--print-ruleset` も同じパターンで止まるので、これらも外のターミナルで打つ
 - トークンの表示と認証の変更（`gh auth`）、リポジトリの削除、`gh api` での ref の直接操作、拡張の導入は、素直な形を deny に置く。gh は sandbox の外で動き、`sandbox.credentials` が効かないため。すり抜ける形は classifier に任せる
 - gh のガードは、Claude 専用のトークンではなく `permissions` と classifier で持つ。merge と ref の更新は push と同じ権限で動き、トークンでは分けられない。他人が書いた内容（公開リポジトリの issue や PR）を auto モードで扱う場面が増えたら、トークンで Administration を外すことを見直す
-- Azure DevOps（`az repos`）の merge とブランチポリシーの変更は、plugin の規範の Git の規則だけで守る。問題が出たら、gh と同じく素直な形を ask に足す
+- Azure DevOps（`az repos`）の merge は、gh と同じく素直な形（`az repos pr update` の `--status completed` と、`pr update` / `pr create` の `--auto-complete true`）を `permissions.ask` で確認する。auto-complete はポリシーを満たした時点で merge されるので merge と同じに扱う。plugin の規範が読み込まれないセッションでも merge を止めるため。ブランチポリシーの変更は plugin の規範の Git の規則だけで守り、問題が出たら素直な形を ask に足す
 - 人の gh のトークンにも、Claude の作業に要らない scope（`admin:public_key`・`workflow`）は付けない。git の通信は SSH で、gh のトークンを使わない
 - git / gh のネットワーク系は、起動したリポジトリで単体のコマンドとして打つことを CLAUDE.md に置く。hook の拒否で直るが、繰り返されるため。対象は「ネットワーク系」とまとめずコマンドを名指しする（まとめると `gh` の読取が対象外と読まれる）。他のリポジトリの GitHub 操作は `gh -R` で行い、push はそのリポジトリで起動したセッションから行う
 
