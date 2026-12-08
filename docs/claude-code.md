@@ -29,7 +29,7 @@
 | GitHub の ruleset | サーバーが強制する | main の最終保証 |
 
 - 確実に止めたい読取・書込は、Bash（sandbox）と Read / Edit / Write tool（`permissions`）の両方の経路を塞ぐ。`Read` deny と `Edit` deny は sandbox の読取・書込の制限にも合流するので、両方に効く 1 箇所に書き、`denyRead` / `denyWrite` に重ねない。ホームの下のどこに置かれても閉じたい認証情報のファイル名（`.env`・鍵）は `Read` deny に、ホーム全体は `blockReadsOutsideWorkingDirectories` に、鍵の置き場所（`~/.ssh`・`~/.gnupg`）と `.config/gh` は `Edit` deny に置く
-- `autoMode` に足すルールは、ユーザーが対象を名指しして指示すれば通してよいもの（Snowflake の破壊的 DDL）を `soft_deny` に、指示があっても越えない境界（個人と仕事の間の転送）を `hard_deny` に置く。既定ルール（`claude auto-mode defaults`）が既に覆う範囲は書かず、差分だけを書く。`environment` には環境の事実だけを書き、ルールと同じ禁止を繰り返さない
+- `autoMode` に足すルールは、ユーザーが対象を名指しして指示すれば通してよいもの（Snowflake の破壊的 DDL）を `soft_deny` に、指示があっても越えない境界（個人と仕事の間の転送）を `hard_deny` に置く。既定ルールが日常の作業まで止めるものは、範囲を絞った例外を `allow` に置く。PR のコメントは、既定が許す「作業を頼まれた PR か自分で開いた PR への新しいコメントとタイトル・本文の編集」に加えて、同じ PR での返信・`COMMENT` のレビュー・自分が書いたコメントの編集と削除・対応したスレッドの resolve を許す。判定付きのレビュー（approve・request changes）、他人のコメントの編集、他の PR や issue への書き込みは既定のまま止める。Azure DevOps の PR コメントは `az repos` にコマンドが無く、書き込みの API を `az devops invoke` の deny で止めているので、この例外は届かない。既定ルール（`claude auto-mode defaults`）が既に覆う範囲は書かず、差分だけを書く。`environment` には環境の事実だけを書き、ルールと同じ禁止を繰り返さない
 - auto モードでは、全ての shell コマンドを classifier に通す（`autoMode.classifyAllShell`）。allow のパターンは、想定していない引数や script のパスまで通すため。`permissions.allow` の Bash ルールは他のモードに切り替えたときの予備になるので、確認なしで通っても安全な read-only の形だけを、サブコマンドまで明示して書く。組込みの read-only コマンドは全モードで確認なしに通るので、allow に書かない
 
 ## CLAUDE.md の基準

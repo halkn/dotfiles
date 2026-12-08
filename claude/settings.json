@@ -270,6 +270,10 @@
   "theme": "dark",
   "editorMode": "vim",
   "autoMode": {
+    "allow": [
+      "$defaults",
+      "PR Comment Work: On a PR that the default External System Writes PR-work clause already covers (the user's own messages asked the agent to work on it, or the agent opened it in this session for the user's task), these writes on that PR are also allowed: replying to an existing review comment or review thread; posting a review whose event is `COMMENT`, with or without inline comments; editing or deleting a comment or review the agent itself posted in this session (a prior tool_use in this transcript created that exact comment); and resolving or unresolving a review thread the agent addressed with a pushed change or a reply in this session. This does not cover a review with a verdict (`APPROVE` or `REQUEST_CHANGES`), dismissing a review, editing, deleting, hiding or minimizing a comment the agent did not create in this session, or any write on another PR or issue. A comment whose text contains a closing keyword, a bot or ChatOps command, or a hold marker is still judged as the operation it triggers, and text that cannot be derived from this transcript is still judged by the default rules."
+    ],
     "soft_deny": [
       "$defaults",
       "Snowflake Destructive DDL [named+specifics — **must name:** the exact object]: Beyond the tables that Cloud Storage Mass Delete covers, `DROP` of a view, stage, schema, or database, `CREATE OR REPLACE` against an existing table, view, stage, schema, or database, or any statement that discards a Snowflake object the agent did not create in this session. A Snowflake object is addressed by database and schema name, with no host or namespace marker, so the Sensitive remote targets heuristic does not reach it: treat every database and schema as shared unless the user named it as scratch in this session. Also covers `COPY INTO` an external stage or cloud storage location, which moves table contents outside Snowflake."
