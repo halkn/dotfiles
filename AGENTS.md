@@ -12,7 +12,7 @@
 | `.zshenv`・`.config/zsh/`・`.config/bash/`・`bin/`・`.config/herdr/`・`test/` | `docs/shell.md` |
 | `.config/nvim/` | `docs/neovim.md` |
 | `claude/`・`.claude/` | `docs/claude-code.md` |
-| 上記以外（`.config/git/`・その他の `.config/*`・`.github/`） | 専用の doc は無い。ファイルにコメントがあればそれに従う。git の `pre-push` hook と `.config/git` は `docs/claude-code.md` の「git / gh の基準」と「sandbox の基準」も読む |
+| 上記以外（`.config/git/`・その他の `.config/*`・`.github/`） | 専用の doc は無い。選んだ理由を残すときは、該当する doc の節に足すか doc を作る（`docs/README.md` の「何をどこに書くか」）。git の `pre-push` hook と `.config/git` は `docs/claude-code.md` の「git / gh の基準」と「sandbox の基準」も読む |
 
 ## Verification
 

@@ -1,6 +1,6 @@
 # Claude Code 設定の設計
 
-`claude/settings.json`（全リポジトリ共通）と `.claude/settings.json`（このリポジトリ専用）は JSON でコメントを書けないため、設定の理由はこの doc が持つ。各 hook の理由は `claude/hooks/*.sh` の冒頭コメントにある。
+`claude/settings.json`（全リポジトリ共通）と `.claude/settings.json`（このリポジトリ専用）は JSON でコメントを書けないため、設定の理由はこの doc が持つ。hook も同じで、選んだ理由は「hook の基準」に置き、何を拒否するかの正本は `test/claude/` のテストケースにする。hook のコメントには、ツールの挙動に強いられた点だけを書く。
 
 `claude/` の中身は `~/.claude/` にリンクされ、全てのプロジェクトの Claude Code に効く。この dotfiles は複数の PC で共用し、PC ごとに別の claude.ai アカウントでサインインする。作業の規範は、アカウントから同期する plugin が持つ。`claude/CLAUDE.md` には、ユーザーについての事実と、この dotfiles の端末に限る指示を書く（「CLAUDE.md の基準」）。このリポジトリ専用の指示は `AGENTS.md` に書く。
 
@@ -98,7 +98,7 @@
 - Claude が確認なしで進める範囲は、作業ブランチの作成から、そのブランチへの commit・push と PR の作成まで。classifier の既定ルールが通すので、allow も ask も足さない
 - plugin の規範の Git の規則（自分の作業ブランチだけに push する・merge やガードの変更は名指しで指示されたときだけ）は、classifier の既定ルールと重なっても残す。既定ルールは、どのブランチへの push も、人の承認後の merge も、Azure DevOps の操作も止めない
 - リモートを壊さないことは、コマンドの書き方に左右されない層で守る: GitHub の ruleset（`rpo setup` が入れる）と、git の `pre-push` hook。`permissions` のパターンは git のオプションの省略形や結合を拾えないので、push の判定には使わない
-- `pre-push` が Claude の push で拒否するものは、スクリプト冒頭のコメントにある。ruleset の無いリポジトリでは唯一の歯止めになる。Claude の push には解除の手段を持たせず、必要なら人が Claude Code の外のターミナルで行う
+- `pre-push` が Claude の push で拒否するものの正本は、`test/git/pre-push_test.sh` のテストケースにする。ruleset の無いリポジトリでは唯一の歯止めになる。Claude の push には解除の手段を持たせず、必要なら人が Claude Code の外のターミナルで行う
 - Claude の git には、`env` の `GIT_CONFIG_*` で `core.hooksPath` を全体の hook の置き場所に固定する。リポジトリ側が hook を作業ツリー内に向けていても全体の `pre-push` が走り、sandbox 内から書き換えられる hook が外で実行されることもない。副作用として、リポジトリ固有の hook は Claude の git では走らない
 - `pre-push` を外す経路を残さない。`--no-verify` は省略形も拾うよう deny する。git / gh の前に何かを置いた形と `&` で後ろに続けた形は、`block-piped-excluded.sh` が拒否する。除外が読み飛ばす wrapper は版で変わるので列挙せず、行頭が git / gh でない形を全て拒否する。引数に改行かバッククォートを含む形も除外から外れるので拒否し、本文はファイルで渡させる
 - gh の書込のうち、main / master を変える操作（`gh pr merge`）とリポジトリのガードの変更（`gh repo edit|rename|archive|unarchive|sync`）は、素直な形に限り `permissions.ask` で確認する。ruleset は承認を求めないので、PR を作れる Claude は merge もできる。別の形（サブコマンドの前のフラグ、`gh api`）で同じことをする経路は classifier に任せ、hook で重ねない。Claude が素直な形を避けて打つのは意図的な回り込みに限られるので許容する
