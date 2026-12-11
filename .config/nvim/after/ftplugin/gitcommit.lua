@@ -1,2 +1,2 @@
-vim.opt_local.spell = true
-vim.opt_local.spelllang = 'cjk,en'
+vim.wo[0][0].spell = true
+vim.bo.spelllang = 'cjk,en'
