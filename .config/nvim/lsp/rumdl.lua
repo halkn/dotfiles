@@ -1,10 +1,6 @@
 ---@type vim.lsp.Config
 local config = {
-  cmd = function(dispatchers, cfg)
-    return require('vim.lsp.rpc').start({ 'rumdl', 'server' }, dispatchers, {
-      cwd = cfg.root_dir,
-    })
-  end,
+  cmd = { 'rumdl', 'server' },
   filetypes = { 'markdown' },
   root_markers = {
     '.rumdl.toml',

@@ -16,13 +16,14 @@ map('n', 'gk', 'k')
 map({ 'n', 'v' }, 'H', '^')
 map({ 'n', 'v' }, 'L', '$')
 
--- Emacs-style motions in insert mode
-map('i', '<C-b>', '<Left>')
-map('i', '<C-f>', '<Right>')
+-- Emacs-style motions in insert mode. <C-\><C-o> keeps `.` to the text typed after
+-- the motion (ins-repeat replays cursor keys) without <C-o>'s end-of-line shift.
+map('i', '<C-b>', '<C-\\><C-o><Left>')
+map('i', '<C-f>', '<C-\\><C-o><Right>')
 map('i', '<C-a>', '<C-o>^')
 -- <C-e> keeps dismissing the completion menu.
 map('i', '<C-e>', function()
-  return vim.fn.pumvisible() == 1 and '<C-e>' or '<End>'
+  return vim.fn.pumvisible() == 1 and '<C-e>' or '<C-\\><C-o><End>'
 end, { expr = true })
 map('i', '<C-d>', '<Del>')
 

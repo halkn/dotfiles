@@ -16,7 +16,7 @@ g.loaded_gzip = 1
 g.loaded_netrwPlugin = 1
 g.loaded_matchparen = 1
 g.loaded_tarPlugin = 1
-g.loaded_zipPlugin = 1
+g.loaded_nvim_zip_plugin = 1
 
 o.fileencodings = 'utf-8,sjis,iso-2022-jp,cp932,euc-jp'
 

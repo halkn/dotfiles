@@ -1,5 +1,5 @@
 # Keeps the commit-pinned actions in .github/workflows/ moving. Tools and Neovim plugins have
-# their own update path (`mise run update`, :PackUpdate), so only GitHub Actions is listed.
+# their own update path (`mise run update`, :packupdate), so only GitHub Actions is listed.
 version: 2
 updates:
   - package-ecosystem: github-actions

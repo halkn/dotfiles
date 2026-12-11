@@ -36,5 +36,6 @@
 
 ## 決定と理由
 
+- insert mode の `<C-b>` / `<C-f>` / `<C-e>` は `<C-\><C-o>` 経由で動かす。ins-repeat はカーソルキーも再生するので、`<Left>` などを直接 map すると `.` が移動後の入力だけを繰り返さなくなる
 - option の値は `vim.o` / `vim.bo` / `vim.wo` で代入し、`vim.opt` は `:append` などの list・map の操作だけに使う。`vim.opt` への代入は Neovim の型注釈と合わず、`emmylua_check` が警告で落ちる
 - `.emmyrc.json` では `lua/` を `workspace.library` ではなく `workspaceRoots` に置く。library に入れると自分の設定が外部ライブラリ扱いになり、型エラーを入れても `emmylua_check` が「No issues found」を返す
