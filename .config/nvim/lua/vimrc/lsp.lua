@@ -71,10 +71,10 @@ local function setup_formatting(client, bufnr)
   vim.keymap.set('n', '<LocalLeader>f', function()
     format_buffer(bufnr)
   end, { silent = true, buffer = bufnr })
-  vim.api.nvim_clear_autocmds({ group = format_group, buffer = bufnr, event = 'BufWritePre' })
+  vim.api.nvim_clear_autocmds({ group = format_group, buf = bufnr, event = 'BufWritePre' })
   vim.api.nvim_create_autocmd('BufWritePre', {
     group = format_group,
-    buffer = bufnr,
+    buf = bufnr,
     desc = 'LSP format on save',
     callback = function()
       format_buffer(bufnr)
@@ -114,16 +114,16 @@ local function setup_document_highlight(client, bufnr)
   if not client:supports_method('textDocument/documentHighlight') then
     return
   end
-  vim.api.nvim_clear_autocmds({ group = highlight_group, buffer = bufnr })
+  vim.api.nvim_clear_autocmds({ group = highlight_group, buf = bufnr })
   vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
     group = highlight_group,
-    buffer = bufnr,
+    buf = bufnr,
     desc = 'LSP document highlight',
     callback = vim.lsp.buf.document_highlight,
   })
   vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
     group = highlight_group,
-    buffer = bufnr,
+    buf = bufnr,
     desc = 'LSP clear references',
     callback = vim.lsp.buf.clear_references,
   })
@@ -197,8 +197,8 @@ vim.api.nvim_create_autocmd('LspDetach', {
     if #remaining > 0 then
       return
     end
-    vim.api.nvim_clear_autocmds({ group = highlight_group, buffer = ev.buf })
-    vim.api.nvim_clear_autocmds({ group = format_group, buffer = ev.buf })
+    vim.api.nvim_clear_autocmds({ group = highlight_group, buf = ev.buf })
+    vim.api.nvim_clear_autocmds({ group = format_group, buf = ev.buf })
     vim.lsp.util.buf_clear_references(ev.buf)
   end,
 })

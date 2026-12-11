@@ -215,16 +215,15 @@ local function redraw_statusline()
   vim.api.nvim__redraw({ statusline = true })
 end
 
--- vim.ui.progress_status() is already escaped for a statusline ("40%%(1) ");
--- vim.lsp.status() is not. vim.lsp.status() raises on a $/progress report whose
--- token never had a begin, and an error in a `%!` statusline makes Neovim reset
--- 'statusline', so it is called under pcall.
+-- vim.lsp.status() raises on a $/progress report whose token never had a begin,
+-- and an error in a `%!` statusline makes Neovim reset 'statusline', so it is
+-- called under pcall.
 local function progress_summary()
   local ok, lsp_status = pcall(vim.lsp.status)
-  local summary = join({
+  local summary = escape(join({
     vim.trim(vim.ui.progress_status()),
-    ok and escape(lsp_status) or '',
-  }, ' ')
+    ok and lsp_status or '',
+  }, ' '))
   if summary == '' then
     return ''
   end

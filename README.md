@@ -93,9 +93,10 @@ plugin change.
 
 | To | Run |
 | --- | --- |
-| update plugins | `:PackUpdate` |
-| follow a pulled lockfile | `:restart`, then `:PackUpdate lockfile` |
-| remove a plugin | delete its spec, `:restart`, then `:PackClean` |
+| update plugins | `:packupdate` |
+| follow a pulled lockfile | `:restart`, then `:packupdate ++lockfile` |
+| remove a plugin | delete its spec, `:restart`, then `:packdel ++all` |
+| reinstall a plugin | `:packdel! {name}`, then `:restart` |
 
 ## Daily use
 

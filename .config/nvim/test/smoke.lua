@@ -1,7 +1,7 @@
 -- Exercises the code paths that only run on real editing events. `nvim --headless
 -- '+quitall'` reaches none of them, and emmylua cannot type-check `vim.<module>`
--- fields because they are deferred requires, so a call to a non-existent API
--- (`vim.hl.hl_op`) stays invisible to both until it is triggered by hand.
+-- fields because they are deferred requires, so a call to a non-existent or
+-- deprecated API stays invisible to both until it is triggered by hand.
 
 local failures = {}
 
@@ -16,7 +16,7 @@ local function check(name, fn)
   end
   vim.wait(50)
   local msgs = vim.api.nvim_exec2('messages', { output = true }).output
-  if msgs:match('E%d+:') or msgs:lower():match('error') then
+  if msgs:match('E%d+:') or msgs:lower():match('error') or msgs:match('is deprecated') then
     table.insert(failures, name .. ': ' .. msgs)
   end
 end
@@ -104,6 +104,23 @@ check('RR enters Replace mode', function()
   assert(vim.api.nvim_get_current_line() == 'xyzdef')
 end)
 
+-- Since 0.13 ins-repeat replays cursor keys, so <C-b>/<C-f>/<C-e> have to end
+-- the repeated insert the way <Left>/<Right>/<End> did up to 0.12.
+check('. after an insert-mode motion repeats only the text after it', function()
+  local cases = {
+    { name = '<C-b> at end of line', line = '', keys = 'ifoo<C-b>X<Esc>.', want = 'foXXo' },
+    { name = '<C-f>', line = 'ab', keys = 'iX<C-f>Y<Esc>.', want = 'XaYYb' },
+    { name = '<C-f> onto end of line', line = 'ab', keys = 'aX<C-f>Y<Esc>.', want = 'aXbYY' },
+    { name = '<C-e>', line = 'ab', keys = 'iX<C-e>Y<Esc>.', want = 'XabYY' },
+  }
+  for _, c in ipairs(cases) do
+    scratch({ c.line })
+    feed(c.keys)
+    local got = vim.api.nvim_get_current_line()
+    assert(got == c.want, ('%s: got %q, want %q'):format(c.name, got, c.want))
+  end
+end)
+
 check('statusline shows a running progress message once escaped', function()
   scratch({ 'alpha' })
   local statusline = require('vimrc.statusline')
@@ -125,7 +142,8 @@ check('statusline shows a running progress message once escaped', function()
     status = 'success',
     percent = 100,
   })
-  assert(text:find('40%(1) |', 1, true), 'progress not rendered: ' .. text)
+  -- Plugin and parser installs on a fresh machine add their own progress to the count.
+  assert(text:find('%d+%%%(%d+%) |'), 'progress not rendered: ' .. text)
 end)
 
 check('quickfix autocmd and ftplugin', function()
@@ -203,7 +221,7 @@ check('terminal autocmd', function()
   vim.cmd.startinsert = function()
     called = true
   end
-  local ok, err = pcall(vim.api.nvim_exec_autocmds, 'TermOpen', { buffer = 0 })
+  local ok, err = pcall(vim.api.nvim_exec_autocmds, 'TermOpen', { buf = 0 })
   vim.cmd.startinsert = nil
   assert(ok, err)
   assert(called, 'TermOpen did not start insert mode')
@@ -278,7 +296,7 @@ check('lsp format applies the server-declared code actions', function()
           return false
         end,
         terminate = function() end,
-      }
+      } --[[@as vim.lsp.rpc.Client]]
     end,
     format_code_actions = { 'source.smoke.a', 'source.smoke.b' },
   })
@@ -334,7 +352,7 @@ local function start_completion_stub(filetype)
             return false
           end,
           terminate = function() end,
-        }
+        } --[[@as vim.lsp.rpc.Client]]
       end,
     }),
     'stub server did not start'
