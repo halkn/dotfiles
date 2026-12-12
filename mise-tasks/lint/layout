@@ -145,6 +145,9 @@ if grep -nE '^[^#]*(^|[;&|({[:space:]])(source|\.)[[:space:]]' .config/herdr/ui.
   report .config/herdr/ui.zsh '何も source しない。fzf の preview が新しいシェルで ui.zsh だけを source して使う'
 fi
 
+awk '$0 == "Icon[\r]" { found = 1 } END { exit !found }' .config/git/ignore ||
+  report .config/git/ignore 'Icon[\r] の行を CR 入りで残す（macOS のフォルダアイコンのファイル名は Icon\r）。Edit / Write tool は CR を書けないので、このファイルを Write で書き直さない'
+
 # lint is the entry point of every check: a lint:* or test:* task left out of its depends never runs
 # in CI.
 depends="$(awk '/^\[tasks\.lint\]/ { t = 1; next } /^\[/ { t = 0 } t' mise.toml \
