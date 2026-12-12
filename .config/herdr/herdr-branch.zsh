@@ -1,10 +1,7 @@
 #!/bin/zsh
-# alt+g in herdr: pick a branch of the focused workspace's repository, or type a
-# new one, and open its worktree with `hw branch`.
-#
-# The focused workspace's checkout rather than the popup's cwd is the
-# repository, so a pane cd'd elsewhere does not change it, and a new branch
-# forks from that checkout's HEAD.
+# The repository is the focused workspace's checkout, not the popup's cwd, so
+# a pane cd'd elsewhere does not change it, and a new branch forks from that
+# checkout's HEAD.
 set -uo pipefail
 
 ui_lib=${XDG_CONFIG_HOME:-$HOME/.config}/herdr/ui.zsh

@@ -1,8 +1,4 @@
 #!/bin/zsh
-# alt+n in herdr: pick one of the clones and open a workspace on it.
-#
-# `rpo` serves the list and `hw repo` does the opening, focusing a workspace
-# already open on the clone.
 set -uo pipefail
 
 ui_lib=${XDG_CONFIG_HOME:-$HOME/.config}/herdr/ui.zsh

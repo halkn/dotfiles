@@ -19,8 +19,6 @@ shebang() {
   [[ $first == '#!'* ]] && printf '%s' "$first"
 }
 
-# ── shell scripts (docs/shell.md) ────────────────────
-
 while IFS= read -r f; do
   [[ -f $f ]] || continue
   line="$(shebang "$f")"
@@ -75,8 +73,6 @@ while IFS= read -r f; do
   grep -qxF "$want" <<<"$files" || report "$f" "テストの $want が無い"
 done <<<"$files"
 
-# ── herdr (docs/shell.md) ────────────────────────────
-
 herdr=.config/herdr/config.toml
 # config.toml calls the scripts through the link (~/.config/herdr/...); a renamed script leaves a
 # key that does nothing.
@@ -84,6 +80,9 @@ while IFS= read -r ref; do
   grep -qxF ".config/herdr/$ref" <<<"$files" ||
     report "$herdr" "~/.config/herdr/$ref を参照しているが、追跡されている .config/herdr/$ref が無い（.gitignore の許可リストも確かめる）"
 done < <(grep -oE '~/\.config/herdr/[^"]+' "$herdr" | sed 's|^~/\.config/herdr/||' | sort -u)
+
+awk '/^\[/ { ui = ($0 == "[ui]") } ui && /^confirm_close[[:space:]]*=[[:space:]]*true$/ { found = 1 } END { exit !found }' "$herdr" ||
+  report "$herdr" '[ui] confirm_close = true を既定値と同じでも明示する。作業を失わないためのガードは herdr の既定の変更に任せない'
 
 # herdr and hw place worktrees in one tree, so every place that names it moves together.
 wt="$(sed -nE 's|^directory = "~/\.local/share/(.+)"$|\1|p' "$herdr")"
@@ -96,8 +95,6 @@ else
   jq -e --arg p "~/.local/share/$wt/halkn/dotfiles" '.env.MISE_TRUSTED_CONFIG_PATHS | split(":") | index($p)' .claude/settings.json >/dev/null ||
     report .claude/settings.json "MISE_TRUSTED_CONFIG_PATHS に hw の worktree（~/.local/share/$wt/halkn/dotfiles）が無い"
 fi
-
-# ── mise (docs/mise.md) ──────────────────────────────
 
 grep -Eq '^\[tools[].]' mise.toml && report mise.toml '[tools] を置かない。ツールは全て .config/mise/config.toml に宣言する'
 
@@ -125,6 +122,29 @@ while IFS=$'\t' read -r key line; do
   [[ $line == *'"latest"'* ]] || report .config/mise/config.toml "$key: 版を固定しない（\"latest\"）。版を動かす入口は mise run update だけにする"
 done <<<"$tools"
 
+global=.config/mise/config.toml
+grep -Eq '^lockfile[[:space:]]*=[[:space:]]*false' "$global" &&
+  report "$global" 'lockfile = false を置かない。全てのリポジトリに効き、他のリポジトリが commit した lockfile を mise が読まなくなる'
+grep -Eq '^minimum_release_age[[:space:]]*=' "$global" ||
+  report "$global" 'minimum_release_age を明示する。mise の既定が変わっても、リリースを待つ日数を動かさない'
+# mise names an install dir after the tool id: github:HalFrgrd/flyline -> github-hal-frgrd-flyline.
+ids="$(cut -f1 <<<"$tools" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g; s|[:/]|-|g' | tr '[:upper:]' '[:lower:]')"
+while IFS= read -r dir; do
+  grep -qxF "$dir" <<<"$ids" ||
+    report .config/bash/bashrc.bash "mise の installs/$dir に当たるツールが $global に無い。ツールの id と読むパスを揃える"
+done < <(grep -oE 'installs\}"/[^/]+/' .config/bash/bashrc.bash | sed -E 's|^installs\}"/||; s|/$||')
+
+dependabot=.github/dependabot.yml
+[[ $(grep -c '^  - package-ecosystem:' "$dependabot") -eq $(grep -c '^    cooldown:' "$dependabot") ]] ||
+  report "$dependabot" 'updates の全ての項目に cooldown を明示する。Dependabot の既定が変わっても、リリースを待つ日数を動かさない'
+if grep -rnE '^[^#]*(\$\{\{[^}]*secrets|secrets:[[:space:]]*inherit)' .github/workflows >&2; then
+  report .github/workflows 'secret を使わない。fork からの pull request も同じ権限で lint を走らせる'
+fi
+
+if grep -nE '^[^#]*(^|[;&|({[:space:]])(source|\.)[[:space:]]' .config/herdr/ui.zsh >&2; then
+  report .config/herdr/ui.zsh '何も source しない。fzf の preview が新しいシェルで ui.zsh だけを source して使う'
+fi
+
 # lint is the entry point of every check: a lint:* or test:* task left out of its depends never runs
 # in CI.
 depends="$(awk '/^\[tasks\.lint\]/ { t = 1; next } /^\[/ { t = 0 } t' mise.toml \
@@ -138,8 +158,6 @@ while IFS= read -r task; do
   grep -qxF "$task" <<<"$depends" || report mise.toml "$task が lint の depends に無い。lint が全ての検査の入口になる"
 done <<<"$tasks"
 
-# ── Neovim (docs/neovim.md) ──────────────────────────
-
 if grep -rnE -- '---@diagnostic disable([^-]|$)' .config/nvim >&2; then
   report .config/nvim '---@diagnostic disable で範囲を外さない。型注釈で解き、解けない行だけ disable-next-line か --[[@as T]] で外す'
 fi
@@ -151,8 +169,6 @@ done < <(comm -13 <(printf '%s\n' "$servers") <(printf '%s\n' "$present"))
 while IFS= read -r name; do
   [[ -n $name ]] && report .config/nvim/lua/vimrc/lsp.lua "servers の $name に lsp/$name.lua が無い。server の設定は 1 server 1 ファイルで完結させる"
 done < <(comm -23 <(printf '%s\n' "$servers") <(printf '%s\n' "$present"))
-
-# ── comments (AGENTS.md) ─────────────────────────────
 
 # Comments are English so they share the vocabulary of identifiers; user-facing strings are not
 # comments and stay Japanese.

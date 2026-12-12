@@ -21,8 +21,6 @@ refuse() {
   exit 1
 }
 
-# Deleted and rewritten objects may be missing locally; an ancestry check that cannot run counts
-# as a rewrite.
 is_rewrite() {
   ! git merge-base --is-ancestor "$1" "$2" 2>/dev/null
 }

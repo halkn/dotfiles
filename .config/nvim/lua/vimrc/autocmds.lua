@@ -3,7 +3,6 @@ local autocmd = vim.api.nvim_create_autocmd
 local group_name = 'vimrc_config'
 vim.api.nvim_create_augroup(group_name, { clear = true })
 
--- Quickfix
 autocmd('QuickFixCmdPost', {
   group = group_name,
   pattern = { 'make', 'grep', 'grepadd', 'vimgrep', 'vimgrepadd' },
@@ -20,7 +19,6 @@ autocmd('TermOpen', {
   end,
 })
 
--- Briefly highlight yanked text
 autocmd('TextYankPost', {
   group = group_name,
   callback = function()

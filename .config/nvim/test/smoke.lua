@@ -28,6 +28,10 @@ local function scratch(lines)
   vim.api.nvim_win_set_cursor(0, { 1, 0 })
 end
 
+local function load_lsp(name)
+  return dofile(vim.api.nvim_get_runtime_file('lsp/' .. name .. '.lua', false)[1])
+end
+
 local function feed(keys)
   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), 'x', false)
 end
@@ -146,6 +150,16 @@ check('statusline shows a running progress message once escaped', function()
   assert(text:find('%d+%%%(%d+%) |'), 'progress not rendered: ' .. text)
 end)
 
+check('statusline right side keeps its items on a bare buffer', function()
+  scratch({ 'alpha' })
+  vim.bo.filetype = ''
+  vim.bo.fileencoding = ''
+  local statusline = require('vimrc.statusline')
+  local text = vim.api.nvim_eval_statusline(statusline.render(), { maxwidth = 200 }).str
+  local want = ('noft | %s | %s | 100%% | 1:1 '):format(vim.o.encoding, vim.bo.fileformat)
+  assert(vim.endswith(text, want), ('want the right side %q, got %q'):format(want, text))
+end)
+
 check('quickfix autocmd and ftplugin', function()
   vim.fn.setqflist({ { filename = 'init.lua', lnum = 1, text = 'smoke' } })
   vim.api.nvim_exec_autocmds('QuickFixCmdPost', { pattern = 'vimgrep' })
@@ -242,8 +256,26 @@ check('lsp configs load', function()
   end
 end)
 
+check('gopls and tsc leave formatting to others, oxfmt leaves markdown and yaml', function()
+  for _, name in ipairs({ 'gopls', 'tsc' }) do
+    ---@type { server_capabilities: lsp.ServerCapabilities }
+    local client = {
+      server_capabilities = {
+        documentFormattingProvider = true,
+        documentRangeFormattingProvider = true,
+      },
+    }
+    load_lsp(name).on_init(client --[[@as vim.lsp.Client]], {})
+    assert(not client.server_capabilities.documentFormattingProvider, name .. ' formats')
+    assert(not client.server_capabilities.documentRangeFormattingProvider, name .. ' range-formats')
+  end
+  for _, ft in ipairs(load_lsp('oxfmt').filetypes) do
+    assert(ft ~= 'markdown' and ft ~= 'yaml', 'oxfmt takes ' .. ft .. ' from rumdl / ryl')
+  end
+end)
+
 check('tsc attaches only where the project has TypeScript 7+', function()
-  local tsc = dofile(vim.api.nvim_get_runtime_file('lsp/tsc.lua', false)[1])
+  local tsc = load_lsp('tsc')
   local root = vim.fn.tempname()
   vim.fn.mkdir(vim.fs.joinpath(root, 'node_modules', 'typescript'), 'p')
   vim.fn.writefile({}, vim.fs.joinpath(root, 'bun.lock'))

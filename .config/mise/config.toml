@@ -1,10 +1,8 @@
 [settings]
 # [dotfiles] symlinks this file to ~/.config/mise/config.toml, so everything here applies to
-# every project on the machine, not just this repository. `lockfile` is left unset rather than
-# `false` for that reason: `false` would stop mise reading the lockfiles other repositories commit.
+# every project on the machine, not just this repository.
 # Long enough for a compromised release to be yanked upstream first, short enough that security
-# fixes arrive the next day. Set explicitly so that a change to mise's default does not move it;
-# tools published from this account opt out per tool.
+# fixes arrive the next day. Tools published from this account opt out per tool.
 minimum_release_age = "1d"
 # Tools are installed by `mise bootstrap` and moved by `mise run update` only (docs/mise.md), so a
 # task, `mise exec` or a missing command never installs one on its own. This applies in every
@@ -23,7 +21,6 @@ go = "latest"
 # terminal
 starship = "latest"
 herdr = "latest"
-# .config/bash/bashrc.bash reads this id's install dir (github-hal-frgrd-flyline); rename both together.
 "github:HalFrgrd/flyline" = "latest"
 
 # cli

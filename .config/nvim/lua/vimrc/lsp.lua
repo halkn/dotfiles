@@ -12,8 +12,6 @@ local servers = {
   'mise',
 }
 
--- formatting
-
 ---@class vimrc.lsp.Config: vim.lsp.Config
 ---@field format_code_actions? string[] code action kinds applied, in order, before formatting
 
@@ -81,8 +79,6 @@ local function setup_formatting(client, bufnr)
     end,
   })
 end
-
--- attach
 
 -- `g` stays a jump prefix: cursor motion goes there, everything else does not.
 -- Jumps reuse the global defaults (`grr` `gri` `grt`) so no buffer-local `gr`

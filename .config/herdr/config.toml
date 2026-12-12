@@ -1,18 +1,15 @@
 onboarding = false
 # Defaults: `herdr --default-config` / apply changes: `herdr server reload-config`
 # Only values that differ from the defaults are set, so a changed default applies on upgrade.
-# Guards against losing work are the exception and stay pinned even when they match the default.
 
 [experimental]
 reveal_hidden_cursor_for_cjk_ime = true
 cjk_ime_agents = ["claude"]
 switch_ascii_input_source_in_prefix = true
 
-# ── Theme ────────────────────────────────────────────
 [theme]
 name = "terminal"
 
-# ── UI ───────────────────────────────────────────────
 [ui]
 confirm_close = true
 prompt_new_tab_name = false
@@ -31,15 +28,12 @@ rows = [
 delivery = "system"
 delay_seconds = 3
 
-# ── Worktrees ────────────────────────────────────────
 # Moved out of the default ~/.herdr/worktrees to follow XDG. A worktree can hold uncommitted
 # work, so it belongs under data rather than cache or state, and it outlives herdr, so it is
-# not under a herdr-owned directory. `$WT_ROOT` (.config/bash/bash_profile.bash) holds the same path:
-# herdr and `hw` place worktrees in one tree, so the two move together.
+# not under a herdr-owned directory.
 [worktrees]
 directory = "~/.local/share/worktrees"
 
-# ── Keybindings ──────────────────────────────────────
 [keys]
 prefix = "ctrl+space"
 # The default is the chord prefix+shift+n (herdr 0.9.5); alt+w keeps "a workspace on

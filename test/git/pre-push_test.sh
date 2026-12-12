@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Tests for .config/git/hooks/pre-push, run by `git push --dry-run` against a scratch bare
-# remote. Run with `mise run test:scripts`.
 set -uo pipefail
 
 hook_dir="$(CDPATH= cd -- "$(dirname -- "$0")/../../.config/git/hooks" && pwd)"
@@ -66,6 +64,11 @@ g switch -q div && g reset -q --hard main && g commit -q --allow-empty -m c5
 g tag -f v1 feat >/dev/null
 g tag v2 feat
 orphan="$(g commit-tree "$(g write-tree)" -m orphan)" || exit 1
+r() {
+  git --git-dir="$pp/r.git" -c user.name=t -c user.email=t@t "$@"
+}
+elsewhere="$(r commit-tree "$(r mktree </dev/null)" -m elsewhere)" || exit 1
+r update-ref refs/heads/ext "$elsewhere" || exit 1
 
 expect_pre_push agent ok origin feat
 expect_pre_push agent ok origin feat:refs/heads/new-branch
@@ -80,6 +83,8 @@ expect_pre_push agent reject origin feat:develop
 expect_pre_push agent reject origin feat:release/1.0
 expect_pre_push agent reject origin feat:trunk
 expect_pre_push agent reject origin +v1
+# ext's tip was never fetched here, so whether feat contains it cannot be checked.
+expect_pre_push agent reject origin +feat:ext
 expect_pre_push agent-allow reject origin +div
 
 expect_pre_push human ok origin +div

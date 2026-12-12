@@ -1,5 +1,4 @@
 #!/bin/sh
-# Claude Code status line
 
 GREEN='\033[38;2;98;198;99m'
 YELLOW='\033[38;2;229;192;123m'

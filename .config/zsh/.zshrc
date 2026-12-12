@@ -9,7 +9,6 @@ zsh_state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/zsh
 zsh_cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
 mkdir -p "$zsh_state_dir" "$zsh_cache_dir/zcompcache"
 
-# ── History ──────────────────────────────────────────
 HISTFILE=$zsh_state_dir/history
 HISTSIZE=100000
 SAVEHIST=10000
@@ -21,7 +20,6 @@ setopt hist_ignore_space
 setopt hist_reduce_blanks
 setopt share_history
 
-# ── options ──────────────────────────────────────────
 setopt ignore_eof
 setopt no_flow_control
 setopt no_beep
@@ -36,10 +34,8 @@ setopt long_list_jobs
 setopt mark_dirs
 setopt interactive_comments
 
-# ── keybind ──────────────────────────────────────────
 bindkey -e
 
-# ── completion ───────────────────────────────────────
 autoload -Uz compinit
 zmodload -i zsh/complist
 compinit -d "$zsh_cache_dir/.zcompdump"
@@ -63,13 +59,11 @@ zstyle ':completion:*' verbose yes
 
 setopt complete_in_word
 
-# Keep completers small; heavier fuzzy/correction completers are intentionally omitted.
 zstyle ':completion:*' completer \
   _complete \
   _match \
   _prefix
 
-# ── aliases ──────────────────────────────────────────
 alias du='du -h'
 alias df='df -h'
 alias ..='cd ..'

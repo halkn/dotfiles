@@ -1,4 +1,3 @@
-# Interactive bash: bash's own defaults plus each tool's stock init.
 [[ $- == *i* ]] || return
 
 # WSLg auto-sets WAYLAND_DISPLAY, but the socket is inaccessible in terminal sessions.

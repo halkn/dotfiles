@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Tests for claude/hooks/block-secret-read.sh: the exit code it returns for a Bash tool call.
-# Run with `mise run test:scripts`.
 set -uo pipefail
 
 hooks="$(CDPATH= cd -- "$(dirname -- "$0")/../../claude/hooks" && pwd)"

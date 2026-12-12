@@ -1,4 +1,3 @@
--- treesitter -----------------------------------------------------------------
 local ts_parsers = {
   'bash',
   'go',
@@ -28,7 +27,6 @@ local ensure_ts_parsers = function()
   end
 end
 
--- hooks --------------------------------------------------------------------
 local on_pack_changed = function(ev)
   local name, kind = ev.data.spec.name, ev.data.kind
   if name == 'nvim-treesitter' and (kind == 'install' or kind == 'update') then
@@ -40,7 +38,6 @@ local on_pack_changed = function(ev)
   end
 end
 
--- plugins ------------------------------------------------------------------
 ---@class vimrc.pack.Spec
 ---@field src string
 ---@field config fun()?
@@ -63,7 +60,6 @@ local plugs = {
           pcall(vim.treesitter.start)
         end,
       })
-      -- Skip in headless runs (e.g. `lint:nvim`) so CI doesn't hit the network.
       if #vim.api.nvim_list_uis() > 0 then
         vim.schedule(ensure_ts_parsers)
       end

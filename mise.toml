@@ -1,8 +1,6 @@
 # Tools are declared only in the global config (.config/mise/config.toml); this file holds the
 # machine setup and this repository's tasks.
 
-# ── Setup（mise bootstrap） ──────────────────────────
-
 # `~/.claude` cannot be linked as a whole directory because Claude Code writes its own state
 # there, so the glob links each entry of `claude/` instead. `claude/**/*` cannot replace it:
 # it matches both `hooks` and `hooks/*` and fails with a conflicting-declaration error.
@@ -52,16 +50,12 @@ run = "command -v claude >/dev/null || curl -fsSL https://claude.ai/install.sh |
 [bootstrap.hooks.post-tools]
 run = "mise exec herdr jq -- sh -c 'herdr plugin list --plugin persiyanov.reviewr --json | jq -e \".result.plugins | length > 0\" >/dev/null || herdr plugin install persiyanov/herdr-reviewr --yes'"
 
-# ── Maintenance ──────────────────────────────────────
-
 # Full convergence, not just `mise install`: a pulled commit can change any declaration, and
 # installing tools alone would leave the rest of the machine on the previous one. No `--update`,
 # which would refresh package metadata: moving versions is `update`'s job.
 [tasks.sync]
 description = "リポジトリの更新を取り込み、宣言状態へ収束"
 run = ["git pull --ff-only", "mise bootstrap --yes"]
-
-# ── Quality ──────────────────────────────────────────
 
 [tasks.lint]
 description = "リポジトリ検証（整形チェックを含む）"

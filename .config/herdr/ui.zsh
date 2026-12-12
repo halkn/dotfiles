@@ -1,9 +1,6 @@
 # ui - what the scripts in .config/herdr/ share: the dependency check, the popup
 # prompts, the chrome of a full-screen picker, and the previews. Asking herdr
 # anything is `hw`'s, not this file's.
-#
-# It sources nothing itself, which is what lets an fzf preview - a fresh shell -
-# source it alone.
 
 _UI_LIB=${${(%):-%x}:A}
 
