@@ -10,11 +10,10 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
 | --- | --- | --- |
 | `.config/` | Config for bash, a minimal zsh, git, Neovim, mise, herdr and other tools | `~/.config/*`; bash's two files also at `~/.bash_profile`, `~/.bashrc` |
 | `.zshenv` | Points zsh at `.config/zsh` | `~/.zshenv` |
-| `bin/` | Standalone commands (`hw`) | `~/.local/bin/*` |
 | `claude/` | Claude Code user settings, hooks and global instructions | `~/.claude/*` |
 | `.claude/` | Claude Code settings for working on this repository | — |
 | `mise.toml`, `mise-tasks/` | What a machine gets besides tools (links, OS packages, login shell), and the tasks below | — |
-| `test/` | Tests for `bin/`, `.config/herdr/`, the Claude Code hooks and the git `pre-push` hook | — |
+| `test/` | Tests for the Claude Code hooks and the git `pre-push` hook | — |
 | `docs/` | [Design notes](docs/README.md) for changing this repository | — |
 | `.github/` | The pull request template | — |
 
@@ -102,7 +101,7 @@ plugin change.
 
 - [`rpo`](https://github.com/halkn/rpo) finds, clones and creates
   repositories under `~/repos`.
-- `hw` opens herdr workspaces on clones, branches and pull requests (a
+- [`hw`](https://github.com/halkn/hw) opens herdr workspaces on clones, branches and pull requests (a
   worktree under `$WT_ROOT` for the latter two) and removes them again.
 - `rpo` does not change your directory; it prints the path:
   `cd "$(rpo get)"` picks one not cloned yet (pick one: marking several

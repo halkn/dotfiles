@@ -12,8 +12,6 @@
 "~/.bash_profile" = { source = ".config/bash/bash_profile.bash" }
 "~/.bashrc" = { source = ".config/bash/bashrc.bash" }
 "~/.claude/*" = { source = "claude/*" }
-# Per entry, because ~/.local/bin (already on PATH via .config/bash/bash_profile.bash) holds other tools too.
-"~/.local/bin/*" = { source = "bin/*" }
 
 # git and curl are already installed by the manual steps in README before the clone, but stay
 # declared here because it is idempotent.

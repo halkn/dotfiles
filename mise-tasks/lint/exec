@@ -16,7 +16,7 @@ while IFS= read -r -d '' line; do
   [[ -f $f ]] || continue
   # test:scripts hands tests to the interpreter, so a test needs no bit and one written with the
   # Write tool runs without a chmod.
-  if [[ $f == test/*_test.sh || $f == test/*_test.zsh ]]; then
+  if [[ $f == test/*_test.sh ]]; then
     want=100644
     drop="テストは test:scripts がインタプリタに渡すので付けない。git update-index --chmod=-x -- $f で外す"
   else
