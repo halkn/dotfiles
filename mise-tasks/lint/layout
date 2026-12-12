@@ -137,7 +137,7 @@ done < <(grep -oE 'installs\}"/[^/]+/' .config/bash/bashrc.bash | sed -E 's|^ins
 dependabot=.github/dependabot.yml
 [[ $(grep -c '^  - package-ecosystem:' "$dependabot") -eq $(grep -c '^    cooldown:' "$dependabot") ]] ||
   report "$dependabot" 'updates の全ての項目に cooldown を明示する。Dependabot の既定が変わっても、リリースを待つ日数を動かさない'
-if grep -rnE 'secrets\.' .github/workflows >&2; then
+if grep -rnE '^[^#]*(\$\{\{[^}]*secrets|secrets:[[:space:]]*inherit)' .github/workflows >&2; then
   report .github/workflows 'secret を使わない。fork からの pull request も同じ権限で lint を走らせる'
 fi
 
