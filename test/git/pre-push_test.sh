@@ -64,9 +64,11 @@ g switch -q div && g reset -q --hard main && g commit -q --allow-empty -m c5
 g tag -f v1 feat >/dev/null
 g tag v2 feat
 orphan="$(g commit-tree "$(g write-tree)" -m orphan)" || exit 1
-git clone -q "$pp/r.git" "$pp/o" 2>/dev/null || exit 1
-git -C "$pp/o" -c user.name=t -c user.email=t@t commit -q --allow-empty -m elsewhere || exit 1
-(unset CLAUDE_CODE_CHILD_SESSION && git -C "$pp/o" push -q origin HEAD:refs/heads/ext) >/dev/null 2>&1 || exit 1
+r() {
+  git --git-dir="$pp/r.git" -c user.name=t -c user.email=t@t "$@"
+}
+elsewhere="$(r commit-tree "$(r mktree </dev/null)" -m elsewhere)" || exit 1
+r update-ref refs/heads/ext "$elsewhere" || exit 1
 
 expect_pre_push agent ok origin feat
 expect_pre_push agent ok origin feat:refs/heads/new-branch
