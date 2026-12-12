@@ -23,7 +23,8 @@ macOS / WSL の端末で、この dotfiles の sandbox・hook・ツールが効�
     - 大きなファイルの中を探すときは raw を使わず、`gh api 'repos/<o>/<r>/contents/<path>?ref=<版>' --jq '.content | @base64d | split("\n") | to_entries[] | select(.value | test("<re>")) | "\(.key+1): \(.value)"'` で行番号付きに絞る。raw の大きな出力は tool-results に退避され、Bash から読めない
   - 手元にある他のリポジトリの clone（`~/repos` の下）は、読む前に `/add-dir` を頼む。`~/.local/share` のインストール先は Bash で読み、確認を受け入れる
 - `git pull` は sandbox の除外に入っていないので、`git fetch` と `git merge` に分ける
-- sandbox・`blockReadsOutsideWorkingDirectories` の拒否、allowlist に無いホストへの通信、依存の取得（`mise install` など）は、`/add-dir` か `!` での実行をユーザーに頼む
+- sandbox・`blockReadsOutsideWorkingDirectories` の拒否、allowlist に無いホストへの通信、依存の取得（`mise install`・`go get`・`go mod tidy`・`uv add`・`bun add` など）は、`/add-dir` か `!` での実行をユーザーに頼む
+  - 依存の取得は、sandbox からパッケージのレジストリに届かないので、中で試さずに最初から頼む
   - `!` は、そのまま貼れる `! <command>` の 1 行で示す
   - PATH に載るバイナリやプラグインを置く data ディレクトリ（`~/.local/share` など）は `/add-dir` に出さない（sandbox の書込まで開く）
 - hook・`pre-push` の拒否は、メッセージに従って自分で直す
