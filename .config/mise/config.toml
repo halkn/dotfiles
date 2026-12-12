@@ -21,6 +21,7 @@ go = "latest"
 # terminal
 starship = "latest"
 herdr = "latest"
+"github:halkn/hw" = { version = "latest", minimum_release_age = "0s" }
 "github:HalFrgrd/flyline" = "latest"
 
 # cli

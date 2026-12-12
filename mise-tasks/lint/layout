@@ -27,9 +27,9 @@ while IFS= read -r f; do
     *.zsh) [[ -n $line && $line != *zsh* ]] && report "$f" '中身が bash / sh なら拡張子を .sh にする。shuck は拡張子で方言を判定する' ;;
   esac
   case $f in
-    bin/* | .config/herdr/* | test/* | mise-tasks/*)
+    test/* | mise-tasks/*)
       if [[ $f == *.sh || $f == *.zsh || $line == *sh* ]] && grep -Eq '^[[:space:]]*set -[a-z]*e' "$f"; then
-        report "$f" 'set -e は使わず set -uo pipefail で書き、失敗するコマンドはその場で扱う（|| exit 1・|| _ui_die・|| rc=1）'
+        report "$f" 'set -e は使わず set -uo pipefail で書き、失敗するコマンドはその場で扱う（|| exit 1・|| rc=1）'
       fi
       ;;
   esac
@@ -40,24 +40,21 @@ while IFS= read -r f; do
   fi
 done <<<"$files"
 
-# test/<area>/<name>_test.{sh,zsh} sits beside what it tests; bin/ is on PATH, so no test lives there.
+# test/<area>/<name>_test.sh sits beside what it tests.
 while IFS= read -r f; do
-  [[ $f == bin/* && $f == *_test.* ]] && report "$f" 'bin/ の中身は全て PATH に載る。テストは test/bin/ に置く'
   [[ $f == test/* ]] || continue
-  [[ $f =~ ^test/([^/]+)/(.+)_test\.(sh|zsh)$ ]] || {
-    report "$f" 'test/ の下のファイルは test/<領域>/<名前>_test.sh か _test.zsh にする。test:scripts はこの名前だけを走らせる'
+  [[ $f =~ ^test/([^/]+)/(.+)_test\.sh$ ]] || {
+    report "$f" 'test/ の下のファイルは test/<領域>/<名前>_test.sh にする。test:scripts はこの名前だけを走らせる'
     continue
   }
   area=${BASH_REMATCH[1]} name=${BASH_REMATCH[2]}
   case $area in
-    bin) target="bin/$name" ;;
     claude) target="claude/hooks/$name.sh" ;;
     git) target=".config/git/hooks/$name" ;;
-    herdr) target=".config/herdr/$name.zsh" ;;
     *) target= ;;
   esac
   if [[ -z $target ]]; then
-    report "$f" "test/$area/ は対象の置き場所に対応しない（bin・claude・git・herdr）"
+    report "$f" "test/$area/ は対象の置き場所に対応しない（claude・git）"
   elif ! grep -qxF "$target" <<<"$files"; then
     report "$f" "対象の $target が無い"
   fi
@@ -67,7 +64,6 @@ while IFS= read -r f; do
   case $f in
     claude/hooks/*.sh) want="test/claude/$(basename "$f" .sh)_test.sh" ;;
     .config/git/hooks/*) want="test/git/$(basename "$f")_test.sh" ;;
-    bin/*) want="test/bin/$(basename "$f")_test.zsh" ;;
     *) continue ;;
   esac
   grep -qxF "$want" <<<"$files" || report "$f" "テストの $want が無い"
@@ -84,14 +80,13 @@ done < <(grep -oE '~/\.config/herdr/[^"]+' "$herdr" | sed 's|^~/\.config/herdr/|
 awk '/^\[/ { ui = ($0 == "[ui]") } ui && /^confirm_close[[:space:]]*=[[:space:]]*true$/ { found = 1 } END { exit !found }' "$herdr" ||
   report "$herdr" '[ui] confirm_close = true を既定値と同じでも明示する。作業を失わないためのガードは herdr の既定の変更に任せない'
 
-# herdr and hw place worktrees in one tree, so every place that names it moves together.
+# herdr and WT_ROOT place worktrees in one tree, so every place that names it moves together.
 wt="$(sed -nE 's|^directory = "~/\.local/share/(.+)"$|\1|p' "$herdr")"
 if [[ -z $wt ]]; then
   report "$herdr" '[worktrees] directory が ~/.local/share/<dir> の形でない。$WT_ROOT と同じ XDG data の下に置く'
 else
   f=.config/bash/bash_profile.bash
   grep -qF "WT_ROOT:=\$XDG_DATA_HOME/$wt}" "$f" || report "$f" "WT_ROOT の既定値が herdr の [worktrees] directory（~/.local/share/$wt）と揃っていない"
-  grep -qF "\${XDG_DATA_HOME:-\$HOME/.local/share}/$wt}" bin/hw || report bin/hw "WT_ROOT の既定値が herdr の [worktrees] directory（~/.local/share/$wt）と揃っていない"
   jq -e --arg p "~/.local/share/$wt/halkn/dotfiles" '.env.MISE_TRUSTED_CONFIG_PATHS | split(":") | index($p)' .claude/settings.json >/dev/null ||
     report .claude/settings.json "MISE_TRUSTED_CONFIG_PATHS に hw の worktree（~/.local/share/$wt/halkn/dotfiles）が無い"
 fi
@@ -141,10 +136,6 @@ if grep -rnE '^[^#]*(\$\{\{[^}]*secrets|secrets:[[:space:]]*inherit)' .github/wo
   report .github/workflows 'secret を使わない。fork からの pull request も同じ権限で lint を走らせる'
 fi
 
-if grep -nE '^[^#]*(^|[;&|({[:space:]])(source|\.)[[:space:]]' .config/herdr/ui.zsh >&2; then
-  report .config/herdr/ui.zsh '何も source しない。fzf の preview が新しいシェルで ui.zsh だけを source して使う'
-fi
-
 awk '$0 == "Icon[\r]" { found = 1 } END { exit !found }' .config/git/ignore ||
   report .config/git/ignore 'Icon[\r] の行を CR 入りで残す（macOS のフォルダアイコンのファイル名は Icon\r）。Edit / Write tool は CR を書けないので、このファイルを Write で書き直さない'
 
@@ -175,7 +166,7 @@ done < <(comm -23 <(printf '%s\n' "$servers") <(printf '%s\n' "$present"))
 
 # Comments are English so they share the vocabulary of identifiers; user-facing strings are not
 # comments and stay Japanese.
-code="$(grep -E '\.(sh|zsh|bash|lua|toml|ya?ml)$|^bin/|^mise-tasks/|^\.config/git/hooks/' <<<"$files")"
+code="$(grep -E '\.(sh|zsh|bash|lua|toml|ya?ml)$|^mise-tasks/|^\.config/git/hooks/' <<<"$files")"
 if [[ -n $code ]] && printf '%s\n' "$code" | xargs rg -n --pcre2 '^\s*(#(?!MISE)|--)\s?.*[\p{Hiragana}\p{Katakana}\p{Han}]' >&2; then
   report comments 'コードコメントは英語で書く（ユーザーに表示する文字列は日本語のまま）'
 fi

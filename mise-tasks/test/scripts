@@ -1,21 +1,11 @@
-#!/usr/bin/env zsh
+#!/usr/bin/env bash
 #MISE description="test/ の下の全テスト"
 set -uo pipefail
 
 rc=0
-# Keeps the zsh scripts under test off the user's zsh startup files.
-ZDOTDIR=$(mktemp -d "${TMPDIR:-/tmp}/zdotdir.XXXXXX") || exit 1
-export ZDOTDIR
-trap 'rm -rf -- "$ZDOTDIR"' EXIT
-# The interpreter follows the extension so a test runs without an execute bit.
-for f in test/**/*_test.(zsh|sh); do
-  case $f in
-    *.zsh)
-      zsh "$f" || rc=1
-      ;;
-    *.sh)
-      bash "$f" || rc=1
-      ;;
-  esac
+shopt -s nullglob
+# bash runs each test, so a test needs no execute bit.
+for f in test/*/*_test.sh; do
+  bash "$f" || rc=1
 done
 exit $rc

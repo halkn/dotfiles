@@ -1,5 +1,5 @@
 # Environment for login bash, the one place for environment variables and PATH:
-# other processes, zsh scripts included, inherit them.
+# other processes inherit them.
 
 export LANG=C.UTF-8
 export EDITOR=nvim
@@ -13,7 +13,7 @@ export PAGER=less
 : "${XDG_STATE_HOME:=$HOME/.local/state}"
 export XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_BIN_HOME XDG_STATE_HOME
 
-# `rpo` and `hw` (bin/hw) read these.
+# `rpo` and `hw` read these.
 : "${REPO_ROOT:=$HOME/repos}"
 : "${WT_ROOT:=$XDG_DATA_HOME/worktrees}"
 export REPO_ROOT WT_ROOT

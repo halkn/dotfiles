@@ -62,7 +62,7 @@
 - 読取は既定で閉じ、ツールが必要とする場所だけを開ける（`blockReadsOutsideWorkingDirectories` と `allowRead`）。丸ごと開けて例外を列挙する形は取らない。列挙から漏れたものが開いたままになる
 - 書込を開けるのは、ツールが自分の状態を書く場所だけ。他のプロセスが後で読み込んで実行する場所には開けない（`~/.azure` の拡張と設定は `denyWrite` で塞ぐ、`~/.cache` はツール単位で開ける）。skill の出力は作業ディレクトリ（一時的なものは scratchpad）に置き、ホームに出力先を開けない。書込を開けた場所は `allowRead` にも書く（block の下では `allowWrite` は読取を開けない）
 - Claude Code が読み込む・実行するファイル（`claude/` 全体）は、組込みの保護に頼らず `denyWrite` と `Edit` の ask で塞ぐ。組込みの保護が覆う範囲は版で変わり、symlink の先まで届くとは限らない。リポジトリ側の `.claude/settings*.json` も同じく ask に入れる。ask は classifier より先に効くので、自己改変の拒否ではなく人の確認になる
-- 各ツールの設定を守る主な境界は、他のリポジトリのセッションから書けないこと。このリポジトリでの編集は意図したもので `git status` に出るので、`.config/` の下と、sandbox の外のシェルや mise が実行するもの（`.zshenv`・`bin/`・`mise.toml`・`mise-tasks/`）は確認なしで書かせる
+- 各ツールの設定を守る主な境界は、他のリポジトリのセッションから書けないこと。このリポジトリでの編集は意図したもので `git status` に出るので、`.config/` の下と、sandbox の外のシェルや mise が実行するもの（`.zshenv`・`mise.toml`・`mise-tasks/`）は確認なしで書かせる
 - その例外として、次のものは `denyWrite` と `Edit` の ask で塞ぐ。塞ぐ単位はディレクトリにし、後から足されたファイルも覆う
   - Claude 自身の次のコマンドが、人の操作を待たずに sandbox の外で実行するもの: `core.hooksPath` の hook と git の config を持つ `.config/git`。書き換えた直後の `git push` で実行され、人がレビューする間が無い
   - gitignore されていて、書き換えても `git status` に出ないもの: herdr のプラグインのインストール先 `.config/herdr/plugins/github-installations` と、その build の入力 `.config/herdr/plugins/github`。追跡しているプラグインの設定 `.config/herdr/plugins/config` は塞がない

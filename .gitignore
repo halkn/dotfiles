@@ -27,7 +27,6 @@
 # (herdr 0.9.3), so the tracked files are allowlisted instead.
 .config/herdr/*
 !.config/herdr/config.toml
-!.config/herdr/*.zsh
 !.config/herdr/plugins/
 .config/herdr/plugins/*
 !.config/herdr/plugins/config/
