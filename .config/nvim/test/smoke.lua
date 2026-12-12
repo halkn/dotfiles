@@ -256,7 +256,7 @@ check('lsp configs load', function()
   end
 end)
 
-check('each filetype has one formatter', function()
+check('gopls and tsc leave formatting to others, oxfmt leaves markdown and yaml', function()
   for _, name in ipairs({ 'gopls', 'tsc' }) do
     ---@type { server_capabilities: lsp.ServerCapabilities }
     local client = {

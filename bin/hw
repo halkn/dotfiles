@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# This is the only file that talks to herdr. The judgement stays with git, gh,
+# hw is the only file that talks to herdr. The judgement stays with git, gh,
 # az and herdr themselves; what is ours is where a worktree lands, how their
 # arguments are put together, and the rows. Nothing here opens a picker or asks
 # a question - every subcommand runs on its arguments alone. The layout:
