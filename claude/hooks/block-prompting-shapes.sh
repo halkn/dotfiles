@@ -63,7 +63,7 @@ at="(^|[;&|({${nl}]|(then|do|else)${s}|-exec(dir)?${s})${s}*"
 prefix="([[:alpha:]_][[:alnum:]_]*=[^[:space:]]*${s}+)*(xargs(${s}+-[^[:space:]]+)*${s}+)?"
 cd_cmd="${at}${prefix}(cd|pushd)(${s}|$)"
 # A sed script that opens with an address range (`/re/` or `\#re#`) is read as a path.
-address="${at}${prefix}sed(${s}[^;&|${nl}]*)?${s}['\"][0-9,\$]*(/|\\\\)"
+address="${at}${prefix}sed(${s}[^;&|${nl}]*)?${s}(-[[:alpha:]]+|--expression=)?['\"][0-9,\$]*(/|\\\\)"
 temp_var='\$\{?TMPDIR'
 temp_path="(^|[[:space:]=:'\"<>])(/private)?/tmp/claude[-/]"
 # gh reads an absolute --body-file / -F path outside the sandbox without the prompt. $TMPDIR is
