@@ -70,6 +70,13 @@ expect 2 "sed -i '' -e'/re/d' x.toml"
 expect 2 "sed --expression='/re/d' x.toml"
 expect 2 'sed -n "/re/p" x.md'
 expect 2 "sed -n '1,/re/p' x.md"
+expect 2 "sed -E -n -e 's/a/b/' -e '/re/d' x.md"
+expect 2 "sed -i '' -n '/re/p' x.md; sed -n 1p '/abs/file'"
+expect 0 'sed -n 1p "/abs/in/repo/file"'
+expect 0 "sed -n 1p '/abs/file'"
+expect 0 "sed 's/a/ \"/b/' f"
+expect 0 "sed -e 's/a/b/' '/abs/file'"
+expect 0 "sed -n 1p x.md${nl}sed -n 2p '/abs/file'"
 expect 0 "rg -n 'sed -i' README.md"
 expect 0 "rg -n 'a/,/b' README.md"
 expect 0 "git log --format='%s' -- sed-i"

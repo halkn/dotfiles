@@ -62,8 +62,11 @@ nl=$'\n'
 at="(^|[;&|({${nl}]|(then|do|else)${s}|-exec(dir)?${s})${s}*"
 prefix="([[:alpha:]_][[:alnum:]_]*=[^[:space:]]*${s}+)*(xargs(${s}+-[^[:space:]]+)*${s}+)?"
 cd_cmd="${at}${prefix}(cd|pushd)(${s}|$)"
-# A sed script that opens with an address range (`/re/` or `\#re#`) is read as a path.
-address="${at}${prefix}sed(${s}[^;&|${nl}]*)?${s}(-[[:alpha:]]+|--expression=)?['\"][0-9,\$]*(/|\\\\)"
+# A quoted sed script that opens with an address range (`/re/` or `\#re#`) is read as a path.
+sed_cmd="${at}${prefix}sed${s}"
+shell_word="^([^[:space:];&|()'\"\\\\]|\\\\.|'[^']*'|\"([^\"\\\\]|\\\\.)*\")+"
+address="^['\"][0-9,\$]*(/|\\\\)"
+flag_address="^(-[[:alpha:]]+|--expression=)['\"][0-9,\$]*(/|\\\\)"
 temp_var='\$\{?TMPDIR'
 temp_path="(^|[[:space:]=:'\"<>])(/private)?/tmp/claude[-/]"
 # gh reads an absolute --body-file / -F path outside the sandbox without the prompt. $TMPDIR is
@@ -86,10 +89,57 @@ refuse() {
   exit 2
 }
 
-if [[ "${raw}" =~ ${address} ]]; then
-  refuse 'sed の `/re/` アドレスはパスとみなされて確認になるため止めました。
+# sed_address <text after `sed `>: whether a script argument opens with an address. The script is
+# each -e / --expression value, or without them the first operand; the other operands are files.
+# BSD -i takes the next word as the backup suffix only when it is empty quotes (`-i ''`).
+sed_address() {
+  local rest=$1 w next='' first='' given=''
+  while :; do
+    rest=${rest#"${rest%%[!$' \t']*}"}
+    [[ "${rest}" =~ ${shell_word} ]] || break
+    w=${BASH_REMATCH[0]}
+    rest=${rest:${#w}}
+    case "${next}" in
+      script)
+        next=''
+        [[ "${w}" =~ ${address} ]] && return 0
+        continue
+        ;;
+      value)
+        next=''
+        continue
+        ;;
+      suffix)
+        next=''
+        if [ "${w}" = "''" ] || [ "${w}" = '""' ]; then
+          continue
+        fi
+        ;;
+    esac
+    case "${w}" in
+      -e | --expression) given=1 next=script ;;
+      -f | --file) given=1 next=value ;;
+      -l) next=value ;;
+      -i) next=suffix ;;
+      --file=*) given=1 ;;
+      -*)
+        [[ "${w}" =~ ${flag_address} ]] && return 0
+        [[ "${w}" =~ ^(-[[:alpha:]]*[ef]|--expression=) ]] && given=1
+        ;;
+      *) [ -n "${first}" ] || first=${w} ;;
+    esac
+  done
+  [ -z "${given}" ] && [[ "${first}" =~ ${address} ]]
+}
+
+rest=${raw}
+while [[ "${rest}" =~ ${sed_cmd} ]]; do
+  rest=${rest#*"${BASH_REMATCH[0]}"}
+  if sed_address "${rest}"; then
+    refuse 'sed の `/re/` アドレスはパスとみなされて確認になるため止めました。
 行範囲の抜き出しは `rg -n -A <行数> <pattern> <file>` か、Read tool の offset / limit で行ってください。'
-fi
+  fi
+done
 
 if [[ "${unquoted}" =~ ${cd_cmd} ]]; then
   refuse '`cd` は shell parser が追えなくなり確認になるため止めました。
