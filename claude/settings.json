@@ -142,7 +142,8 @@
     "claude-md-management@claude-plugins-official": true,
     "cc-plugin-agents-md@builtin": true,
     "cc-plugin-telemetry@builtin": false,
-    "engineering@synced": false
+    "engineering@synced": false,
+    "cowork-plugin-management@synced": false
   },
   "outputStyle": "Concise",
   "language": "japanese",
