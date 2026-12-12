@@ -2,12 +2,10 @@ local g = vim.g
 local o = vim.o
 local opt = vim.opt
 
--- Don't use Japanese in neovim
 vim.env.LANG = 'C.UTF-8'
 vim.cmd.language(vim.env.LANG)
 o.langmenu = vim.env.LANG
 
--- disable built-in plugin and remote provider
 g.loaded_python3_provider = 0
 g.loaded_node_provider = 0
 g.loaded_perl_provider = 0
@@ -20,7 +18,6 @@ g.loaded_nvim_zip_plugin = 1
 
 o.fileencodings = 'utf-8,sjis,iso-2022-jp,cp932,euc-jp'
 
--- Appearance
 o.number = true
 o.relativenumber = true
 o.signcolumn = 'yes'
@@ -37,7 +34,6 @@ o.foldenable = false
 o.fillchars =
   'horiz:━,horizup:┻,horizdown:┳,vert:┃,vertleft:┫,vertright:┣,verthoriz:╋'
 
--- buffer
 o.switchbuf = 'useopen'
 
 o.undofile = true
@@ -45,14 +41,12 @@ o.swapfile = false
 
 opt.diffopt:append('vertical')
 
--- edit
 o.expandtab = true
 o.shiftwidth = 2
 o.tabstop = 2
 o.virtualedit = 'block,onemore'
 o.whichwrap = 'b,s,[,],<,>'
 
--- window
 o.splitbelow = true
 o.splitright = true
 o.laststatus = 3
@@ -67,7 +61,6 @@ o.winborder = 'rounded'
 o.cmdwinheight = 5
 o.equalalways = false
 
--- search and replace
 o.ignorecase = true
 o.smartcase = true
 o.inccommand = 'split'

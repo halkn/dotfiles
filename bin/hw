@@ -1,8 +1,4 @@
 #!/usr/bin/env zsh
-# hw - herdr workspaces on the clones and worktrees of this machine: opening
-# one on a clone, a branch or a pull request, removing it again, and the rows
-# the pickers and completions show.
-#
 # This is the only file that talks to herdr. The judgement stays with git, gh,
 # az and herdr themselves; what is ours is where a worktree lands, how their
 # arguments are put together, and the rows. Nothing here opens a picker or asks
@@ -45,9 +41,6 @@ _hw_require() {
   done
 }
 
-# ── layout ───────────────────────────────────────────
-
-# The default matches herdr's own `[worktrees] directory`; change both together.
 _hw_root() {
   local root=${WT_ROOT:-${XDG_DATA_HOME:-$HOME/.local/share}/worktrees}
   root=${root/#\~/$HOME}
@@ -148,8 +141,6 @@ _hw_host() {
       ;;
   esac
 }
-
-# ── herdr ────────────────────────────────────────────
 
 # The open workspaces, read once per invocation into parallel arrays indexed
 # alike. A workspace off a checkout, or one opened with `workspace create` on a
@@ -259,8 +250,6 @@ _hw_open() {
   _hw_herdr workspace create --cwd "$dir" --focus
 }
 
-# ── worktrees ────────────────────────────────────────
-
 # Only the one branch, into its remote-tracking ref, even when origin's history
 # rewrote it.
 _hw_fetch() {
@@ -357,8 +346,6 @@ _hw_add() {
   fi
   print -r -- "$wt_path"
 }
-
-# ── rm ───────────────────────────────────────────────
 
 # A target into REPLY: a path; else a branch of the repository here that has a
 # worktree under the root or exists at all; else an open workspace's id. A
@@ -521,8 +508,6 @@ _hw_rm_one() {
   _hw_drop_branch "$main" "$branch"
   return $rc
 }
-
-# ── commands ─────────────────────────────────────────
 
 _hw_cmd_repo() {
   local spec=${1:-} dir
@@ -770,8 +755,6 @@ _hw_cmd_focused() {
   }
   print -r -- "$HERDR_ACTIVE_PANE_CWD"
 }
-
-# ── dispatch ─────────────────────────────────────────
 
 cmd=${1:-}
 (($# == 0)) || shift

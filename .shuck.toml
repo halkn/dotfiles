@@ -1,6 +1,3 @@
-# A project config does not inherit ~/.config/shuck/shuck.toml, so the Google Shell Style
-# baseline is repeated here to keep the repo-specific rules below active in CLI and LSP alike.
-
 [lint]
 select = ["google"]
 

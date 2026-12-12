@@ -1,10 +1,4 @@
 #!/usr/bin/env zsh
-# Tests for bin/hw: where a worktree lands, which branch it holds, what rm
-# removes and refuses, and the rows the pickers read. It is an executable, so
-# everything here runs it as a subprocess against a scratch repository. herdr,
-# gh and az are stubs on PATH that log their arguments; git and jq are real.
-# Run with `mise run test:scripts`.
-
 set -uo pipefail
 
 hw_bin=${0:A:h}/../../bin/hw
@@ -31,8 +25,6 @@ fail() {
   exit 1
 }
 
-# ── root ─────────────────────────────────────────────
-
 check 'root' /w/wt "$(WT_ROOT=/w/wt "$hw_bin" root)"
 check 'root (trailing slash)' /w/wt "$(WT_ROOT=/w/wt/ "$hw_bin" root)"
 check 'root (tilde)' "$HOME/wt" "$(WT_ROOT='~/wt' "$hw_bin" root)"
@@ -41,8 +33,6 @@ check 'root (tilde)' "$HOME/wt" "$(WT_ROOT='~/wt' "$hw_bin" root)"
 herdr_dir=$(sed -n 's/^directory = "\(.*\)"$/\1/p' "${0:A:h}/../../.config/herdr/config.toml")
 check 'root (unset)' "${herdr_dir/#\~/$HOME}" \
   "$(unset WT_ROOT && XDG_DATA_HOME=$HOME/.local/share "$hw_bin" root)"
-
-# ── fixture ──────────────────────────────────────────
 
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/hw-test.XXXXXX") || exit 1
 scratch=${scratch:A}
@@ -183,8 +173,6 @@ no_ws() {
 
 wt=$WT_ROOT/owner/proj
 
-# ── branch ───────────────────────────────────────────
-
 reset_log
 hw branch feature/a >/dev/null 2>&1
 check 'branch (fresh branch)' feature/a "$(git -C "$wt/feature-a" branch --show-current 2>/dev/null)"
@@ -234,8 +222,6 @@ logged "herdr worktree open --cwd $main --path $wt/feature-a --focus" >/dev/null
 (cd -- "$wt/based" && "$hw_bin" branch spike HEAD >/dev/null 2>&1)
 check 'branch (base HEAD from a worktree)' "$(git -C "$wt/based" rev-parse HEAD)" \
   "$(git -C "$wt/spike" rev-parse HEAD 2>/dev/null)"
-
-# ── pr ───────────────────────────────────────────────
 
 reset_log
 STUB_PR_HEAD=pr-head hw pr '#7' >/dev/null 2>&1
@@ -289,8 +275,6 @@ err=$(cd -- "$main" && PATH=$bare "$hw_bin" pr 1 2>&1 >/dev/null)
 [[ $err == *'hw: az is not installed'* ]] || fail "pr without az: $err"
 git -C "$main" remote set-url origin https://github.com/owner/proj.git
 
-# ── branches / spaces / focused ──────────────────────
-
 git -C "$main" branch spare
 # A tag of the same name must not turn the row into heads/spare.
 git -C "$main" tag spare
@@ -342,8 +326,6 @@ touch "$STUB/fail/focus-w1"
 err=$(hw repo "$main" 2>&1 >/dev/null) && fail 'repo (focus refused) should fail'
 check 'repo (focus refused)' 'hw: no such workspace' "$err"
 rm -f -- "$STUB/fail/focus-w1"
-
-# ── rm ───────────────────────────────────────────────
 
 no_ws
 # Only the layout under $WT_ROOT is ours, and never the worktree you stand in.
@@ -504,8 +486,6 @@ git -C "$main" worktree add -q "$wt/main" main
 hw rm "$wt/main" >/dev/null 2>&1
 git -C "$main" show-ref -q --verify refs/heads/main || fail 'rm deleted the default branch'
 git -C "$main" switch -q main
-
-# ── close / dispatch ─────────────────────────────────
 
 reset_log
 hw close w3 w5 >/dev/null 2>&1

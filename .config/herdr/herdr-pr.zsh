@@ -1,6 +1,4 @@
 #!/bin/zsh
-# alt+p in herdr: pick an open pull request of the focused workspace's
-# repository and open its worktree with `hw pr`, on GitHub or Azure DevOps.
 set -uo pipefail
 
 ui_lib=${XDG_CONFIG_HOME:-$HOME/.config}/herdr/ui.zsh

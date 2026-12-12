@@ -1,6 +1,3 @@
-# Global shell policy. shuck does not merge this file with a project config, so these values
-# are repeated on the project side.
-
 [lint]
 select = ["google"]
 

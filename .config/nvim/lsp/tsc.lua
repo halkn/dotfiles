@@ -28,7 +28,6 @@ local config = {
       on_dir(root)
     end
   end,
-  -- oxfmt owns formatting, so saving never runs two formatters with different styles.
   on_init = function(client)
     client.server_capabilities.documentFormattingProvider = false
     client.server_capabilities.documentRangeFormattingProvider = false

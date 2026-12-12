@@ -301,8 +301,6 @@ function M.render()
     diagnostics_summary(bufnr, compact),
   }
 
-  -- The right side always renders every item: sections that appear and vanish
-  -- with buffer state make the line hard to read at a glance.
   local right = {
     progress_summary(),
     hl('VimrcStatuslineSection', filetype_summary(bufnr, lsp_clients)),

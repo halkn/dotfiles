@@ -11,8 +11,6 @@ local config = {
       { cwd = cfg.root_dir }
     )
   end,
-  -- oxfmt also formats markdown and yaml; those stay with rumdl and ryl so a file formats the
-  -- same inside and outside a JS project.
   filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
   root_dir = function(bufnr, on_dir)
     local root = vim.fs.root(bufnr, { lockfiles })

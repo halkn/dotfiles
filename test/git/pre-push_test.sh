@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Tests for .config/git/hooks/pre-push, run by `git push --dry-run` against a scratch bare
-# remote. Run with `mise run test:scripts`.
 set -uo pipefail
 
 hook_dir="$(CDPATH= cd -- "$(dirname -- "$0")/../../.config/git/hooks" && pwd)"
@@ -64,11 +62,11 @@ g symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/trunk
 g switch -q feat && g commit -q --allow-empty -m c3
 g switch -q div && g reset -q --hard main && g commit -q --allow-empty -m c5
 g tag -f v1 feat >/dev/null
+g tag v2 feat
+orphan="$(g commit-tree "$(g write-tree)" -m orphan)" || exit 1
 git clone -q "$pp/r.git" "$pp/o" 2>/dev/null || exit 1
 git -C "$pp/o" -c user.name=t -c user.email=t@t commit -q --allow-empty -m elsewhere || exit 1
 (unset CLAUDE_CODE_CHILD_SESSION && git -C "$pp/o" push -q origin HEAD:refs/heads/ext) >/dev/null 2>&1 || exit 1
-g tag v2 feat
-orphan="$(g commit-tree "$(g write-tree)" -m orphan)" || exit 1
 
 expect_pre_push agent ok origin feat
 expect_pre_push agent ok origin feat:refs/heads/new-branch
@@ -81,10 +79,10 @@ expect_pre_push agent reject --del origin feat
 expect_pre_push agent reject origin feat:main
 expect_pre_push agent reject origin feat:develop
 expect_pre_push agent reject origin feat:release/1.0
-# ext's tip was never fetched here, so whether feat contains it cannot be checked.
-expect_pre_push agent reject origin +feat:ext
 expect_pre_push agent reject origin feat:trunk
 expect_pre_push agent reject origin +v1
+# ext's tip was never fetched here, so whether feat contains it cannot be checked.
+expect_pre_push agent reject origin +feat:ext
 expect_pre_push agent-allow reject origin +div
 
 expect_pre_push human ok origin +div

@@ -6,7 +6,6 @@ require('vimrc.lsp')
 
 require('vimrc.statusline').setup()
 
--- pack: load external plugins.
 require('vimrc.pack')
 
 -- machine-local overrides (not tracked in git)

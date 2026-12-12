@@ -26,7 +26,6 @@ read -r -d '' filter <<'JQ' || true
 JQ
 command="$(jq -r "$filter")"
 
-# Mirrors sandbox.excludedCommands in claude/settings.json; update both together.
 s='[[:space:]]+'
 network="(push|fetch|clone|ls-remote|remote${s}(update|prune))"
 target="(git${s}${network}([^[:alnum:]_-]|$)|gh${s})"
