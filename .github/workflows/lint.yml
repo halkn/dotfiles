@@ -25,6 +25,7 @@ env:
     emmylua_check aqua:owenlamont/ryl
 
 jobs:
+  # The `ci` ruleset requires this job name; rename both together.
   lint:
     runs-on: ubuntu-latest
     # A failed plugin fetch leaves the nvim smoke test waiting instead of exiting. A normal run
