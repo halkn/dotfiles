@@ -30,7 +30,7 @@ tool の cache・state・data は XDG の各ディレクトリに置く。消え
 新しい操作をどこに置くかは、次の順に決める。
 
 1. 既存の外部ツール（git の操作なら git-fz）で足りるなら、何も作らない
-1. 選んで 1 つのコマンドを打つだけなら、関数を作らない。shell の補完に寄せる
+1. 選んで 1 つのコマンドを打つだけなら、関数を作らない。bash ではツールが出力する補完（`.config/bash/completions/` の 1 行）に寄せる。`hw` は補完を出さず、引数は手順 5 の herdr の picker で選ぶ
 1. clone の置き場所・一覧・作成と GitHub 側の設定なら、外部の CLI の [rpo](https://github.com/halkn/rpo) に足す。dotfiles には置かない
 1. stdout と終了コードで表せるなら、`bin/` のコマンドにする。herdr の workspace と worktree なら `hw` のサブコマンドとして足す
 1. 全画面の picker が要るなら、herdr の script にする。行は `hw` から受け取り、選んだ後の処理は `hw` を呼ぶ
@@ -90,6 +90,7 @@ worktree は git で作り、`herdr worktree open --cwd <メイン checkout> --p
 - flyline の出力を端末が誤って解釈して表示が崩れるときは、その端末の中でだけ該当する出力を flyline の設定で止め、flyline 自体は読み込む。止める範囲は端末を判定できる環境変数（Neovim の `:terminal` なら `NVIM`）で限る。flyline か端末の側で直ったら、その設定を外す
 - flyline は mise で入れ、`bashrc.bash` は mise の installs の下にある `latest` のリンクを直接読む。起動のたびに `mise where` を呼ぶと、offline にする・起動ディレクトリの未 trust の設定を避けるといった回避が要るため。mise はパスを組み立てずに `mise where` を使うよう勧めているので、mise の更新で flyline が読み込まれなくなったら（fzf の init に落ちる）、まずインストール先のディレクトリ名とリンクを確かめる。Homebrew は WSL で入れ方が分かれ、上流の `install.sh` は `~/.bashrc` に追記するので採らない
 - bash の補完は bash-completion の遅延読込に任せ、ツールごとに `.config/bash/completions/` の 1 行のファイルを置く（`BASH_COMPLETION_USER_DIR` をその親に向ける）。起動時に何も実行せず、読むたびにツールが今の版の補完を出すため。`bashrc.bash` で起動のたびに `eval` する形（ツールが増えるほど起動が遅くなる）と、補完をキャッシュへ書き出す形（版が変わったときに書き直す処理が要る）は採らない
+- `hw` には補完を持たせない。`hw branch`・`hw pr` は herdr の中でしか動かず、herdr の中には同じ行を選ぶ picker があるため。picker を開かずに `hw` を手で打つ場面が増えたら、`hw` に補完を出すサブコマンドを足し、`.config/bash/completions/hw.bash` の 1 行で読む形にする
 - PATH の並べ替えは login shell の層（`.config/bash/bash_profile.bash`）で行う。macOS の `/etc/profile` が実行する `path_helper` は、`/etc/paths` のディレクトリを前に置き、受け取った PATH のディレクトリを後ろに回すため。login ではない shell と script は、並べ替えを済ませた親の PATH を受け継ぎ、呼び出し側（`mise exec`・venv・テストの stub）が決めた並びを崩さない。`/etc` のファイルを書き換える形は採らない
 - zsh は環境変数を親（login bash とその子）から受け継ぎ、`.zshenv` は `ZDOTDIR` と zsh の起動を制御するシェル変数だけを設定する。`.zshenv` に環境変数を置く形は採らない。定義が bash と二重になるため。対話用の zsh の設定を残すのは、zsh を対話で起動したときも、tool の有無に関わらず history の置き場所と基本の alias を変えないため。tool に依存する設定まで揃える形は採らない。bash と二重に保守することになるため
 - macOS の git は Homebrew のものを使い、`/opt/homebrew/bin` を `/usr/bin` より前に置く（ディレクトリがあるときだけ）。`mise bootstrap` は `brew shellenv` を設定しないため。Homebrew の git は補完を bash-completion の探索先に置くので、Apple の git の補完ファイルを名指しせずに済む。macOS は Apple Silicon だけを対象にし、Intel の Homebrew の prefix（`/usr/local`）は扱わない。`HOMEBREW_PREFIX` は設定しない。`brew` 本体が無いマシンで、`brew` があると誤認させるため。Homebrew の prefix を使う箇所が増えたら、env の層にまとめて設定する
