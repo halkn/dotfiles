@@ -146,6 +146,19 @@ check('statusline shows a running progress message once escaped', function()
   assert(text:find('%d+%%%(%d+%) |'), 'progress not rendered: ' .. text)
 end)
 
+check('statusline right side keeps its items on a bare buffer', function()
+  scratch({ 'alpha' })
+  vim.bo.filetype = ''
+  vim.bo.fileencoding = ''
+  local statusline = require('vimrc.statusline')
+  local text = vim.api.nvim_eval_statusline(statusline.render(), { maxwidth = 200 }).str
+  local right = assert(text:match('noft.*$'), 'filetype dropped: ' .. text)
+  for _, want in ipairs({ ' | ' .. vim.o.encoding .. ' | ', ' | ' .. vim.bo.fileformat .. ' | ' }) do
+    assert(right:find(want, 1, true), ('%q dropped: %s'):format(want, text))
+  end
+  assert(right:find('| %d+%% | %d+:%d+ $'), 'position dropped: ' .. text)
+end)
+
 check('quickfix autocmd and ftplugin', function()
   vim.fn.setqflist({ { filename = 'init.lua', lnum = 1, text = 'smoke' } })
   vim.api.nvim_exec_autocmds('QuickFixCmdPost', { pattern = 'vimgrep' })
@@ -239,6 +252,27 @@ check('lsp configs load', function()
     assert(config.cmd, path .. ' has no cmd')
     local name = vim.fn.fnamemodify(path, ':t:r')
     assert(vim.lsp.is_enabled(name), name .. ' is not in servers')
+  end
+end)
+
+check('each filetype has one formatter', function()
+  local function load(name)
+    return dofile(vim.api.nvim_get_runtime_file('lsp/' .. name .. '.lua', false)[1])
+  end
+  for _, name in ipairs({ 'gopls', 'tsc' }) do
+    ---@type { server_capabilities: lsp.ServerCapabilities }
+    local client = {
+      server_capabilities = {
+        documentFormattingProvider = true,
+        documentRangeFormattingProvider = true,
+      },
+    }
+    load(name).on_init(client --[[@as vim.lsp.Client]], {})
+    assert(not client.server_capabilities.documentFormattingProvider, name .. ' formats')
+    assert(not client.server_capabilities.documentRangeFormattingProvider, name .. ' range-formats')
+  end
+  for _, ft in ipairs(load('oxfmt').filetypes) do
+    assert(ft ~= 'markdown' and ft ~= 'yaml', 'oxfmt takes ' .. ft .. ' from rumdl / ryl')
   end
 end)
 

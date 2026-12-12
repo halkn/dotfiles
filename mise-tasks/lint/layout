@@ -81,6 +81,9 @@ herdr=.config/herdr/config.toml
 # config.toml calls the scripts through the link (~/.config/herdr/...); a renamed script leaves a
 # key that does nothing.
 while IFS= read -r ref; do
+awk '/^\[/ { ui = ($0 == "[ui]") } ui && /^confirm_close[[:space:]]*=[[:space:]]*true$/ { found = 1 } END { exit !found }' "$herdr" ||
+  report "$herdr" '[ui] confirm_close = true を既定値と同じでも明示する。作業を失わないためのガードは herdr の既定の変更に任せない'
+
   grep -qxF ".config/herdr/$ref" <<<"$files" ||
     report "$herdr" "~/.config/herdr/$ref を参照しているが、追跡されている .config/herdr/$ref が無い（.gitignore の許可リストも確かめる）"
 done < <(grep -oE '~/\.config/herdr/[^"]+' "$herdr" | sed 's|^~/\.config/herdr/||' | sort -u)
@@ -119,6 +122,29 @@ while IFS=$'\t' read -r key line; do
       report .config/mise/config.toml 'node を入れない。JavaScript の runtime は bun だけにし、npm の配布物は bun x --bun --no-install で起動する'
       ;;
     python | pyright | ruff | tsc | typescript | oxlint | oxfmt)
+global=.config/mise/config.toml
+grep -Eq '^lockfile[[:space:]]*=[[:space:]]*false' "$global" &&
+  report "$global" 'lockfile = false を置かない。全てのリポジトリに効き、他のリポジトリが commit した lockfile を mise が読まなくなる'
+grep -Eq '^minimum_release_age[[:space:]]*=' "$global" ||
+  report "$global" 'minimum_release_age を明示する。mise の既定が変わっても、リリースを待つ日数を動かさない'
+# mise names an install dir after the tool id: github:HalFrgrd/flyline -> github-hal-frgrd-flyline.
+ids="$(cut -f1 <<<"$tools" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g; s|[:/]|-|g' | tr '[:upper:]' '[:lower:]')"
+while IFS= read -r dir; do
+  grep -qxF "$dir" <<<"$ids" ||
+    report .config/bash/bashrc.bash "mise の installs/$dir に当たるツールが $global に無い。ツールの id と読むパスを揃える"
+done < <(grep -oE 'installs\}"/[^/]+/' .config/bash/bashrc.bash | sed -E 's|^installs\}"/||; s|/$||')
+
+dependabot=.github/dependabot.yml
+[[ $(grep -c '^  - package-ecosystem:' "$dependabot") -eq $(grep -c '^    cooldown:' "$dependabot") ]] ||
+  report "$dependabot" 'updates の全ての項目に cooldown を明示する。Dependabot の既定が変わっても、リリースを待つ日数を動かさない'
+if grep -rnE 'secrets\.' .github/workflows >&2; then
+  report .github/workflows 'secret を使わない。fork からの pull request も同じ権限で lint を走らせる'
+fi
+
+if grep -nE '^[^#]*(^|[;&|({[:space:]])(source|\.)[[:space:]]' .config/herdr/ui.zsh >&2; then
+  report .config/herdr/ui.zsh '何も source しない。fzf の preview が新しいシェルで ui.zsh だけを source して使う'
+fi
+
       report .config/mise/config.toml "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境から起動する）"
       ;;
   esac
