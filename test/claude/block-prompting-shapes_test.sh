@@ -71,6 +71,8 @@ expect 2 "sed --expression='/re/d' x.toml"
 expect 2 'sed -n "/re/p" x.md'
 expect 2 "sed -n '1,/re/p' x.md"
 expect 2 "sed -E -n -e 's/a/b/' -e '/re/d' x.md"
+expect 2 "sed -ne '/re/p' x.md"
+expect 2 "sed -l 5 '/re/p' x.md"
 expect 2 "sed -i '' -n '/re/p' x.md; sed -n 1p '/abs/file'"
 expect 0 'sed -n 1p "/abs/in/repo/file"'
 expect 0 "sed -n 1p '/abs/file'"
