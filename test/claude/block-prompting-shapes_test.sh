@@ -63,6 +63,13 @@ expect 2 "gh api -H 'Accept: application/vnd.github.raw' repos/o/r/contents/a.ts
 expect 0 "sed -n '1,40p' x.md"
 expect 0 "sed 's/a/b/' x.md"
 expect 0 "sed -i '' 's/a/b/' x.md"
+expect 0 "sed -i '' \"s/ft = 'a'/ft = ''/\" x.lua"
+expect 2 "sed -i '' '/re/d' x.toml"
+expect 2 "sed -n'/re/p' x.md"
+expect 2 "sed -i '' -e'/re/d' x.toml"
+expect 2 "sed --expression='/re/d' x.toml"
+expect 2 'sed -n "/re/p" x.md'
+expect 2 "sed -n '1,/re/p' x.md"
 expect 0 "rg -n 'sed -i' README.md"
 expect 0 "rg -n 'a/,/b' README.md"
 expect 0 "git log --format='%s' -- sed-i"
