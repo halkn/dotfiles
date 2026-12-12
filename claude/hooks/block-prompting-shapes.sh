@@ -69,8 +69,11 @@ shell_word="([^[:space:];&|()'\"\\\\]|\\\\.|'[^']*'|\"([^\"\\\\]|\\\\.)*\")+"
 address="^['\"][0-9,\$]*(/|\\\\)"
 # The letters before e / f in a short option cluster, then e / f, then its attached value.
 short_opts='^-([[:upper:]abcdghijklmnopqrstuvwxyz]*)([ef]?)(.*)$'
-# Operands that are values of other options: -l's line length and BSD -i's empty suffix (`-i ''`).
-option_value="^([0-9]+|''|\"\")$"
+# Operands that are values of other options: -l's line length and BSD -i's suffix (`-i ''`,
+# `-i .bak`). No sed script starts with `.`.
+option_value="^([0-9]+|''|\"\"|['\"]?\\..*)$"
+# A redirection; with nothing after the operator, the next word is its target.
+redirect='^[0-9]*[<>]+(.*)$'
 temp_var='\$\{?TMPDIR'
 temp_path="(^|[[:space:]=:'\"<>])(/private)?/tmp/claude[-/]"
 # gh reads an absolute --body-file / -F path outside the sandbox without the prompt. $TMPDIR is
@@ -97,13 +100,21 @@ refuse() {
 # script is each -e / --expression value, or without them the first operand; the other operands
 # are files.
 sed_address() {
-  local words=$1 w value first='' given='' want_script=''
+  local words=$1 w value first='' given='' want_script='' skip=''
   while [[ "${words}" =~ ^${blank}*(${shell_word}) ]]; do
     w=${BASH_REMATCH[1]}
     words=${words:${#BASH_REMATCH[0]}}
+    if [ -n "${skip}" ]; then
+      skip=''
+      continue
+    fi
     if [ -n "${want_script}" ]; then
       want_script=''
       [[ "${w}" =~ ${address} ]] && return 0
+      continue
+    fi
+    if [[ "${w}" =~ ${redirect} ]]; then
+      [ -n "${BASH_REMATCH[1]}" ] || skip=1
       continue
     fi
     case "${w}" in
@@ -133,7 +144,7 @@ sed_address() {
   [ -z "${given}" ] && [[ "${first}" =~ ${address} ]]
 }
 
-rest=${raw}
+rest=${raw//\\${nl}/ }
 while [[ "${rest}" == *sed* ]] && [[ "${rest}" =~ ${sed_cmd} ]]; do
   rest=${BASH_REMATCH[${#BASH_REMATCH[@]}-1]}
   [[ "${rest}" =~ ^((${blank}*${shell_word})*) ]]
