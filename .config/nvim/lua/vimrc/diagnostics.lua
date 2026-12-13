@@ -8,9 +8,12 @@ local sign_hl = {
 }
 
 vim.diagnostic.config({
-  virtual_text = {
+  virtual_lines = {
     current_line = true,
+    overflow = 'wrap',
+    source = 'if_many',
   },
+  float = { source = 'if_many' },
   severity_sort = true,
   signs = {
     text = {
