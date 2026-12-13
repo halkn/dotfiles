@@ -39,6 +39,21 @@ map('i', '<Tab>', function()
   return '<Tab>'
 end, { expr = true, desc = 'Accept completion or jump in snippet' })
 
+map(
+  'i',
+  '<S-Tab>',
+  function()
+    if vim.fn.pumvisible() == 1 then
+      return '<C-p>'
+    end
+    if vim.snippet.active({ direction = -1 }) then
+      return '<Cmd>lua vim.snippet.jump(-1)<CR>'
+    end
+    return '<S-Tab>'
+  end,
+  { expr = true, desc = '前の補完候補またはスニペットの前の入力位置へ移動' }
+)
+
 map('c', '<C-b>', '<Left>')
 map('c', '<C-f>', '<Right>')
 map('c', '<C-a>', '<HOME>')
