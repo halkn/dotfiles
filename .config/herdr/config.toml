@@ -28,12 +28,6 @@ rows = [
 delivery = "system"
 delay_seconds = 3
 
-# Moved out of the default ~/.herdr/worktrees to follow XDG. A worktree can hold uncommitted
-# work, so it belongs under data rather than cache or state, and it outlives herdr, so it is
-# not under a herdr-owned directory.
-[worktrees]
-directory = "~/.local/share/worktrees"
-
 [keys]
 prefix = "ctrl+space"
 # The default is the chord prefix+shift+n (herdr 0.9.5); alt+w keeps "a workspace on
@@ -53,7 +47,7 @@ previous_agent = "prefix+comma"
 next_agent = "prefix+period"
 # Shifted, since ctrl is often still held after the ctrl+space prefix.
 clear_pane = "prefix+shift+k"
-# Unbound: worktrees are created by alt+g / alt+p in the layout `hw` keeps (docs/shell.md).
+# Unbound: hw creates and removes worktrees; herdr only opens them (docs/shell.md).
 new_worktree = ""
 # j/k move the sidebar cursor in the prefix+w picker, as they do in the goto picker.
 # Navigate mode does not tell shift+j from j, so the pane moves cannot keep a shifted j/k (herdr 0.9.5);
@@ -71,7 +65,7 @@ command = "herdr pane split --direction right --ratio 0.3 --focus"
 [[keys.command]]
 key = "alt+x"
 type = "popup"
-command = "hw rm"
+command = "hw -d"
 description = "remove worktrees / close workspaces"
 width = "90%"
 height = "90%"
@@ -79,7 +73,7 @@ height = "90%"
 [[keys.command]]
 key = "alt+n"
 type = "popup"
-command = "hw repo"
+command = "hw --repo"
 description = "open a workspace on a repository"
 width = "90%"
 height = "90%"
@@ -87,7 +81,7 @@ height = "90%"
 [[keys.command]]
 key = "alt+g"
 type = "popup"
-command = "hw branch"
+command = "hw"
 description = "open the worktree of a branch"
 width = "90%"
 height = "90%"
@@ -95,7 +89,7 @@ height = "90%"
 [[keys.command]]
 key = "alt+p"
 type = "popup"
-command = "hw pr"
+command = "hw --pr"
 description = "open the worktree of a pull request"
 width = "90%"
 height = "90%"

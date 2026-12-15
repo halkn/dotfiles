@@ -101,8 +101,8 @@ plugin change.
 
 - [`rpo`](https://github.com/halkn/rpo) finds, clones and creates
   repositories under `~/repos`.
-- [`hw`](https://github.com/halkn/hw) opens herdr workspaces on clones, branches and pull requests (a
-  worktree under `$WT_ROOT` for the latter two) and removes them again.
+- [`hw`](https://github.com/halkn/hw) opens herdr workspaces on clones, branches and pull requests
+  (a worktree under `<clone>/.wt` for the latter two) and removes them again.
 - `rpo` does not change your directory; it prints the path:
   `cd "$(rpo get)"` picks one not cloned yet (pick one: marking several
   with tab prints a path per line),

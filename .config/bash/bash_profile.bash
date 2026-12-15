@@ -13,10 +13,9 @@ export PAGER=less
 : "${XDG_STATE_HOME:=$HOME/.local/state}"
 export XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_BIN_HOME XDG_STATE_HOME
 
-# `rpo` and `hw` read these.
+# `rpo` and `hw` read this.
 : "${REPO_ROOT:=$HOME/repos}"
-: "${WT_ROOT:=$XDG_DATA_HOME/worktrees}"
-export REPO_ROOT WT_ROOT
+export REPO_ROOT
 
 # shuck's scans skip .shuck_cache.
 export SHUCK_CACHE_DIR=.shuck_cache

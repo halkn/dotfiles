@@ -80,16 +80,11 @@ done < <(grep -oE '~/\.config/herdr/[^"]+' "$herdr" | sed 's|^~/\.config/herdr/|
 awk '/^\[/ { ui = ($0 == "[ui]") } ui && /^confirm_close[[:space:]]*=[[:space:]]*true$/ { found = 1 } END { exit !found }' "$herdr" ||
   report "$herdr" '[ui] confirm_close = true を既定値と同じでも明示する。作業を失わないためのガードは herdr の既定の変更に任せない'
 
-# herdr and WT_ROOT place worktrees in one tree, so every place that names it moves together.
-wt="$(sed -nE 's|^directory = "~/\.local/share/(.+)"$|\1|p' "$herdr")"
-if [[ -z $wt ]]; then
-  report "$herdr" '[worktrees] directory が ~/.local/share/<dir> の形でない。$WT_ROOT と同じ XDG data の下に置く'
-else
-  f=.config/bash/bash_profile.bash
-  grep -qF "WT_ROOT:=\$XDG_DATA_HOME/$wt}" "$f" || report "$f" "WT_ROOT の既定値が herdr の [worktrees] directory（~/.local/share/$wt）と揃っていない"
-  jq -e --arg p "~/.local/share/$wt/halkn/dotfiles" '.env.MISE_TRUSTED_CONFIG_PATHS | split(":") | index($p)' .claude/settings.json >/dev/null ||
-    report .claude/settings.json "MISE_TRUSTED_CONFIG_PATHS に hw の worktree（~/.local/share/$wt/halkn/dotfiles）が無い"
-fi
+# hw places worktrees in <clone>/.wt; nothing in the dotfiles names another place for them.
+grep -q '^\[worktrees\]' "$herdr" &&
+  report "$herdr" '[worktrees] を置かない。worktree は hw が <clone>/.wt に作り、herdr は開くだけにする'
+grep -qF 'WT_ROOT' .config/bash/bash_profile.bash &&
+  report .config/bash/bash_profile.bash 'WT_ROOT を置かない。worktree の置き場所は hw が決める（<clone>/.wt）'
 
 grep -Eq '^\[tools[].]' mise.toml && report mise.toml '[tools] を置かない。ツールは全て .config/mise/config.toml に宣言する'
 
