@@ -5,12 +5,9 @@ local ts_parsers = {
   'gosum',
   'gowork',
   'gotmpl',
-  'javascript',
   'json',
   'python',
   'toml',
-  'tsx',
-  'typescript',
   'yaml',
 }
 
