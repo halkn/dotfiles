@@ -50,7 +50,7 @@ rumdl = "latest"
 "go:golang.org/x/tools/gopls" = "latest"
 golangci-lint = "latest"
 stylua = "latest"
-jactionlint = "latest"
+arbitre = "latest"
 # No yaml language server here: ryl covers both lint and format.
 
 [tool_alias]

@@ -8,7 +8,7 @@ updates:
       interval: weekly
     # Long enough for a compromised release to be pulled first, like minimum_release_age in
     # .config/mise/config.toml. Longer than that 1d because an action runs in CI with the repository
-    # token, and 7 is jactionlint's dependabot-cooldown minimum.
+    # token, and 7 is arbitre's dependabot-cooldown minimum.
     cooldown:
       default-days: 7
     commit-message:
