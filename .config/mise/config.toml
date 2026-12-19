@@ -15,7 +15,7 @@ credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 [tools]
 # dev
 uv = "latest"
-bun = "latest"
+pnpm = "latest"
 go = "latest"
 
 # terminal
