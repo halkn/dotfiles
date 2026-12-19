@@ -207,6 +207,10 @@
         {
           "path": "~/.config/gh",
           "mode": "deny"
+        },
+        {
+          "path": "~/.config/pnpm/auth.ini",
+          "mode": "deny"
         }
       ],
       "envVars": [
