@@ -23,7 +23,7 @@
 
 ## task と検査の入口
 
-- mise の task は、人が sandbox の外で打つマシンの操作（`sync`・`update`）だけにする。リポジトリの整形と検査は `scripts/` に置き（`scripts/fmt`・`scripts/check`）、mise を経由せずに呼ぶ。CI・Claude Code・hook が同じ入口を呼べるようにするためで、Claude Code の sandbox の中では `mise run` が trust の記録で失敗する（[claude-code.md](claude-code.md) の「sandbox の基準」）
+- mise の task は、人が sandbox の外で打つマシンの操作（`sync`・`update`）だけにする。リポジトリの整形と検査は `scripts/` に置き（`scripts/fmt`・`scripts/check`）、mise を経由せずに呼ぶ。CI・Claude Code・hook が同じ入口を、mise の trust に頼らずに呼べるようにするため。Claude Code の sandbox で `mise run` が通るのは、このリポジトリの `.claude/settings.json` の env で trust を与えているからで（[claude-code.md](claude-code.md) の「sandbox の基準」）、検査の入口をその回避に依存させない
 - `scripts/check` を全ての検査の入口にする。`scripts/lint/` の下のファイルは置くだけで加わり、1 行のコマンドで済む検査は `scripts/check` に直接書く
 - `scripts/` の中では、mise をツールとしてだけ呼ぶ（`mise fmt`・`mise config explain`）。task を読み込む操作（`mise run`・`mise tasks validate`）は trust を要するので使わない
 - 1 行のコマンドを並べるだけの task は `mise.toml` に書く。分岐・ループ・変数が要るロジックは `mise-tasks/` のファイル task にする
