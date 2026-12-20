@@ -133,10 +133,7 @@ local plugs = {
       local opts = {
         providers = {
           github = {},
-          azure = azure_url and {
-            base_url = azure_url,
-            token = vim.env.AZURE_DEVOPS_TOKEN,
-          } or nil,
+          azure = azure_url and { base_url = azure_url } or nil,
         },
         keymaps = {
           -- Leave Tab and Shift-Tab to the window mappings in keymaps.lua.
