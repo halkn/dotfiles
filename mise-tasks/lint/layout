@@ -102,11 +102,8 @@ while IFS=$'\t' read -r key line; do
     npm:* | pipx:*)
       report .config/mise/config.toml "$key: node や python に依存する配布（npm・pipx）で入れない"
       ;;
-    node)
-      report .config/mise/config.toml 'node を入れない。node はプロジェクトの devEngines.runtime から pnpm が入れ、npm の配布物は pnpm exec で起動する'
-      ;;
-    bun)
-      report .config/mise/config.toml 'bun を入れない。JavaScript のパッケージマネージャは pnpm だけにする'
+    node | bun)
+      report .config/mise/config.toml "$key を入れない。JavaScript は pnpm だけにし、node はプロジェクトの devEngines.runtime から pnpm が入れ、npm の配布物は pnpm exec で起動する"
       ;;
     python | pyright | ruff | tsc | typescript | oxlint | oxfmt)
       report .config/mise/config.toml "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境から起動する）"
