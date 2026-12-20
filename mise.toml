@@ -1,5 +1,5 @@
 # Tools are declared only in the global config (.config/mise/config.toml); this file holds the
-# machine setup and this repository's tasks.
+# machine setup and the tasks a person runs on it (checks live in scripts/, docs/mise.md).
 
 # `~/.claude` cannot be linked as a whole directory because Claude Code writes its own state
 # there, so the glob links each entry of `claude/` instead. `claude/**/*` cannot replace it:
@@ -54,74 +54,3 @@ run = "mise exec herdr jq -- sh -c 'herdr plugin list --plugin persiyanov.review
 [tasks.sync]
 description = "リポジトリの更新を取り込み、宣言状態へ収束"
 run = ["git pull --ff-only", "mise bootstrap --yes"]
-
-[tasks.lint]
-description = "リポジトリ検証（整形チェックを含む）"
-depends = [
-  "fmt-check",
-  "lint:config",
-  "lint:claude",
-  "lint:exec",
-  "lint:layout",
-  "lint:tasks",
-  "lint:shell",
-  "lint:yaml",
-  "lint:actions",
-  "lint:nvim",
-  "lint:herdr",
-  "test:scripts",
-]
-run = "git diff --check"
-
-# `mise fmt` rewrites every config even when nothing changes, and the configs are not writable
-# from the Claude Code sandbox (docs/claude-code.md), so it runs only when a change is needed.
-[tasks.fmt]
-description = "ファイル整形"
-run = [
-  "mise fmt --check >/dev/null 2>&1 || mise fmt",
-  "rumdl fmt .",
-  "shuck format .",
-  "stylua .config/nvim",
-  "ryl format .",
-]
-
-[tasks.fmt-check]
-description = "整形チェック（書き換えなし）"
-run = [
-  "mise fmt --check",
-  "rumdl check .",
-  "shuck format --check .",
-  "stylua --check .config/nvim",
-  "ryl format --check .",
-]
-
-# A task file that lost its executable bit disappears from `mise tasks ls` without an error.
-[tasks."lint:tasks"]
-description = "mise タスク定義の検証"
-hide = true
-run = "mise tasks validate"
-
-[tasks."lint:shell"]
-description = "シェルスクリプトの静的検査"
-hide = true
-run = "shuck check ."
-
-[tasks."lint:yaml"]
-description = "YAML の静的検査"
-hide = true
-run = "ryl check ."
-
-# shellcheck is on the ubuntu runner but not on macOS, so leaving it to PATH would make CI fail
-# where the local lint passes. The run: steps are one-line commands; shell-syntax still parses them.
-[tasks."lint:actions"]
-description = "GitHub Actions workflow の静的検査"
-hide = true
-run = "arbitre --shellcheck="
-
-# herdr ignores an unknown key or keybinding with only a warning, so a typo goes unnoticed.
-# `config check` reports a missing file as ok, hence the `test -f`.
-[tasks."lint:herdr"]
-description = "herdr 設定の未知のキー・不正な keybinding の検査"
-hide = true
-env = { HERDR_CONFIG_PATH = "{{config_root}}/.config/herdr/config.toml" }
-run = ["test -f \"$HERDR_CONFIG_PATH\"", "herdr config check"]

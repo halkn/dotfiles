@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Neovim Lua の診断と起動確認"
+# Checks Neovim's Lua with the type checker and a startup smoke test.
 set -uo pipefail
 
 export NVIM_LOG_FILE=/dev/null

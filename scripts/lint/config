@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="mise 設定の未知・非推奨キーの検査"
-#MISE hide=true
+# Checks the mise configs for unknown and deprecated keys.
 set -uo pipefail
 
 rc=0

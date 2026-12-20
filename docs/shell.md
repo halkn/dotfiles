@@ -39,12 +39,12 @@ rpo と hw は shell の設定ファイルを読まない。shell と共有す�
 
 ## herdr の設定
 
-- `.config/herdr/` は herdr の runtime state と同居するので、`.gitignore` で追跡するファイルだけを許可している。`config.toml`・plugin の `config.toml` 以外のファイルを足すときは、`.gitignore` に `!` の行を足す。足さないと git にも `mise run lint` にも黙って含まれない
+- `.config/herdr/` は herdr の runtime state と同居するので、`.gitignore` で追跡するファイルだけを許可している。`config.toml`・plugin の `config.toml` 以外のファイルを足すときは、`.gitignore` に `!` の行を足す。足さないと git にも `scripts/check` にも黙って含まれない
 
 ## script の書き方
 
-- `set -e`・拡張子と shebang の一致・`timeout` のフォールバックは `lint:layout` が検査する。claude の hook と `pre-push` は、判定できないときに拒否へ倒すため `set -e` を使う（対象外）
-- shell のファイルは、shuck が拡張子か shebang から方言を判定できる形にする。判定できないファイルは `mise run lint` の検査から黙って外れ、方言の組込み変数も未使用と誤検知される。bash が決まった名前で読む設定は、`.bash` の本体を置き、その名前からリンクする
+- `set -e`・拡張子と shebang の一致・`timeout` のフォールバックは `scripts/lint/layout` が検査する。claude の hook と `pre-push` は、判定できないときに拒否へ倒すため `set -e` を使う（対象外）
+- shell のファイルは、shuck が拡張子か shebang から方言を判定できる形にする。判定できないファイルは `scripts/check` の検査から黙って外れ、方言の組込み変数も未使用と誤検知される。bash が決まった名前で読む設定は、`.bash` の本体を置き、その名前からリンクする
 
 ## worktree と workspace の境界
 
@@ -67,7 +67,7 @@ dotfiles から使う hw の形は次のとおり。振る舞いの基準は hw 
 
 - herdr は worktree を作らず、消さない。`new_worktree` のキーを外し、`remove_worktree` は既定の未設定のままにし、`[worktrees]` を置かない
 - squash merge したブランチは、git から見て未マージなので `hw -d` が残す。人が `hw -D` か `git branch -D` で消す
-- dotfiles に置く lint は、置き場所を書く箇所（herdr の `[worktrees]`・`$WT_ROOT`）が無いことだけを検査する（`lint:layout`）
+- dotfiles に置く lint は、置き場所を書く箇所（herdr の `[worktrees]`・`$WT_ROOT`）が無いことだけを検査する（`scripts/lint/layout`）
 
 人の worktree と Claude Code の worktree は分ける。Claude Code 側の設定は [claude-code.md](claude-code.md) にある。
 
@@ -80,7 +80,7 @@ dotfiles から使う hw の形は次のとおり。振る舞いの基準は hw 
 
 ## テスト
 
-- hook の判定を足したり振る舞いを変えたりしたら、テストを足す。テストは bash で書く。置き場所・名前・実行ビットは `lint:layout` と `lint:exec` が検査する。Neovim のテストは [neovim.md](neovim.md) を参照
+- hook の判定を足したり振る舞いを変えたりしたら、テストを足す。テストは bash で書く。置き場所・名前・実行ビットは `scripts/lint/layout` と `scripts/lint/exec` が検査する。Neovim のテストは [neovim.md](neovim.md) を参照
 
 次のものは lint でもテストでも確かめられない。実端末で新しいシェルを開いて確認する。
 

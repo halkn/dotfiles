@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# The entry point of every check, for CI and for agents alike: a check left out of this file never
+# runs in CI. Every file under scripts/lint/ joins by being there.
+set -uo pipefail
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+failed=()
+step() {
+  local name=$1
+  shift
+  printf '== %s\n' "$name"
+  "$@" || failed+=("$name")
+}
+
+step fmt scripts/fmt --check
+for f in scripts/lint/*; do
+  step "lint/${f##*/}" "$f"
+done
+step shell shuck check .
+step yaml ryl check .
+# shellcheck is on the ubuntu runner but not on macOS, so leaving it to PATH would make CI fail
+# where it passes locally. The run: steps are one-line commands; shell-syntax still parses them.
+step actions arbitre --shellcheck=
+step test scripts/test
+step 'git diff --check' git diff --check
+
+if ((${#failed[@]} > 0)); then
+  printf '失敗した検査: %s\n' "${failed[*]}" >&2
+  exit 1
+fi

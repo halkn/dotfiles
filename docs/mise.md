@@ -1,6 +1,6 @@
 # mise の設計
 
-対象は `mise.toml`・`.config/mise/`・`mise-tasks/`。
+対象は `mise.toml`・`.config/mise/`・`mise-tasks/`・`scripts/`。
 
 ## 原則
 
@@ -13,15 +13,17 @@
 
 - mise で入れるツールは、全て `.config/mise/config.toml`（全プロジェクトに効く）に宣言し、版を固定しない。`mise.toml` には `[tools]` を置かず、このリポジトリでしか使わないツール（Lua の `stylua`・`emmylua_ls`・`emmylua_check`）もグローバルに置く
 - 固定しないことで起きる次の 2 つは許容する
-  - `lint` が使うツールの版がマシン間・CI と手元の間でずれ、`lint` の結果が変わる
+  - `scripts/check` が使うツールの版がマシン間・CI と手元の間でずれ、検査の結果が変わる
   - lockfile の checksum が無いので、既存のリリースの asset が差し替えられると、`minimum_release_age` を通り抜けてそのまま入る
-- ツールは、できるだけ他の依存が無い形で入れる（npm・pipx・node・bun は `lint:layout` が拒む）。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
+- ツールは、できるだけ他の依存が無い形で入れる（npm・pipx・node・bun は `scripts/lint/layout` が拒む）。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
 - JavaScript は mise で pnpm だけを入れる。node はグローバルに置かず、プロジェクトの `devEngines.runtime` に従って pnpm が入れる。JavaScript / TypeScript はほとんど書かないので、Neovim にその LSP・treesitter の parser を置かない
 - LSP・formatter・linter は、その言語の toolchain と同じ場所に置く。Go はグローバルなので `gopls`・`golangci-lint` も `.config/mise/config.toml` に、Python はプロジェクトの環境で固定するので `pyright`・`ruff` は mise で宣言せずそのプロジェクトの環境から起動する
 - shell の alias・関数と環境変数は bash の設定に置く。mise の `[env]` は、このリポジトリの task が使うものだけを `mise.toml` に置く。マシン固有の値は追跡外の `*.local` に置き、マシン固有のツールは `mise run update` の対象に入るよう `.config/mise/config.local.toml` に置く
 - 新しい CLI が設定ディレクトリや認証情報を読む場合は、Claude Code の sandbox 側の設定も要る（[claude-code.md](claude-code.md)）
 
-## task
+## task と検査の入口
 
-- 1 行のコマンドを並べるだけの task は `mise.toml` に書く。分岐・ループ・変数が要るロジックは `mise-tasks/` のファイル task にし、`shuck` の検査対象にする
-- 単独で走らせる意味がある task（時間のかかる検査・テスト）だけを表示し、`lint` の一部としてしか使わないものは `hide = true` にする
+- mise の task は、人が sandbox の外で打つマシンの操作（`sync`・`update`）だけにする。リポジトリの整形と検査は `scripts/` に置き（`scripts/fmt`・`scripts/check`）、mise を経由せずに呼ぶ。CI・Claude Code・hook が同じ入口を、mise の trust に頼らずに呼べるようにするため。Claude Code の sandbox で `mise run` が通るのは、このリポジトリの `.claude/settings.json` の env で trust を与えているからで（[claude-code.md](claude-code.md) の「sandbox の基準」）、検査の入口をその回避に依存させない
+- `scripts/check` を全ての検査の入口にする。`scripts/lint/` の下のファイルは置くだけで加わり、1 行のコマンドで済む検査は `scripts/check` に直接書く
+- `scripts/` の中では、mise をツールとしてだけ呼ぶ（`mise fmt`・`mise config explain`）。task を読み込む操作（`mise run`・`mise tasks validate`）は trust を要するので使わない
+- 1 行のコマンドを並べるだけの task は `mise.toml` に書く。分岐・ループ・変数が要るロジックは `mise-tasks/` のファイル task にする
