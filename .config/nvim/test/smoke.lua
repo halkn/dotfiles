@@ -58,6 +58,22 @@ check('Atlas can review GitHub pull requests', function()
   assert(require('atlas.config').provider_options(repo.provider), 'GitHub provider is disabled')
 end)
 
+check('Atlas keeps window and change navigation consistent', function()
+  local resolve = require('atlas.core.keymaps').resolve
+  local function keys(action)
+    return assert(resolve(action)).key
+  end
+  for _, direction in ipairs({ 'next', 'prev' }) do
+    local prefix = direction == 'next' and ']' or '['
+    local action = 'pulls.review.atlas.' .. direction
+    assert(vim.deep_equal(keys(action .. '_hunk'), { prefix .. 'c' }))
+    assert(vim.deep_equal(keys(action .. '_file'), { prefix .. 'f' }))
+    assert(vim.deep_equal(keys('pulls.review.' .. direction .. '_comment'), { prefix .. 'h' }))
+  end
+  assert(vim.fn.maparg('<Tab>', 'n') == '<C-W>w')
+  assert(vim.fn.maparg('<S-Tab>', 'n') == '<C-W>W')
+end)
+
 check('yank highlight', function()
   scratch({ 'alpha', 'beta', 'gamma' })
   vim.cmd('normal! yy')

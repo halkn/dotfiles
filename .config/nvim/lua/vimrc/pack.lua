@@ -128,12 +128,32 @@ local plugs = {
   {
     src = 'emrearmagan/atlas.nvim',
     config = function()
-      require('atlas').setup({
+      ---@type AtlasConfig
+      local opts = {
         providers = { github = {} },
+        keymaps = {
+          -- Leave Tab and Shift-Tab to the window mappings in keymaps.lua.
+          ui = { next_panel_tab = ']t', previous_panel_tab = '[t' },
+          picker = { toggle = '<C-l>' },
+          pulls = {
+            pipelines = { next_job = ']j', previous_job = '[j' },
+            review = {
+              next_comment = ']h',
+              prev_comment = '[h',
+              atlas = {
+                next_hunk = ']c',
+                prev_hunk = '[c',
+                next_file = ']f',
+                prev_file = '[f',
+              },
+            },
+          },
+        },
         pulls = {
           diff = { layout = 'side-by-side', explorer = { preview = true } },
         },
-      })
+      }
+      require('atlas').setup(opts)
       vim.keymap.set(
         'n',
         '<Leader>ad',
