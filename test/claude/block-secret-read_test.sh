@@ -46,6 +46,11 @@ expect_secret 2 'echo ${GH_TOKEN}'
 expect_secret 2 'echo $GITHUB_TOKEN'
 expect_secret 2 'echo $SNOWFLAKE_PASSWORD'
 expect_secret 2 'echo $SNOWSQL_PWD'
+expect_secret 2 'cat ~/.npmrc'
+expect_secret 2 'cat .npmrc'
+expect_secret 2 'cat ~/.config/pnpm/auth.ini'
+expect_secret 2 'echo $NPM_TOKEN'
+expect_secret 2 'echo ${NODE_AUTH_TOKEN}'
 # Long enough to overflow a pipe buffer after an early match.
 expect_secret 2 "cat ~/.azure/x${nl}${pad}"
 expect_secret 2 "echo \$AZURE_X${nl}${pad}"
@@ -54,6 +59,8 @@ expect_secret 2 "cat ~/.config/./gh/hosts.yml${nl}${pad}"
 expect_secret 0 'curl https://management.azure.com/x'
 expect_secret 0 'ls ~/.config/ghostty'
 expect_secret 0 'ls ~/.azurex'
+expect_secret 0 'ls ~/.config/pnpm'
+expect_secret 0 'echo $NODE_ENV'
 expect_secret 0 'echo $HOME $GHOST'
 expect_secret 0 'mise run lint'
 expect_secret 0 "mise run lint${nl}${pad}"

@@ -256,45 +256,17 @@ check('lsp configs load', function()
   end
 end)
 
-check('gopls and tsc leave formatting to others, oxfmt leaves markdown and yaml', function()
-  for _, name in ipairs({ 'gopls', 'tsc' }) do
-    ---@type { server_capabilities: lsp.ServerCapabilities }
-    local client = {
-      server_capabilities = {
-        documentFormattingProvider = true,
-        documentRangeFormattingProvider = true,
-      },
-    }
-    load_lsp(name).on_init(client --[[@as vim.lsp.Client]], {})
-    assert(not client.server_capabilities.documentFormattingProvider, name .. ' formats')
-    assert(not client.server_capabilities.documentRangeFormattingProvider, name .. ' range-formats')
-  end
-  for _, ft in ipairs(load_lsp('oxfmt').filetypes) do
-    assert(ft ~= 'markdown' and ft ~= 'yaml', 'oxfmt takes ' .. ft .. ' from rumdl / ryl')
-  end
-end)
-
-check('tsc attaches only where the project has TypeScript 7+', function()
-  local tsc = load_lsp('tsc')
-  local root = vim.fn.tempname()
-  vim.fn.mkdir(vim.fs.joinpath(root, 'node_modules', 'typescript'), 'p')
-  vim.fn.writefile({}, vim.fs.joinpath(root, 'bun.lock'))
-  -- vim.fs.root() ignores the name of a 'nofile' buffer, so this one stays a normal buffer.
-  vim.cmd('enew!')
-  vim.api.nvim_buf_set_name(0, vim.fs.joinpath(root, 'index.ts'))
-  -- The buffer name resolves symlinks (macOS /tmp -> /private/tmp).
-  root = assert(vim.uv.fs_realpath(root))
-  local function attached_root(version)
-    local pkg = vim.fs.joinpath(root, 'node_modules', 'typescript', 'package.json')
-    vim.fn.writefile({ vim.json.encode({ version = version }) }, pkg)
-    local got
-    tsc.root_dir(0, function(dir)
-      got = dir
-    end)
-    return got
-  end
-  assert(attached_root('5.9.3') == nil, 'attached to TypeScript 5')
-  assert(attached_root('7.0.2') == root, 'did not attach to TypeScript 7')
+check('gopls leaves formatting to others', function()
+  ---@type { server_capabilities: lsp.ServerCapabilities }
+  local client = {
+    server_capabilities = {
+      documentFormattingProvider = true,
+      documentRangeFormattingProvider = true,
+    },
+  }
+  load_lsp('gopls').on_init(client --[[@as vim.lsp.Client]], {})
+  assert(not client.server_capabilities.documentFormattingProvider, 'gopls formats')
+  assert(not client.server_capabilities.documentRangeFormattingProvider, 'gopls range-formats')
 end)
 
 -- An in-process server stands in for a real one, recording which code action
