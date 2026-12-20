@@ -128,9 +128,16 @@ local plugs = {
   {
     src = 'emrearmagan/atlas.nvim',
     config = function()
+      local azure_url = vim.env.AZURE_DEVOPS_ORG_URL
       ---@type AtlasConfig
       local opts = {
-        providers = { github = {} },
+        providers = {
+          github = {},
+          azure = azure_url and {
+            base_url = azure_url,
+            token = vim.env.AZURE_DEVOPS_TOKEN,
+          } or nil,
+        },
         keymaps = {
           -- Leave Tab and Shift-Tab to the window mappings in keymaps.lua.
           ui = { next_panel_tab = ']t', previous_panel_tab = '[t' },

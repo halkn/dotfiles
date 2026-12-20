@@ -98,6 +98,10 @@ plugin change.
 | remove a plugin | delete its spec, `:restart`, then `:packdel ++all` |
 | reinstall a plugin | `:packdel! {name}`, then `:restart` |
 
+For Azure DevOps reviews in Atlas, set `AZURE_DEVOPS_ORG_URL` to
+`https://dev.azure.com/<organization>` before starting Neovim. Atlas uses
+`az login` unless you supply a personal access token in `AZURE_DEVOPS_TOKEN`.
+
 ## Daily use
 
 - [`rpo`](https://github.com/halkn/rpo) finds, clones and creates
