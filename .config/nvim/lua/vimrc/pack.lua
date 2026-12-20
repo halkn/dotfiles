@@ -126,6 +126,43 @@ local plugs = {
     end,
   },
   {
+    src = 'emrearmagan/atlas.nvim',
+    config = function()
+      require('atlas').setup({
+        pulls = {
+          diff = { layout = 'side-by-side', explorer = { preview = true } },
+        },
+      })
+      vim.keymap.set(
+        'n',
+        '<Leader>ad',
+        '<cmd>Atlas diff<CR>',
+        { desc = '未コミットの差分を開く' }
+      )
+      vim.keymap.set('n', '<Leader>aD', function()
+        -- Atlas compares a single ref with the working tree. A range stops at HEAD.
+        local cwd = require('atlas.core.git').default_cwd()
+        local base = vim
+          .system({ 'git', 'merge-base', 'origin/HEAD', 'HEAD' }, { cwd = cwd, text = true })
+          :wait()
+        if base.code ~= 0 then
+          vim.notify(
+            'origin/HEAD と HEAD の分岐点を取得できません',
+            vim.log.levels.ERROR
+          )
+          return
+        end
+        vim.cmd('Atlas diff ' .. vim.trim(base.stdout))
+      end, { desc = '分岐点から作業ツリーまでの差分を開く' })
+      vim.keymap.set(
+        'n',
+        '<Leader>ar',
+        '<cmd>Atlas review .<CR>',
+        { desc = '現在のブランチの PR を開く' }
+      )
+    end,
+  },
+  {
     src = 'halkn/kago.nvim',
     config = function()
       local input = require('kago.input')

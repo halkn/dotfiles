@@ -95,7 +95,7 @@ check('personal mappings wired', function()
     assert(map.callback == m.fn, 'wrong callback for ' .. m.lhs)
   end
 
-  for _, lhs in ipairs({ 'sa', 'sd', 'sr', 'R', 'RR' }) do
+  for _, lhs in ipairs({ 'sa', 'sd', 'sr', 'R', 'RR', '<Leader>ad', '<Leader>aD', '<Leader>ar' }) do
     assert(vim.fn.maparg(lhs, 'n') ~= '', 'missing mapping: ' .. lhs)
   end
 end)
