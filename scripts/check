@@ -13,17 +13,6 @@ step() {
   "$@" || failed+=("$name")
 }
 
-# herdr ignores an unknown key or keybinding with only a warning, so a typo goes unnoticed.
-# `config check` reports a missing file as ok, hence the test.
-herdr_config() {
-  local config=.config/herdr/config.toml
-  [[ -f $config ]] || {
-    printf '%s が無い\n' "$config" >&2
-    return 1
-  }
-  HERDR_CONFIG_PATH="$PWD/$config" herdr config check
-}
-
 step fmt scripts/fmt --check
 for f in scripts/lint/*; do
   step "lint/${f##*/}" "$f"
@@ -33,7 +22,6 @@ step yaml ryl check .
 # shellcheck is on the ubuntu runner but not on macOS, so leaving it to PATH would make CI fail
 # where it passes locally. The run: steps are one-line commands; shell-syntax still parses them.
 step actions arbitre --shellcheck=
-step herdr herdr_config
 step test scripts/test
 step 'git diff --check' git diff --check
 

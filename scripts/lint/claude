@@ -18,8 +18,8 @@ done <<<"$unmatched"
 while IFS= read -r name; do
   [[ -n $name ]] || continue
   f="claude/hooks/$name"
-  # The wrapper tests -x whatever the file holds, while scripts/lint/exec asks for the bit only after a #!
-  # and skips symlinks.
+  # The wrapper tests -x whatever the file holds, while scripts/lint/exec asks for the bit only
+  # after a #! and skips symlinks.
   mode="$(git ls-files -s -- "$f" | cut -d' ' -f1)"
   [[ $mode == 100755 ]] && continue
   if [[ ! -e $f ]]; then

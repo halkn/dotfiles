@@ -13,7 +13,7 @@
 
 - mise で入れるツールは、全て `.config/mise/config.toml`（全プロジェクトに効く）に宣言し、版を固定しない。`mise.toml` には `[tools]` を置かず、このリポジトリでしか使わないツール（Lua の `stylua`・`emmylua_ls`・`emmylua_check`）もグローバルに置く
 - 固定しないことで起きる次の 2 つは許容する
-  - `lint` が使うツールの版がマシン間・CI と手元の間でずれ、`lint` の結果が変わる
+  - `scripts/check` が使うツールの版がマシン間・CI と手元の間でずれ、検査の結果が変わる
   - lockfile の checksum が無いので、既存のリリースの asset が差し替えられると、`minimum_release_age` を通り抜けてそのまま入る
 - ツールは、できるだけ他の依存が無い形で入れる（npm・pipx・node・bun は `scripts/lint/layout` が拒む）。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
 - JavaScript は mise で pnpm だけを入れる。node はグローバルに置かず、プロジェクトの `devEngines.runtime` に従って pnpm が入れる。JavaScript / TypeScript はほとんど書かないので、Neovim にその LSP・treesitter の parser を置かない

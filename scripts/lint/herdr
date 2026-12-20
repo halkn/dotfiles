@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Checks the herdr config for unknown keys and invalid keybindings.
+set -uo pipefail
+
+# herdr ignores an unknown key or keybinding with only a warning, so a typo goes unnoticed.
+# `config check` reports a missing file as ok, hence the test.
+config=.config/herdr/config.toml
+[[ -f $config ]] || {
+  printf '%s が無い\n' "$config" >&2
+  exit 1
+}
+HERDR_CONFIG_PATH="$PWD/$config" herdr config check

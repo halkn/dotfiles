@@ -30,7 +30,7 @@
 
 ## 検査とテスト
 
-- エディタ上の診断・整形と食い違ったら、`lint` が走らせる `stylua --check` と `emmylua_check --warnings-as-errors` の結果に合わせる
+- エディタ上の診断・整形と食い違ったら、`scripts/check` が走らせる `stylua --check` と `emmylua_check --warnings-as-errors` の結果に合わせる
 - `.emmyrc.json` で規則ごと外すのは、Neovim の設定の書き方と構造的に合わない規則だけにする
 - テストは `.config/nvim/test/` に置く。ここが持つのは、設定のつなぎ込みと、組み合わせた状態での代表的な操作だけ。モジュール単体の回帰テストは `kago.nvim` 側に置く
 
