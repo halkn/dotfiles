@@ -381,10 +381,10 @@ end
 check("lsp completion replaces 'autocomplete' outside markdown", function()
   for filetype, want in pairs({ lua = false, markdown = true }) do
     local client_id = start_completion_stub(filetype)
-    -- vim.o reads the effective value; vim.bo is nil while no local value is set.
-    local attached = vim.o.autocomplete
+    -- Read the effective value each time; LspDetach can change it via an autocmd.
+    local attached = vim.api.nvim_get_option_value('autocomplete', {})
     stop_completion_stub(client_id)
-    local detached = vim.o.autocomplete
+    local detached = vim.api.nvim_get_option_value('autocomplete', {})
     assert(attached == want, ("%s: 'autocomplete' while attached: %s"):format(filetype, attached))
     assert(detached, ("%s: 'autocomplete' after detach: %s"):format(filetype, detached))
   end
