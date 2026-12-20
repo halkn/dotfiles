@@ -52,6 +52,28 @@ do
   end
 end
 
+check('Atlas can review GitHub pull requests', function()
+  assert(require('atlas.config').provider_options('github'), 'GitHub provider is disabled')
+end)
+
+check('Atlas keeps window and change navigation consistent', function()
+  local resolve = require('atlas.core.keymaps').resolve
+  local want = {
+    ['pulls.review.atlas.next_hunk'] = ']c',
+    ['pulls.review.atlas.prev_hunk'] = '[c',
+    ['pulls.review.atlas.next_file'] = ']f',
+    ['pulls.review.atlas.prev_file'] = '[f',
+    ['pulls.review.next_comment'] = ']h',
+    ['pulls.review.prev_comment'] = '[h',
+  }
+  for action, key in pairs(want) do
+    assert(vim.deep_equal(assert(resolve(action), action).key, { key }), 'wrong key for ' .. action)
+  end
+  for lhs, rhs in pairs({ ['<Tab>'] = '<C-W>w', ['<S-Tab>'] = '<C-W>W' }) do
+    assert(vim.fn.maparg(lhs, 'n') == rhs, 'wrong mapping: ' .. lhs)
+  end
+end)
+
 check('yank highlight', function()
   scratch({ 'alpha', 'beta', 'gamma' })
   vim.cmd('normal! yy')
@@ -95,7 +117,7 @@ check('personal mappings wired', function()
     assert(map.callback == m.fn, 'wrong callback for ' .. m.lhs)
   end
 
-  for _, lhs in ipairs({ 'sa', 'sd', 'sr', 'R', 'RR' }) do
+  for _, lhs in ipairs({ 'sa', 'sd', 'sr', 'R', 'RR', '<Leader>ad', '<Leader>aD', '<Leader>ar' }) do
     assert(vim.fn.maparg(lhs, 'n') ~= '', 'missing mapping: ' .. lhs)
   end
 end)
@@ -381,10 +403,10 @@ end
 check("lsp completion replaces 'autocomplete' outside markdown", function()
   for filetype, want in pairs({ lua = false, markdown = true }) do
     local client_id = start_completion_stub(filetype)
-    -- vim.o reads the effective value; vim.bo is nil while no local value is set.
-    local attached = vim.o.autocomplete
+    -- Read the effective value each time; LspDetach can change it via an autocmd.
+    local attached = vim.api.nvim_get_option_value('autocomplete', {})
     stop_completion_stub(client_id)
-    local detached = vim.o.autocomplete
+    local detached = vim.api.nvim_get_option_value('autocomplete', {})
     assert(attached == want, ("%s: 'autocomplete' while attached: %s"):format(filetype, attached))
     assert(detached, ("%s: 'autocomplete' after detach: %s"):format(filetype, detached))
   end
