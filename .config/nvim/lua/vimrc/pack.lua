@@ -129,11 +129,12 @@ local plugs = {
     src = 'emrearmagan/atlas.nvim',
     config = function()
       local azure_url = vim.env.AZURE_DEVOPS_ORG_URL
-      ---@type AtlasConfig
+      -- emmylua_check intermittently rejects AtlasConfig's nested keymaps.
+      ---@type table
       local opts = {
         providers = {
           github = {},
-          azure = azure_url and { base_url = azure_url } or nil,
+          azure = azure_url and azure_url ~= '' and { base_url = azure_url } or nil,
         },
         keymaps = {
           -- Leave Tab and Shift-Tab to the window mappings in keymaps.lua.

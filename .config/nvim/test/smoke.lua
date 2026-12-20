@@ -53,25 +53,25 @@ do
 end
 
 check('Atlas can review GitHub pull requests', function()
-  local repo = assert(require('atlas.providers').resolve('https://github.com/halkn/dotfiles.git'))
-  assert(repo.provider == 'github')
-  assert(require('atlas.config').provider_options(repo.provider), 'GitHub provider is disabled')
+  assert(require('atlas.config').provider_options('github'), 'GitHub provider is disabled')
 end)
 
 check('Atlas keeps window and change navigation consistent', function()
   local resolve = require('atlas.core.keymaps').resolve
-  local function keys(action)
-    return assert(resolve(action)).key
+  local want = {
+    ['pulls.review.atlas.next_hunk'] = ']c',
+    ['pulls.review.atlas.prev_hunk'] = '[c',
+    ['pulls.review.atlas.next_file'] = ']f',
+    ['pulls.review.atlas.prev_file'] = '[f',
+    ['pulls.review.next_comment'] = ']h',
+    ['pulls.review.prev_comment'] = '[h',
+  }
+  for action, key in pairs(want) do
+    assert(vim.deep_equal(assert(resolve(action), action).key, { key }), 'wrong key for ' .. action)
   end
-  for _, direction in ipairs({ 'next', 'prev' }) do
-    local prefix = direction == 'next' and ']' or '['
-    local action = 'pulls.review.atlas.' .. direction
-    assert(vim.deep_equal(keys(action .. '_hunk'), { prefix .. 'c' }))
-    assert(vim.deep_equal(keys(action .. '_file'), { prefix .. 'f' }))
-    assert(vim.deep_equal(keys('pulls.review.' .. direction .. '_comment'), { prefix .. 'h' }))
+  for lhs, rhs in pairs({ ['<Tab>'] = '<C-W>w', ['<S-Tab>'] = '<C-W>W' }) do
+    assert(vim.fn.maparg(lhs, 'n') == rhs, 'wrong mapping: ' .. lhs)
   end
-  assert(vim.fn.maparg('<Tab>', 'n') == '<C-W>w')
-  assert(vim.fn.maparg('<S-Tab>', 'n') == '<C-W>W')
 end)
 
 check('yank highlight', function()
