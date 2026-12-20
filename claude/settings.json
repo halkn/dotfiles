@@ -50,6 +50,8 @@
       "Read(~/**/id_ecdsa*)",
       "Read(~/**/.ssh/**)",
       "Read(~/repos/github.com/halkn/dotfiles/.config/gh/**)",
+      "Read(~/.npmrc)",
+      "Read(~/.config/pnpm/auth.ini)",
       "Edit(~/.ssh/**)",
       "Edit(~/.gnupg/**)",
       "Edit(~/repos/github.com/halkn/dotfiles/.config/gh/**)",
@@ -211,6 +213,10 @@
         {
           "path": "~/.config/pnpm/auth.ini",
           "mode": "deny"
+        },
+        {
+          "path": "~/.npmrc",
+          "mode": "deny"
         }
       ],
       "envVars": [
@@ -228,6 +234,14 @@
         },
         {
           "name": "AZURE_DEVOPS_EXT_PAT",
+          "mode": "deny"
+        },
+        {
+          "name": "NPM_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "NODE_AUTH_TOKEN",
           "mode": "deny"
         },
         {
