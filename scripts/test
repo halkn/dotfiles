@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="test/ の下の全テスト"
+# Runs every test under test/.
 set -uo pipefail
 
 rc=0

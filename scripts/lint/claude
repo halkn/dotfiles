@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-#MISE description="Claude Code の設定のガード・hook の存在と実行ビット・CLAUDE.md の不在の検査"
-#MISE hide=true
+# Checks the Claude Code guards, that every hook exists with its bit, and that no CLAUDE.md
+# shadows AGENTS.md.
 set -uo pipefail
 
 rc=0
@@ -18,7 +18,7 @@ done <<<"$unmatched"
 while IFS= read -r name; do
   [[ -n $name ]] || continue
   f="claude/hooks/$name"
-  # The wrapper tests -x whatever the file holds, while lint:exec asks for the bit only after a #!
+  # The wrapper tests -x whatever the file holds, while scripts/lint/exec asks for the bit only after a #!
   # and skips symlinks.
   mode="$(git ls-files -s -- "$f" | cut -d' ' -f1)"
   [[ $mode == 100755 ]] && continue
@@ -27,7 +27,7 @@ while IFS= read -r name; do
   elif [[ -z $mode ]]; then
     why='git で追跡されていない。git add する'
   else
-    why="git のモードが ${mode}。#! で始まる通常のファイルにする（実行ビットの直し方は lint:exec が示す）"
+    why="git のモードが ${mode}。#! で始まる通常のファイルにする（実行ビットの直し方は scripts/lint/exec が示す）"
   fi
   printf '%s: claude/settings.json の hook が参照しているが、%s\n' "$f" "$why" >&2
   rc=1

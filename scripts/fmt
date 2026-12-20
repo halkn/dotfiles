@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Formats the repository. With --check, reports what would change and writes nothing.
+set -uo pipefail
+
+# shuck's cache path is relative (docs/shell.md), so every tool runs from the root.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+failed=()
+step() {
+  local name=$1
+  shift
+  "$@" || failed+=("$name")
+}
+
+case ${1-} in
+  --check)
+    step 'mise fmt' mise fmt --check
+    step rumdl rumdl check .
+    step shuck shuck format --check .
+    step stylua stylua --check .config/nvim
+    step ryl ryl format --check .
+    ;;
+  '')
+    # `mise fmt` rewrites every config even when nothing changes, and the configs are not writable
+    # from the Claude Code sandbox (docs/claude-code.md), so it runs only when a change is needed.
+    mise fmt --check >/dev/null 2>&1 || step 'mise fmt' mise fmt
+    step rumdl rumdl fmt .
+    step shuck shuck format .
+    step stylua stylua .config/nvim
+    step ryl ryl format .
+    ;;
+  *)
+    echo '使い方: scripts/fmt [--check]' >&2
+    exit 2
+    ;;
+esac
+
+if ((${#failed[@]} > 0)); then
+  printf '失敗: %s\n' "${failed[@]}" >&2
+  exit 1
+fi

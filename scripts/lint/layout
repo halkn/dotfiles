@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="置き場所・命名・宣言の規約の検査（docs/ の機械的に判定できる規則）"
-#MISE hide=true
+# Checks the placement, naming and declaration rules in docs/ that a script can decide.
 set -uo pipefail
 
 # Rules from docs/ that a script can decide. Each message carries the reason, so the docs keep
@@ -27,7 +26,7 @@ while IFS= read -r f; do
     *.zsh) [[ -n $line && $line != *zsh* ]] && report "$f" '中身が bash / sh なら拡張子を .sh にする。shuck は拡張子で方言を判定する' ;;
   esac
   case $f in
-    test/* | mise-tasks/*)
+    test/* | scripts/* | mise-tasks/*)
       if [[ $f == *.sh || $f == *.zsh || $line == *sh* ]] && grep -Eq '^[[:space:]]*set -[a-z]*e' "$f"; then
         report "$f" 'set -e は使わず set -uo pipefail で書き、失敗するコマンドはその場で扱う（|| exit 1・|| rc=1）'
       fi
@@ -44,7 +43,7 @@ done <<<"$files"
 while IFS= read -r f; do
   [[ $f == test/* ]] || continue
   [[ $f =~ ^test/([^/]+)/(.+)_test\.sh$ ]] || {
-    report "$f" 'test/ の下のファイルは test/<領域>/<名前>_test.sh にする。test:scripts はこの名前だけを走らせる'
+    report "$f" 'test/ の下のファイルは test/<領域>/<名前>_test.sh にする。scripts/test はこの名前だけを走らせる'
     continue
   }
   area=${BASH_REMATCH[1]} name=${BASH_REMATCH[2]}
@@ -134,19 +133,6 @@ fi
 awk '$0 == "Icon[\r]" { found = 1 } END { exit !found }' .config/git/ignore ||
   report .config/git/ignore 'Icon[\r] の行を CR 入りで残す（macOS のフォルダアイコンのファイル名は Icon\r）。Edit / Write tool は CR を書けないので、このファイルを Write で書き直さない'
 
-# lint is the entry point of every check: a lint:* or test:* task left out of its depends never runs
-# in CI.
-depends="$(awk '/^\[tasks\.lint\]/ { t = 1; next } /^\[/ { t = 0 } t' mise.toml \
-  | awk '/^depends/ { d = 1 } d { print } d && /\]/ { exit }' | grep -oE '"[^"]+"' | tr -d '"')"
-tasks="$({
-  grep -oE '^\[tasks\."(lint|test):[^"]+"\]' mise.toml | sed -E 's/^\[tasks\."(.*)"\]$/\1/'
-  grep -E '^mise-tasks/(lint|test)/[^/]+$' <<<"$files" | sed -E 's|^mise-tasks/([^/]+)/|\1:|'
-})"
-while IFS= read -r task; do
-  [[ -n $task ]] || continue
-  grep -qxF "$task" <<<"$depends" || report mise.toml "$task が lint の depends に無い。lint が全ての検査の入口になる"
-done <<<"$tasks"
-
 if grep -rnE -- '---@diagnostic disable([^-]|$)' .config/nvim >&2; then
   report .config/nvim '---@diagnostic disable で範囲を外さない。型注釈で解き、解けない行だけ disable-next-line か --[[@as T]] で外す'
 fi
@@ -161,7 +147,7 @@ done < <(comm -23 <(printf '%s\n' "$servers") <(printf '%s\n' "$present"))
 
 # Comments are English so they share the vocabulary of identifiers; user-facing strings are not
 # comments and stay Japanese.
-code="$(grep -E '\.(sh|zsh|bash|lua|toml|ya?ml)$|^mise-tasks/|^\.config/git/hooks/' <<<"$files")"
+code="$(grep -E '\.(sh|zsh|bash|lua|toml|ya?ml)$|^scripts/|^mise-tasks/|^\.config/git/hooks/' <<<"$files")"
 if [[ -n $code ]] && printf '%s\n' "$code" | xargs rg -n --pcre2 '^\s*(#(?!MISE)|--)\s?.*[\p{Hiragana}\p{Katakana}\p{Han}]' >&2; then
   report comments 'コードコメントは英語で書く（ユーザーに表示する文字列は日本語のまま）'
 fi

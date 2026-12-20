@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-#MISE description="#! と実行ビットの一致の検査"
-#MISE hide=true
+# Checks that a file's #! and its executable bit agree.
 set -uo pipefail
 
-# A script that loses its bit breaks silently where it is run directly (statusline, file tasks).
+# A script that loses its bit breaks silently where it is run directly (statusline, scripts/).
 # The git mode decides, not the worktree bit: a checkout, CI's included, restores only what was
 # committed.
 rc=0
@@ -14,11 +13,11 @@ while IFS= read -r -d '' line; do
   f="${line#*$'\t'}"
   [[ $mode == 100644 || $mode == 100755 ]] || continue
   [[ -f $f ]] || continue
-  # test:scripts hands tests to the interpreter, so a test needs no bit and one written with the
+  # scripts/test hands tests to the interpreter, so a test needs no bit and one written with the
   # Write tool runs without a chmod.
   if [[ $f == test/*_test.sh ]]; then
     want=100644
-    drop="テストは test:scripts がインタプリタに渡すので付けない。git update-index --chmod=-x -- $f で外す"
+    drop="テストは scripts/test がインタプリタに渡すので付けない。git update-index --chmod=-x -- $f で外す"
   else
     first=
     IFS= read -r -n 2 first <"$f"
