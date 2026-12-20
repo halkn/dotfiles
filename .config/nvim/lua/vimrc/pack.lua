@@ -129,6 +129,7 @@ local plugs = {
     src = 'emrearmagan/atlas.nvim',
     config = function()
       require('atlas').setup({
+        providers = { github = {} },
         pulls = {
           diff = { layout = 'side-by-side', explorer = { preview = true } },
         },

@@ -52,6 +52,12 @@ do
   end
 end
 
+check('Atlas can review GitHub pull requests', function()
+  local repo = assert(require('atlas.providers').resolve('https://github.com/halkn/dotfiles.git'))
+  assert(repo.provider == 'github')
+  assert(require('atlas.config').provider_options(repo.provider), 'GitHub provider is disabled')
+end)
+
 check('yank highlight', function()
   scratch({ 'alpha', 'beta', 'gamma' })
   vim.cmd('normal! yy')
