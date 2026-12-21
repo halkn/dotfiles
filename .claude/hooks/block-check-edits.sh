@@ -1,9 +1,8 @@
+#!/usr/bin/env bash
 # PreToolUse(Edit|Write|NotebookEdit) from .claude/settings.json: in a cloud session, refuse edits
 # to the files that decide whether a change passes. A local session passes everything here.
 #
-# No #!: settings.json hands the file to bash, so one written by the Write tool runs without a
-# chmod. The .bash extension tells shuck the dialect in place of a #!. A cloud session has no
-# sandbox, so a write from Bash still gets past this.
+# A cloud session has no sandbox, so a write from Bash still gets past this.
 set -uo pipefail
 
 [[ ${CLAUDE_CODE_REMOTE:-} == true ]] || exit 0

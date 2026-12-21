@@ -1,8 +1,6 @@
+#!/usr/bin/env bash
 # Stop from .claude/settings.json: in a cloud session, send Claude back while scripts/check fails.
 # A local session passes: hooks run outside the sandbox, and the checks would run there too.
-#
-# No #!: settings.json hands the file to bash, so one written by the Write tool runs without a
-# chmod. The .bash extension tells shuck the dialect in place of a #!.
 set -uo pipefail
 
 [[ ${CLAUDE_CODE_REMOTE:-} == true ]] || exit 0

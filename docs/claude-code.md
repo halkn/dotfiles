@@ -124,8 +124,8 @@
 
 - クラウドのセッションには `claude/settings.json` が渡らない。sandbox・`permissions`・`autoMode` の追加ルール・PreToolUse hook・`GIT_CONFIG_*` で固定した `pre-push` は効かず、効くのは `AGENTS.md`、`.claude/settings.json`、CI と GitHub の ruleset。Project の thread では `.claude/settings.json` も効かない。main の最終保証は、ローカルと同じく ruleset と CI に置く
 - クラウドに要る守りは、`.claude/settings.json` の hook に置き、`CLAUDE_CODE_REMOTE` で分けてクラウドでだけ働かせる。ローカルでは hook が sandbox の外で動き、ユーザー設定の守りとも重なるので、何もせずに通す
-- 完了の検査は Stop hook（`.claude/hooks/on-stop.bash`）で `scripts/check` を回し、落ちたら `exit 2` で戻す。プロンプトの指示は、長いセッションでは compaction の後に失われうるため。通らない検査でセッションを止め続けないよう、3 回続けて落ちたら戻さずに終える。そのまま開いた PR は CI が止める
-- 合否を決めるファイル（`scripts/check`・`scripts/test`・`scripts/lint/`・`.claude/`・`.github/`）は、クラウドでは Edit / Write を hook（`.claude/hooks/block-check-edits.bash`）で拒否する。`permissions` に置かないのは、`deny` はローカルの意図した編集まで止め、リポジトリ側の `ask` はクラウドで人の応答を待って止まるため。クラウドには sandbox が無いので、Bash からの書き換えは止まらない。PR でこれらの diff を見る
+- 完了の検査は Stop hook（`.claude/hooks/on-stop.sh`）で `scripts/check` を回し、落ちたら `exit 2` で戻す。プロンプトの指示は、長いセッションでは compaction の後に失われうるため。通らない検査でセッションを止め続けないよう、3 回続けて落ちたら戻さずに終える。そのまま開いた PR は CI が止める
+- 合否を決めるファイル（`scripts/check`・`scripts/test`・`scripts/lint/`・`.claude/`・`.github/`）は、クラウドでは Edit / Write を hook（`.claude/hooks/block-check-edits.sh`）で拒否する。`permissions` に置かないのは、`deny` はローカルの意図した編集まで止め、リポジトリ側の `ask` はクラウドで人の応答を待って止まるため。クラウドには sandbox が無いので、Bash からの書き換えは止まらない。PR でこれらの diff を見る
 - `test/` は塞がない。hook の判定とテストは同じ変更で直すので、塞ぐとクラウドで hook を直せない。テストケースを消して通す変更は、PR の diff で見る
 - リポジトリ側の既存の `ask`（`Edit(/claude/**)` など）は、クラウドでは承認待ちで止まる。ローカルで人が確かめることを優先して残す
 - ツールは cloud environment の setup script で入れる（mise と、CI の `LINT_TOOLS`）。入れるツールの一覧の正本は CI に置き、setup script はそこから読む。Stop hook は CI と同じく `XDG_CONFIG_HOME` をリポジトリの `.config` に向け、mise の設定もリポジトリのものを使う

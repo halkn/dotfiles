@@ -49,7 +49,7 @@ while IFS= read -r f; do
   area=${BASH_REMATCH[1]} name=${BASH_REMATCH[2]}
   case $area in
     claude) target="claude/hooks/$name.sh" ;;
-    claude-project) target=".claude/hooks/$name.bash" ;;
+    claude-project) target=".claude/hooks/$name.sh" ;;
     git) target=".config/git/hooks/$name" ;;
     *) target= ;;
   esac
