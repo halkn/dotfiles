@@ -18,6 +18,7 @@
 
 - 変更後は `scripts/fmt` → `scripts/check`。`check` は整形チェック・各言語の検査・テスト・`docs/` の機械的に判定できる規則を全て含む。ツールが無ければ、先にユーザーに `mise install` を頼む
 - CI は ubuntu で `scripts/check` だけを走らせる。クラウドのセッションで直した変更は macOS で確かめていないので、PR 本文の「範囲外 / 既知の問題」にそう書く
+- クラウドのセッションでは、終える前に Stop hook が `scripts/check` を回し、検査の入口と設定（`scripts/check`・`scripts/test`・`scripts/lint/`・`.claude/`・`.github/`）の編集を hook が拒否する。検査が誤っている・必要なものに届かないときは、Bash で書き換えるなどして回避せず、止まった理由を報告する。合否を決めるファイルを回避して変えると、PR の検査が意味を失うため
 
 ## Conventions
 

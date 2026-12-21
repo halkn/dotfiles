@@ -49,11 +49,12 @@ while IFS= read -r f; do
   area=${BASH_REMATCH[1]} name=${BASH_REMATCH[2]}
   case $area in
     claude) target="claude/hooks/$name.sh" ;;
+    claude-project) target=".claude/hooks/$name.bash" ;;
     git) target=".config/git/hooks/$name" ;;
     *) target= ;;
   esac
   if [[ -z $target ]]; then
-    report "$f" "test/$area/ は対象の置き場所に対応しない（claude・git）"
+    report "$f" "test/$area/ は対象の置き場所に対応しない（claude・claude-project・git）"
   elif ! grep -qxF "$target" <<<"$files"; then
     report "$f" "対象の $target が無い"
   fi

@@ -4,7 +4,7 @@
 
 `claude/` の中身は `~/.claude/` にリンクされ、全てのプロジェクトの Claude Code に効く。この dotfiles は複数の PC で共用し、PC ごとに別の claude.ai アカウントでサインインする。作業の規範は、アカウントから同期する plugin が持つ。`claude/CLAUDE.md` には、ユーザーについての事実と、この dotfiles の端末に限る指示を書く（「CLAUDE.md の基準」）。このリポジトリ専用の指示は `AGENTS.md` に書く。
 
-好みの設定（表示・言語・エディタ操作・output style・statusline・プラグインの選択）は対象外。既定値と同じ値は書かない。前提は macOS（Seatbelt）で、WSL（bubblewrap）には当てはめない。例外として、認証情報のファイル名を閉じる `Read` deny は WSL でも効く形で書く（「sandbox の基準」）。
+好みの設定（表示・言語・エディタ操作・output style・statusline・プラグインの選択）は対象外。既定値と同じ値は書かない。前提は macOS（Seatbelt）で、WSL（bubblewrap）には当てはめない。クラウドのセッションは「クラウドのセッションの基準」に分ける。例外として、認証情報のファイル名を閉じる `Read` deny は WSL でも効く形で書く（「sandbox の基準」）。
 
 ## 使い方の原則
 
@@ -119,6 +119,16 @@
 - worktree で走る agent に settings・hook を変える作業を任せない。`denyWrite` が指すのは本体の `claude/` だけで、worktree 内の複製は守られない
 - worktree は Claude Code 自身の機能で作る。sandbox は作業ディレクトリの下の `.zshrc` への書込を拒否するので、Bash から作ると追跡している `.config/zsh/.zshrc` の checkout で失敗する
 - 人の worktree（hw の `.wt/`）はメイン checkout の中に置き（[shell.md](shell.md) の「決定と理由」）、メイン checkout のセッションからは書かせない（「sandbox の基準」）。メイン checkout の Claude に人の worktree を編集させない
+
+## クラウドのセッションの基準
+
+- クラウドのセッションには `claude/settings.json` が渡らない。sandbox・`permissions`・`autoMode` の追加ルール・PreToolUse hook・`GIT_CONFIG_*` で固定した `pre-push` は効かず、効くのは `AGENTS.md`、`.claude/settings.json`、CI と GitHub の ruleset。Project の thread では `.claude/settings.json` も効かない。main の最終保証は、ローカルと同じく ruleset と CI に置く
+- クラウドに要る守りは、`.claude/settings.json` の hook に置き、`CLAUDE_CODE_REMOTE` で分けてクラウドでだけ働かせる。ローカルでは hook が sandbox の外で動き、ユーザー設定の守りとも重なるので、何もせずに通す
+- 完了の検査は Stop hook（`.claude/hooks/on-stop.bash`）で `scripts/check` を回し、落ちたら `exit 2` で戻す。プロンプトの指示は、長いセッションでは compaction の後に失われうるため。通らない検査でセッションを止め続けないよう、3 回続けて落ちたら戻さずに終える。そのまま開いた PR は CI が止める
+- 合否を決めるファイル（`scripts/check`・`scripts/test`・`scripts/lint/`・`.claude/`・`.github/`）は、クラウドでは Edit / Write を hook（`.claude/hooks/block-check-edits.bash`）で拒否する。`permissions` に置かないのは、`deny` はローカルの意図した編集まで止め、リポジトリ側の `ask` はクラウドで人の応答を待って止まるため。クラウドには sandbox が無いので、Bash からの書き換えは止まらない。PR でこれらの diff を見る
+- `test/` は塞がない。hook の判定とテストは同じ変更で直すので、塞ぐとクラウドで hook を直せない。テストケースを消して通す変更は、PR の diff で見る
+- リポジトリ側の既存の `ask`（`Edit(/claude/**)` など）は、クラウドでは承認待ちで止まる。ローカルで人が確かめることを優先して残す
+- ツールは cloud environment の setup script で入れる（mise と、CI の `LINT_TOOLS`）。入れるツールの一覧の正本は CI に置き、setup script はそこから読む。Stop hook は CI と同じく `XDG_CONFIG_HOME` をリポジトリの `.config` に向け、mise の設定もリポジトリのものを使う
 
 ## 一時ファイルと確認
 
