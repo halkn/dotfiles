@@ -55,7 +55,7 @@
 - 入口が閉じている操作（`mise run sync|update`）は完全一致で ask に列挙する。引数の形が開いている操作（`mise bootstrap`）は両端だけを固定し（他ホストへの作用は deny、`--force-dotfiles`・`--yes` を先頭に置いた形は ask、`status`・`plan`・`--dry-run` は allow）、残りは classifier に任せる
 - パターンは、実際に打たれる形を確かめてから書く。オプションは `--opt=value` の形も併記する
 - subagent に委譲するかどうかはハーネスの既定に任せ、CLAUDE.md にも設定の上限（同時実行数・入れ子の深さ）にも置かない
-- model を指定せずに起動した subagent は sonnet で動かす（`CLAUDE_CODE_SUBAGENT_MODEL`）。調査・検索の下請けに親と同じ上位の model は要らない。呼び出し側や agent 定義が model を指定したときはそちらが優先されるので、上位の model が要る subagent はそこで指定する
+- model を指定せずに起動した subagent は sonnet で動かす（`CLAUDE_CODE_SUBAGENT_MODEL`）。下請けに親と同じ上位の model は要らない。呼び出し側や agent 定義が model を指定したときはそちらが優先されるので、上位の model が要る subagent はそこで指定する。組込みの Explore と Plan はこの変数の対象外で、親の model のまま使う。全てに強制する `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` は個別の指定も無視するので使わず、Explore を同名の agent 定義で置き換えることも、組込みの prompt と tools を自分で保守することになるのでしない
 
 ## sandbox の基準
 
