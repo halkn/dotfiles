@@ -10,7 +10,7 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
 | --- | --- | --- |
 | `.config/` | Config for bash, a minimal zsh, git, Neovim, mise, herdr and other tools | `~/.config/*`; bash's two files also at `~/.bash_profile`, `~/.bashrc` |
 | `.zshenv` | Points zsh at `.config/zsh` | `~/.zshenv` |
-| `claude/` | Claude Code user settings, hooks and global instructions | `~/.claude/*` |
+| `claude/` | Claude Code user settings, hooks, global instructions and the `html-shot` command | `~/.claude/*` |
 | `.claude/` | Claude Code settings for working on this repository | — |
 | `mise.toml`, `mise-tasks/` | What a machine gets besides tools (links, OS packages, login shell), and the tasks below | — |
 | `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository, as CI does | — |
@@ -82,7 +82,7 @@ These files are gitignored and hold what differs per machine:
 | Task | Use it when |
 | --- | --- |
 | `mise run sync` | this repository changed and the machine should follow |
-| `mise run update` | mise, tools, OS packages, herdr plugins and Claude Code should move to newer versions |
+| `mise run update` | mise, tools, OS packages, herdr plugins, Claude Code and the Chromium of `html-shot` should move to newer versions |
 
 Only `update` moves versions, and it does not pull, so run `sync` first.
 
@@ -117,6 +117,12 @@ starting Neovim.
   for everyone, admins included**. Run `rpo setup --dry-run` first. On a
   private one it skips the ruleset, which GitHub Free does not enforce
   there.
+- `html-shot page.html` renders a page under the current directory with
+  headless Chromium, at desktop and mobile widths, into
+  `.scratch/html-shot/*.png`. Claude Code runs it to look at the HTML it
+  writes. The page has no network, so anything loaded from a CDN is missing
+  and reported. `mise bootstrap` installs what it needs; on WSL the
+  packages are those of Ubuntu 26.04.
 - herdr opens a workspace per clone or worktree. The keys are in
   `.config/herdr/config.toml`.
 

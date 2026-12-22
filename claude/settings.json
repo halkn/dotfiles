@@ -283,7 +283,8 @@
       "git ls-remote *",
       "git remote update*",
       "git remote prune*",
-      "gh *"
+      "gh *",
+      "html-shot *"
     ]
   },
   "tui": "fullscreen",
