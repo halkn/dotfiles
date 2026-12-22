@@ -101,7 +101,7 @@ tools="$(awk '
 while IFS=$'\t' read -r key line; do
   [[ -n $key ]] || continue
   case $key in
-    pypi:playwright) ;; # the one exception (docs/mise.md)
+    pypi:playwright) ;; # docs/mise.md
     npm:* | pipx:* | pypi:*)
       report .config/mise/config.toml "$key: node や python に依存する配布（npm・pipx・pypi）で入れない"
       ;;

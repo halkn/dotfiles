@@ -100,7 +100,7 @@ expect 2 'XDG_DATA_HOME=/x html-shot a.html'
 
 expect 0 'html-shot docs/a.html'
 expect 0 'html-shot a.html 2>&1'
-# The path of the script or of its output is a mention, not a call.
+# A path is not a call.
 expect 0 'ls .scratch/html-shot | head'
 expect 0 'rg x claude/bin/html-shot.py | head'
 expect 0 'git push'

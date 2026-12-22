@@ -33,7 +33,7 @@ jq = "latest"
 yq = "latest"
 "github:halkn/mdvu" = { version = "latest", minimum_release_age = "0s" }
 
-# html-shot; its sandbox can read uv's own Pythons, not any other
+# html-shot; its sandbox reads only uv's Pythons
 "pypi:playwright" = { version = "latest", install_env = { UV_PYTHON_PREFERENCE = "only-managed" } }
 
 # vcs

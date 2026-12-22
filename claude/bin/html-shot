@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# html-shot <file.html>: renders a page headlessly into .scratch/html-shot/*.png for Claude to read.
-#
-# sandbox.excludedCommands runs this outside the Claude Code sandbox, where Chromium cannot start,
-# so everything past this script runs in a sandbox of its own (docs/claude-code.md).
+# Renders an HTML file into .scratch/html-shot/*.png, in a sandbox of its own (docs/claude-code.md).
 set -uo pipefail
 
 die() {
@@ -29,7 +26,7 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/html-shot.XXXXXX")" || exit 1
 trap 'rm -rf "$tmp"' EXIT
 tmp="$(cd -- "$tmp" && pwd -P)" || exit 1
 
-# A clean environment: tokens in the caller's are none of the page's business.
+# env -i keeps the caller's tokens out.
 run=(
   /usr/bin/env -i "HOME=$tmp" "TMPDIR=$tmp" "MAC_CHROMIUM_TMPDIR=$tmp" PATH=/usr/bin:/bin LANG=C.UTF-8
   PLAYWRIGHT_BROWSERS_PATH=0 "$python" -I -B "$bin/html-shot.py" "$root" "$out" "$1"

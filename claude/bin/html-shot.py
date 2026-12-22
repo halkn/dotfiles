@@ -1,4 +1,4 @@
-"""Renders one HTML file with headless Chromium into PNG tiles. Run through html-shot only."""
+"""Run by html-shot, inside its sandbox."""
 
 import math
 import mimetypes
@@ -6,10 +6,10 @@ import sys
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
-# https gives the page a secure context; nothing is ever sent to it.
+# Never contacted; https makes the page a secure context.
 ORIGIN = "https://html-shot.invalid"
 VIEWPORTS = {"desktop": (1280, 800), "mobile": (390, 844)}
-# Taller images are scaled down when Claude reads them, and text stops being legible.
+# Claude reads taller images scaled down.
 TILE_HEIGHT = 1200
 MAX_TILES = 20
 
@@ -21,7 +21,7 @@ SECRET_DIRS = {"secrets", "credentials", ".ssh"}
 
 
 def resolve(root, url_path):
-    """The file a page may load for url_path, or None. What Read denies must not reach an image."""
+    """The file to serve, or None. Refuses what Read denies."""
     path = (root / unquote(url_path).lstrip("/")).resolve()
     if not path.is_relative_to(root) or not path.is_file():
         return None
@@ -55,7 +55,7 @@ def shoot(browser, root, target, out, name, size):
     )
     relative = target.relative_to(root)
     page.goto(f"{ORIGIN}/{quote(relative.as_posix())}")
-    # Scrolls through once so that content revealed on scroll is in the picture.
+    # Triggers content revealed on scroll.
     page.evaluate(
         """async () => {
           for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) {
@@ -73,7 +73,7 @@ def shoot(browser, root, target, out, name, size):
     slug = relative.with_suffix("").as_posix().replace("/", "-").lstrip(".")
     for index in range(MAX_TILES):
         file = out / f"{slug}-{name}-{index + 1:02}.png"
-        # A shorter page than last time must not leave old tiles behind.
+        # Clears tiles of a longer previous run.
         file.unlink(missing_ok=True)
         if index >= tiles:
             continue

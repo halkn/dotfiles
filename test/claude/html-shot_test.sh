@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Which files a rendered page can load. The browser and the OS sandbox around it are not covered:
-# neither starts inside the Claude Code sandbox, nor is Playwright installed in CI.
+# Which files a page can load. The browser cannot start here or in CI.
 set -uo pipefail
 
 bin="$(CDPATH= cd -- "$(dirname -- "$0")/../../claude/bin" && pwd)"

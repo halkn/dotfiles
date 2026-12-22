@@ -26,7 +26,7 @@ step "mise self-update" mise self-update --yes
 step "mise upgrade" mise upgrade --global
 step "bootstrap packages" mise bootstrap packages upgrade
 optional_step "claude update" claude update
-# Each Playwright release drives one browser build, kept in that release's directory.
+# Each Playwright release needs its own Chromium build.
 step "chromium" env PLAYWRIGHT_BROWSERS_PATH=0 mise exec pypi:playwright -- playwright install --only-shell chromium
 # `plugin update` rather than reviewr's documented uninstall and install: the plugin stays registered
 # throughout, so a failed install cannot leave it removed. Its config lives apart and stays either way.
