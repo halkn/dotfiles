@@ -27,7 +27,7 @@ tool の cache・state・data は XDG の各ディレクトリに置く。worktr
 
 新しい操作をどこに置くかは、次の順に決める。
 
-1. 既存の外部ツール（git の操作なら git-fz）で足りるなら、何も作らない
+1. 既存の外部ツール（git の操作なら git のコマンドとその補完）で足りるなら、何も作らない
 1. 選んで 1 つのコマンドを打つだけなら、関数を作らない。bash ではツールが出力する補完（`.config/bash/completions/` の 1 行）に寄せる。`hw` は補完を出さず、引数は herdr のキーから開く `hw` の picker で選ぶ
 1. clone の置き場所・一覧・作成と GitHub 側の設定なら、外部の CLI の [rpo](https://github.com/halkn/rpo) に足す。dotfiles には置かない
 1. herdr の workspace と worktree なら、外部の CLI の [hw](https://github.com/halkn/hw) に足す。picker も hw が持つ。dotfiles には `config.toml` のキーだけを足す
