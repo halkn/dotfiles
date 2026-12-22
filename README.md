@@ -119,8 +119,6 @@ starting Neovim.
   there.
 - herdr opens a workspace per clone or worktree. The keys are in
   `.config/herdr/config.toml`.
-- Branches, commits and staging are picked with
-  [git-fz](https://github.com/halkn/git-fz).
 
 ## Changing this repository
 

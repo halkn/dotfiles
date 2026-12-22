@@ -36,7 +36,6 @@ yq = "latest"
 # vcs
 gh = "latest"
 delta = "latest"
-"github:halkn/git-fz" = { version = "latest", minimum_release_age = "0s" }
 "github:halkn/rpo" = { version = "latest", minimum_release_age = "0s" }
 
 # editor
