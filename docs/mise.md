@@ -15,7 +15,8 @@
 - 固定しないことで起きる次の 2 つは許容する
   - `scripts/check` が使うツールの版がマシン間・CI と手元の間でずれ、検査の結果が変わる
   - lockfile の checksum が無いので、既存のリリースの asset が差し替えられると、`minimum_release_age` を通り抜けてそのまま入る
-- ツールは、できるだけ他の依存が無い形で入れる（npm・pipx・node・bun は `scripts/lint/layout` が拒む）。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
+- ツールは、できるだけ他の依存が無い形で入れる（npm・pipx・pypi・node・bun は `scripts/lint/layout` が拒む）。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
+- 例外は `pypi:playwright` だけにする（`html-shot` が使う）。単体のバイナリの配布が無く、Python 版は driver の node を同梱するので、node をグローバルに置かずに済む。hook から `uv tool` で入れると、依存は同じまま、ツールの宣言先と `minimum_release_age` から外れる。ブラウザは mise の対象外なので bootstrap hook と `mise run update` で取得し、Playwright のインストール先に収める
 - JavaScript は mise で pnpm だけを入れる。node はグローバルに置かず、プロジェクトの `devEngines.runtime` に従って pnpm が入れる。JavaScript / TypeScript はほとんど書かないので、Neovim にその LSP・treesitter の parser を置かない
 - LSP・formatter・linter は、その言語の toolchain と同じ場所に置く。Go はグローバルなので `gopls`・`golangci-lint` も `.config/mise/config.toml` に、Python はプロジェクトの環境で固定するので `pyright`・`ruff` は mise で宣言せずそのプロジェクトの環境から起動する
 - shell の alias・関数と環境変数は bash の設定に置く。mise の `[env]` は、このリポジトリの task が使うものだけを `mise.toml` に置く。マシン固有の値は追跡外の `*.local` に置き、マシン固有のツールは `mise run update` の対象に入るよう `.config/mise/config.local.toml` に置く

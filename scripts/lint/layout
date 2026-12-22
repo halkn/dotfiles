@@ -48,7 +48,10 @@ while IFS= read -r f; do
   }
   area=${BASH_REMATCH[1]} name=${BASH_REMATCH[2]}
   case $area in
-    claude) target="claude/hooks/$name.sh" ;;
+    claude)
+      target="claude/hooks/$name.sh"
+      grep -qxF "claude/bin/$name" <<<"$files" && target="claude/bin/$name"
+      ;;
     git) target=".config/git/hooks/$name" ;;
     *) target= ;;
   esac
@@ -98,8 +101,9 @@ tools="$(awk '
 while IFS=$'\t' read -r key line; do
   [[ -n $key ]] || continue
   case $key in
-    npm:* | pipx:*)
-      report .config/mise/config.toml "$key: node や python に依存する配布（npm・pipx）で入れない"
+    pypi:playwright) ;; # docs/mise.md
+    npm:* | pipx:* | pypi:*)
+      report .config/mise/config.toml "$key: node や python に依存する配布（npm・pipx・pypi）で入れない"
       ;;
     node | bun)
       report .config/mise/config.toml "$key を入れない。JavaScript は pnpm だけにし、node はプロジェクトの devEngines.runtime から pnpm が入れ、npm の配布物は pnpm exec で起動する"

@@ -22,6 +22,8 @@ macOS / WSL の端末で、この dotfiles の sandbox・hook・ツールが効�
   - 上流のソースは `gh api -H 'Accept: application/vnd.github.raw' 'repos/<o>/<r>/contents/<path>?ref=<版>'` で読む
     - 大きなファイルの中を探すときは raw を使わず、`gh api 'repos/<o>/<r>/contents/<path>?ref=<版>' --jq '.content | @base64d | split("\n") | to_entries[] | select(.value | test("<re>")) | "\(.key+1): \(.value)"'` で行番号付きに絞る。raw の大きな出力は tool-results に退避され、Bash から読めない
   - 手元にある他のリポジトリの clone（`~/repos` の下）は、読む前に `/add-dir` を頼む。`~/.local/share` のインストール先は Bash で読み、確認を受け入れる
+- HTML を作るか直したら、`html-shot <相対パス>` を裸で実行し、出力された PNG を Read で全て見てから完了と言う。sandbox の中では Chromium が起動しないので、Playwright を直接使わない
+  - 通信は閉じている。CDN の読込は「読み込めない」と出て、その分は見た目に反映されない
 - `git pull` は sandbox の除外に入っていないので、`git fetch` と `git merge` に分ける
 - sandbox・`blockReadsOutsideWorkingDirectories` の拒否、allowlist に無いホストへの通信、依存の取得（`mise install`・`go get`・`go mod tidy`・`uv add`・`pnpm add` など）は、`/add-dir` か `!` での実行をユーザーに頼む
   - 依存の取得は、sandbox からパッケージのレジストリに届かないので、中で試さずに最初から頼む
