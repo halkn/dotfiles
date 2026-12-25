@@ -36,9 +36,6 @@ yq = "latest"
 # diagrams (docs/mise.md)
 "npm:likec4" = { version = "latest", node = "lts", postinstall = { when = "always", run = 'rm -rf ~/.claude/skills/likec4-dsl && mkdir -p ~/.claude/skills && cp -R "$MISE_TOOL_INSTALL_PATH/node_modules/likec4/skills/likec4-dsl" ~/.claude/skills/' } }
 
-# html-shot; its sandbox reads only uv's Pythons
-"pypi:playwright" = { version = "latest", install_env = { UV_PYTHON_PREFERENCE = "only-managed" } }
-
 # vcs
 gh = "latest"
 delta = "latest"
@@ -71,3 +68,19 @@ rename_exe = "emmylua_ls"
 version = "latest"
 matching = "emmylua_check"
 rename_exe = "emmylua_check"
+
+# browser for Claude Code (docs/claude-code.md)
+[tools."npm:@playwright/cli"]
+version = "latest"
+os = ["macos"]
+node = "lts"
+
+[tools."npm:@playwright/cli".postinstall]
+when = "always"
+run = '''
+rm -rf ~/.claude/skills/playwright-cli &&
+  mkdir -p ~/.claude/skills &&
+  cp -R "$MISE_TOOL_INSTALL_PATH/node_modules/@playwright/cli/skills/playwright-cli" ~/.claude/skills/ &&
+  PLAYWRIGHT_BROWSERS_PATH=~/.cache/ms-playwright \
+    "$MISE_TOOL_INSTALL_PATH/node_modules/.bin/playwright-cli" install-browser chromium --only-shell
+'''

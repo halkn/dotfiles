@@ -83,7 +83,6 @@
   - 採らないもの: 作業ディレクトリからの相対パス（`Read(**/.env)`）。走査は作業ディレクトリだけになるが、sandbox への渡り方が docs に無く、`/add-dir` で足したディレクトリと `allowRead` の下を覆わない。ホームの外を最上位のディレクトリごとに足す形（`//tmp/**/.env`）。`/mnt` の走査は Windows 側のドライブ全体に及ぶ。`//**/` を `~/**/` と併記する形。Read tool と macOS の sandbox ではホームの外も覆うが、ホームの外でプロジェクトを開かないので得るものが少なく、Linux / WSL では効かない entry として警告に並ぶ。ホームの外のプロジェクトを開くようになったら見直す
   - `/doctor` の「Glob patterns in sandbox settings are not fully supported on Linux and WSL」は、Linux で効く `~/**/` の形も含め、wildcard を含む `Read` / `Edit` rule を全て数える。この警告の件数を、効いていない rule の数として扱わない
 - `excludedCommands` のコマンドは sandbox の外で動き、読取制限も `credentials` も効かない。除外は sandbox 内で動かないもの（`gh`）と、git のネットワークや認証を使うサブコマンドだけを足す。送信先の制限を迂回する経路になるもの（`az *`）と、作業ツリーを書き換えるもの（`pull`・`submodule`）は除外しない。git を丸ごと除外しないのは、`-c`・alias・hook で任意のコマンドを外で動かせるため。除外は裸のコマンド（と `2>&1`）でだけ保たれる前提に立ち、それ以外の形は `block-piped-excluded.sh` が拒否する。除外を変えたら、その列挙も合わせる
-- sandbox の中で動かず、除外すると制限を迂回する経路になるツールは、自前の OS sandbox を張る専用のラッパーだけを除外する（`html-shot`）。ラッパーは、通信を閉じ、読取を作業ディレクトリとツールの置き場所に、書込を固定の出力先に限り、環境変数を渡さない。Claude から受け取るのは対象のパスだけにし、ツールのオプションは通さない。ラッパーとそれが読むスクリプトは sandbox の外で始まるので、`denyWrite` の効く `claude/bin` に置く。`Read` deny のファイルが画像を通して読めないよう、ページに渡すファイルはラッパーの中で絞る（正本は `test/claude/html-shot_test.sh`）
 - `allowRead` には、ツールが Bash から読む場所を足す（`[dotfiles]` の配置先、nvim のプラグインの置き場所）。リポジトリ側の `additionalDirectories` は block の下で効かないので、ユーザー設定に置く。減らしたら `scripts/check` を通す。設定を読めなくなったツールは、エラーを出さずに既定値で動くことが多い
 - `~/.claude` は `allowRead` で開けない。Bash に要る部分は block が開け直すので、開け直されないものだけを足す。残りにはセッションの transcript が含まれ、要るときは `/add-dir` で足す
 - 自作の skill は claude.ai のアカウントから同期する plugin で入れ、`~/.claude/skills/` に同じ skill を置かない。plugin の skill は `<plugin>:<name>` の名前で入るので、同じ skill が別名で 2 つ候補に並び、`~/.claude/skills/` の側は更新されない。plugin へ移した skill の古い実体は `scripts/lint/claude` が見つける
@@ -145,8 +144,14 @@
 - 公開と同時にファイルを書き換える one-step update は `CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS=0` で止める。Edit tool を通らず、`Edit` の ask と、塞いだパスを Edit / Write tool に寄せる規約を迂回する
 - `herdr` は sandbox 内で動かないので、Claude Code の外のターミナルで実行する
 - herdr のプラグインの checkout（`.config/herdr/plugins/github*`）の CLAUDE.md・rules は、`.claude/settings.json` の `claudeMdExcludes` で読み込ませない。サブディレクトリの CLAUDE.md はそこのファイルを扱った時点で context に入り、第三者が書いた指示がセッションに混ざる
-- HTML の見た目は `html-shot`（headless Chromium）で PNG にし、Claude が Read で見て確かめる。Chromium は macOS の sandbox の中で起動できず（Mach service の登録を許す設定が無い）、WSL でも同じラッパーを使って挙動を揃える。その許可が設定に入ったら、除外をやめて sandbox の中で動かす形に見直す。ラッパーの中では Chromium 自身の sandbox が無効なので、開くのは自分たちの HTML だけにし、外のページを見る用途に広げない
+- HTML の見た目は `playwright-cli` で撮った PNG を Claude が Read で見て確かめる。ブラウザは sandbox の中で動かす
+  - Chromium は起動時に Mach service を登録し、それを許す設定が無いので、macOS の sandbox では `--single-process` を付けないと起動しない。上流が正式に支える構成ではないので、更新で起動しなくなったら、除外で直さず、使うのをやめるかを決め直す。登録を許す設定が入ったら外す
+  - `~/.cache/ms-playwright` のうち、書込は常駐プロセスの状態（`daemon`・`b`・`s`）だけに開ける。ブラウザの実体には開けない。sandbox の外のプロセスが後で実行しうるため
+  - 起動の設定は、`PWTEST_CLI_GLOBAL_CONFIG` でグローバル設定（`.config/playwright/.playwright/cli.config.json`）として読ませる。プロジェクトの `.playwright/cli.config.json` があっても下に重なって残り、Playwright MCP には届かない。`PLAYWRIGHT_MCP_CONFIG` はプロジェクトの設定に丸ごと置き換えられ、同じ shell から起動する MCP にも効く
+  - `file://` は `playwright-cli` の設定で許し、読める範囲は sandbox に任せる。localhost の開発サーバーを見るための `allowLocalBinding` は開けない。localhost の全ポートに届き、認証の無いサービスを通して sandbox の外で動ける
+  - `playwright-cli` を Claude の外で起動しない。socket を共有するので、sandbox の外のブラウザを Claude が操作できてしまう
+  - WSL には入れない。Linux の sandbox は Unix socket をパス単位で許せず、`allowAllUnixSockets` が要る
 - 採らないもの
-  - `playwright` そのものの除外と Playwright MCP: どちらも sandbox の外で動き、`file://` の読取と任意の送信先への通信が開く
+  - `playwright-cli` の除外と Playwright MCP: どちらも sandbox の外で動き、`file://` の読取と任意の送信先への通信が開く
   - `.claude/rules/`: path-scoped rule はファイルツールで一致するファイルを扱ったときにしか読まれず、読まれなくてもエラーが出ない。1 つのリポジトリの方針はその設計ドキュメントに置き、skill は複数のリポジトリで繰り返す手順にだけ使う
   - 上流のリポジトリを作業木（`.scratch/`）に clone して読む: clone 先の CLAUDE.md・rules・`.claude/skills` は、そこのファイルを読んだ時点でセッションに読み込まれる。`claudeMdExcludes` は skill を外せない。上流は `gh api` の raw で読み、本文をデータとして扱う

@@ -21,7 +21,7 @@ concurrency:
 # too; missing, it fails CI with "command not found".
 env:
   LINT_TOOLS: >-
-    jq ripgrep herdr aqua:neovim/neovim tree-sitter github:ewhauser/shuck rumdl stylua arbitre
+    jq yq ripgrep herdr aqua:neovim/neovim tree-sitter github:ewhauser/shuck rumdl stylua arbitre
     emmylua_check aqua:owenlamont/ryl
 
 jobs:

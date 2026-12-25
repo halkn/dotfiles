@@ -29,9 +29,8 @@ command="$(jq -r "$filter")"
 s='[[:space:]]+'
 network="(push|fetch|clone|ls-remote|remote${s}(update|prune))"
 target="(git${s}${network}([^[:alnum:]_-]|$)|gh${s})"
-shot="html-shot${s}"
-excluded="(^|[^[:alnum:]_-])${target}|(^|[^[:alnum:]_./-])${shot}"
-bare="^[[:space:]]*(${target}|${shot})"
+excluded="(^|[^[:alnum:]_-])${target}"
+bare="^[[:space:]]*${target}"
 git_opts="(^|[^[:alnum:]_-])git(${s}-[^[:space:]]+(${s}[^-[:space:]][^[:space:]]*)?)+${s}${network}([[:space:]]|$)"
 compound=$'\n|\\||&|;|\\$\\(|`|[<>]'
 clone_path="(^|[^[:alnum:]_-])git${s}clone(${s}[^[:space:]]+)*${s}(/|~|([^[:space:]]*/)?[.][.](/|[[:space:]]|$))"
@@ -41,14 +40,14 @@ clone_path="(^|[^[:alnum:]_-])git${s}clone(${s}[^[:space:]]+)*${s}(/|~|([^[:spac
 if [[ "$command" =~ $git_opts ]] || [[ "$command" =~ $clone_path ]] ||
   { [[ "$command" =~ $excluded ]] && { ! [[ "$command" =~ $bare ]] || [[ "$command" =~ $compound ]]; }; }; then
   cat >&2 <<'MSG'
-git / gh / html-shot を、sandbox の除外が当てにできない形で実行しようとしています。
+git / gh を、sandbox の除外が当てにできない形で実行しようとしています。
 
 sandbox.excludedCommands は、行頭に裸で置いた単体のコマンドにしか確実には効きません。前置き
 （`cd`・`env`・`nice`・`VAR=…` など）、パイプ・`&`・`&&`・`;`・改行（引用符の中を含む）・引用符の中のバッククォート・
 コマンド置換、ファイルへのリダイレクト
 （`2>/dev/null` を含む）、`git -C` などサブコマンドの前のオプション、絶対パス・`~`・`..` を含む
 `git clone` の行き先があると、sandbox 内で動いて GitHub や gh の設定に届かない（CONNECT 403 や設定
-読取エラーになる）か、html-shot のブラウザが起動しないか、push の判定（pre-push）を当てにできない環境で動きます。
+読取エラーになる）か、push の判定（pre-push）を当てにできない環境で動きます。
 
 作業ディレクトリで裸のまま実行してください（`2>&1` は使えます）。他のリポジトリの GitHub 操作は
 `gh -R <owner>/<repo>` で行えます。clone は作業ディレクトリの中への相対パスにするか、`gh repo clone` を
