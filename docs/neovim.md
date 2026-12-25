@@ -38,6 +38,7 @@
 
 - エディタ上の診断・整形と食い違ったら、`scripts/check` が走らせる `stylua --check` と `emmylua_check --warnings-as-errors` の結果に合わせる
 - `.emmyrc.json` で規則ごと外すのは、Neovim の設定の書き方と構造的に合わない規則だけにする
+- 既定で hint になる規則のうち、残すと害があるもの（未使用・非推奨など）は `.emmyrc.json` の `severity` で warning に上げる。hint は `--warnings-as-errors` でも検査を落とさない
 - テストは `.config/nvim/test/` に置く。ここが持つのは、設定のつなぎ込みと、組み合わせた状態での代表的な操作だけ。モジュール単体の回帰テストは `kago.nvim` 側に置く
 
 ## 決定と理由

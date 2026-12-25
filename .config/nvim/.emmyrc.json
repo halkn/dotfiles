@@ -3,6 +3,16 @@
   "completion": {
     "callSnippet": true
   },
+  "diagnostics": {
+    "severity": {
+      "deprecated": "warning",
+      "duplicate-require": "warning",
+      "preferred-local-alias": "warning",
+      "redefined-local": "warning",
+      "unreachable-code": "warning",
+      "unused": "warning"
+    }
+  },
   "format": {
     "externalTool": {
       "program": "stylua",

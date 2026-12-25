@@ -4,7 +4,7 @@ vim.g.maplocalleader = [[,]]
 local map = vim.keymap.set
 
 local remap = function(mode, lhs, rhs)
-  vim.keymap.set(mode, lhs, rhs, { remap = true })
+  map(mode, lhs, rhs, { remap = true })
 end
 
 map('n', 'k', 'gk')
