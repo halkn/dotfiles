@@ -27,10 +27,3 @@
 # (herdr 0.9.3), so the tracked files are allowlisted instead.
 .config/herdr/*
 !.config/herdr/config.toml
-!.config/herdr/plugins/
-.config/herdr/plugins/*
-!.config/herdr/plugins/config/
-.config/herdr/plugins/config/*
-!.config/herdr/plugins/config/persiyanov.reviewr/
-.config/herdr/plugins/config/persiyanov.reviewr/*
-!.config/herdr/plugins/config/persiyanov.reviewr/config.toml
