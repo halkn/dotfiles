@@ -39,7 +39,7 @@
 - エディタ上の診断・整形と食い違ったら、`scripts/check` が走らせる `stylua --check` と `emmylua_check --warnings-as-errors` の結果に合わせる
 - `.emmyrc.json` で規則ごと外すのは、Neovim の設定の書き方と構造的に合わない規則だけにする
 - 既定で hint になる規則のうち、残すと害があるもの（未使用・非推奨など）は `.emmyrc.json` の `severity` で warning に上げる。hint は `--warnings-as-errors` でも検査を落とさない
-- テストは `.config/nvim/test/` に置く。ここが持つのは、設定のつなぎ込みと、組み合わせた状態での代表的な操作だけ。モジュール単体の回帰テストは `kago.nvim` 側に置く
+- テストは `.config/nvim/tests/test_<領域>.lua` に置く。ここが持つのは、設定のつなぎ込みと、組み合わせた状態での代表的な操作だけ。モジュール単体の回帰テストは `kago.nvim` 側に置く
 
 ## 決定と理由
 
@@ -47,3 +47,5 @@
 - option の値は `vim.o` / `vim.bo` / `vim.wo` で代入し、`vim.opt` は `:append` などの list・map の操作だけに使う。`vim.opt` への代入は Neovim の型注釈と合わず、`emmylua_check` が警告で落ちる
 - `.emmyrc.json` では `lua/` を `workspace.library` ではなく `workspaceRoots` に置く。library に入れると自分の設定が外部ライブラリ扱いになり、型エラーを入れても `emmylua_check` が「No issues found」を返す
 - `.emmyrc.json` では `strict.requirePath` を有効にし、`moduleMap` で `lua/` より上のパスを落とす。既定の解決は末尾の一致で足りるので、`require('atlas')` が `lua/plugins/atlas.lua` に当たる
+- テストの実行には mini.test を使う。busted は luarocks と Lua の環境を別に要し、plenary.nvim は保守が終わっている。入れるのは `tests/run.lua` で、`lua/plugins/` には置かない。版は `nvim-pack-lock.json` で他の plugin と同じに固定する
+- テストは mini.test の child process に分けず、設定を読んだ Neovim の中で動かす。確かめるのは組み合わせた状態なので、case ごとに起動し直しても得るものが無い

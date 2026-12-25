@@ -20,6 +20,10 @@
       "rev": "bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3",
       "src": "https://github.com/rebelot/kanagawa.nvim"
     },
+    "mini.test": {
+      "rev": "e0ef84ad615f8348f451ee29b1d220cb93f6946c",
+      "src": "https://github.com/nvim-mini/mini.test"
+    },
     "nvim-treesitter": {
       "rev": "194492ac65136f5ad94e1815624cc8c2c59851c1",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"

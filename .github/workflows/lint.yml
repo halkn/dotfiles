@@ -28,7 +28,7 @@ jobs:
   # The `ci` ruleset requires this job name; rename both together.
   lint:
     runs-on: ubuntu-latest
-    # A failed plugin fetch leaves the nvim smoke test waiting instead of exiting. A normal run
+    # A failed plugin fetch leaves the nvim tests waiting instead of exiting. A normal run
     # takes under 1 minute.
     timeout-minutes: 5
     env:
