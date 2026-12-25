@@ -104,6 +104,11 @@ height = "80%"
 
 [[keys.command]]
 key = "alt+r"
-type = "plugin_action"
-command = "persiyanov.reviewr.toggle"
-description = "toggle the reviewr pane"
+type = "shell"
+# Text sent before the first prompt can be lost to the shell's startup.
+command = """
+pane=$(herdr tab create --label review --focus | jq -er .result.root_pane.pane_id) || exit
+herdr pane wait-output "$pane" --regex '\\S' --timeout 5000
+herdr pane run "$pane" "exec nvim '+Atlas review .'"
+"""
+description = "review the branch's pull request in a new tab"

@@ -39,7 +39,7 @@ rpo と hw は shell の設定ファイルを読まない。shell と共有す�
 
 ## herdr の設定
 
-- `.config/herdr/` は herdr の runtime state と同居するので、`.gitignore` で追跡するファイルだけを許可している。`config.toml`・plugin の `config.toml` 以外のファイルを足すときは、`.gitignore` に `!` の行を足す。足さないと git にも `scripts/check` にも黙って含まれない
+- `.config/herdr/` は herdr の runtime state と同居するので、`.gitignore` で追跡するファイルだけを許可している。`config.toml` 以外のファイルを足すときは、`.gitignore` に `!` の行を足す。足さないと git にも `scripts/check` にも黙って含まれない
 
 ## script の書き方
 
@@ -94,6 +94,7 @@ dotfiles から使う hw の形は次のとおり。振る舞いの基準は hw 
 - herdr の workspace と worktree の操作は外部の Go の CLI の hw に置き、dotfiles には herdr のキー設定と mise への登録だけを残す。hw は k1LoW/git-wt の考え方（サブコマンドを持たず対象を渡せば開く・作る、安全な `-d` と強制の `-D`、`<clone>/.wt/<branch>` の置き場所、stdout の最終行がパス）を取り込み、git-wt には依存しない。作成から herdr で開くまでを 1 キーで済ませ、入れるツールを 1 つに保つため。git-wt を入れて hw をつなぎだけにする形は採らない。ツールが 2 つになり、git-wt が持つファイルのコピー・symlink・hook は今の使い方では要らないため。git の管理外のファイル（`.env` など）を worktree に複製する必要が出たら、この形を見直す。hw を使わず herdr の組込みのキーと shell の操作に分ける形も採らない。作成と開く操作が 2 段階になり、pane が実行中なら拒否するガードが無くなるため
 - worktree の置き場所は `<clone>/.wt/<branch>` にする。owner と repo は clone の位置で決まり、clone を消せば worktree も消えるため。git-wt の既定と同じ配置で、git-wt に移るときも worktree を動かさずに済む。代わりに、Claude Code が親を辿ってメイン checkout の AGENTS.md も読むことと、mise が親を辿ってメイン checkout の設定と task も読む（ブランチで消した task も見え続ける）ことを受け入れる（`.claude/worktrees/` と同じ形）。メイン checkout のセッションの sandbox からは `.wt` に書かせない（[claude-code.md](claude-code.md) の「sandbox の基準」）。`$WT_ROOT/<owner>/<repo>/<branch>` は採らない。owner と repo を置き場所の規約で表すことになり、clone を消しても worktree が残るため
 - herdr の `worktree create` と `remove_worktree` は使わない。置き場所が `[worktrees] directory` の 1 か所で clone ごとに決められず、docs ではローカルに無いブランチを HEAD から作るため。origin にしか無いブランチを選ぶと、同じ名前の別のブランチが黙って作られる
+- PR のレビューは Neovim の Atlas に寄せ、herdr のキー（alt+r）は現在のブランチの PR を新しいタブで開くだけにする。レビュー用の herdr プラグインは入れない。キーと配色を Neovim と二重に設定することになり、herdr のプラグインは宣言で導入できないため。PR を作る前の差分も Neovim の Atlas で見る。`type = "pane"` で開いてからタブに移す形は採らない。その pane は zoom されていて、herdr が移動を拒否する
 - squash merge したブランチの削除は自動にしない。git の `branch -d` は squash merge を未マージとみなして残す。forge に問い合わせる判定や tree の比較を hw に持たせると、hw がマージの判断を持つことになるため
 - bash では flyline で readline を置き換え、履歴は flyline の JSONL に置く。fzf の init は flyline を読み込めなかった bash でだけ行い、fzf のキーと補完は flyline に付け替えない。付け替えは `bashrc.bash` に keybind と独自の関数を持ち込むので、flyline の履歴検索と Tab の補完で代える。flyline のキーは、readline の emacs の既定と同じ操作にする `key bind` / `key remap` だけを `bashrc.bash` に置く。readline の既定は `bind -p` で確かめ、flyline に対応する action が無い操作は割り当てない
 - flyline の出力を端末が誤って解釈して表示が崩れるときは、その端末の中でだけ該当する出力を flyline の設定で止め、flyline 自体は読み込む。止める範囲は端末を判定できる環境変数（Neovim の `:terminal` なら `NVIM`）で限る。flyline か端末の側で直ったら、その設定を外す
