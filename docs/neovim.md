@@ -9,8 +9,14 @@
 - 初期化の順序が読んで分かることを、起動の速さより優先する
 - マシン固有の設定は、追跡外の `lua/local.lua` に置く（`init.lua` が最後に読む）
 
+## 構成
+
+- エディタ全体の設定は `lua/config/<関心>.lua`、plugin ごとの設定は `lua/plugins/<name>.lua` に置く。広く使われている starter の配置に合わせ、個人の名前空間を挟まない
+- 起動時の設定を `plugin/` に置かない。自動で読まれる順序がファイル名で決まり、`init.lua` の後になるので、読む順序を `init.lua` に書けず、`lua/local.lua` を最後に読めない
+
 ## plugin
 
+- plugin の設定は `lua/plugins/<name>.lua` に 1 plugin 1 ファイルで完結させ、読み込むものと順序を `lua/config/pack.lua` の `names` で選ぶ（両者の一致は `scripts/lint/layout` が検査する）
 - plugin manager は標準の `vim.pack` を使い、lazy load はしない
 - 標準の plugin・provider は、使わないものを無効にする。treesitter の parser は、同梱のものと標準の syntax では足りない言語だけを足す
 - markdown のコードフェンスに書く言語は、標準の syntax で足りても parser を足す。treesitter で描画しているバッファに埋め込まれた言語は、parser が無いと標準の syntax に戻らず素のテキストになる。フェンスに書かず標準の syntax で足りる言語（zsh・SQL など）は足さない
@@ -23,9 +29,9 @@
 
 ## LSP
 
-- server の設定は `lsp/<name>.lua` に 1 server 1 ファイルで完結させ（数行の重複は共通化しない）、有効にするものを `lua/vimrc/lsp.lua` の `servers` で選ぶ（両者の一致は `scripts/lint/layout` が検査する）。server 本体をどこで導入するかは [mise.md](mise.md) に従う
-- server ごとに決まる調整は、その server の `lsp/<name>.lua` に置く。`lua/vimrc/lsp.lua` は server 名で分岐しない
-  - capability の変更は `on_init` に置き、attach の順序に依存させない。例外は全 server に共通する補完の trigger character で、`lua/vimrc/lsp.lua` の LspAttach で足す
+- server の設定は `lsp/<name>.lua` に 1 server 1 ファイルで完結させ（数行の重複は共通化しない）、有効にするものを `lua/config/lsp.lua` の `servers` で選ぶ（両者の一致は `scripts/lint/layout` が検査する）。server 本体をどこで導入するかは [mise.md](mise.md) に従う
+- server ごとに決まる調整は、その server の `lsp/<name>.lua` に置く。`lua/config/lsp.lua` は server 名で分岐しない
+  - capability の変更は `on_init` に置き、attach の順序に依存させない。例外は全 server に共通する補完の trigger character で、`lua/config/lsp.lua` の LspAttach で足す
 - lint と format の正が CLI（プロジェクトの設定を読み、CI でも走るもの）にある言語では、LSP の診断と整形をその代わりにしない。Go は golangci-lint が正で、gopls は補完と定義ジャンプのために使い、staticcheck と保存時の整形を切る
 
 ## 検査とテスト
@@ -39,3 +45,4 @@
 - insert mode の `<C-b>` / `<C-f>` / `<C-e>` は `<C-\><C-o>` 経由で動かす。ins-repeat はカーソルキーも再生するので、`<Left>` などを直接 map すると `.` が移動後の入力だけを繰り返さなくなる
 - option の値は `vim.o` / `vim.bo` / `vim.wo` で代入し、`vim.opt` は `:append` などの list・map の操作だけに使う。`vim.opt` への代入は Neovim の型注釈と合わず、`emmylua_check` が警告で落ちる
 - `.emmyrc.json` では `lua/` を `workspace.library` ではなく `workspaceRoots` に置く。library に入れると自分の設定が外部ライブラリ扱いになり、型エラーを入れても `emmylua_check` が「No issues found」を返す
+- `.emmyrc.json` では `strict.requirePath` を有効にし、`moduleMap` で `lua/` より上のパスを落とす。既定の解決は末尾の一致で足りるので、`require('atlas')` が `lua/plugins/atlas.lua` に当たる

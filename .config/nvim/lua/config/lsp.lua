@@ -9,7 +9,7 @@ local servers = {
   'mise',
 }
 
----@class vimrc.lsp.Config: vim.lsp.Config
+---@class config.lsp.Config: vim.lsp.Config
 ---@field format_code_actions? string[] code action kinds applied, in order, before formatting
 
 local format_group = vim.api.nvim_create_augroup('vimrc_lspformat', { clear = true })
@@ -51,7 +51,7 @@ local function format_buffer(bufnr)
   for _, client in
     ipairs(vim.lsp.get_clients({ bufnr = bufnr, method = 'textDocument/codeAction' }))
   do
-    local config = client.config --[[@as vimrc.lsp.Config]]
+    local config = client.config --[[@as config.lsp.Config]]
     for _, kind in ipairs(config.format_code_actions or {}) do
       apply_code_action(client, bufnr, kind)
     end
@@ -127,7 +127,7 @@ end
 vim.lsp.inlay_hint.enable(true)
 vim.lsp.codelens.enable(true)
 
--- LSP items replace the buffer words of 'autocomplete' (lua/vimrc/options.lua)
+-- LSP items replace the buffer words of 'autocomplete' (lua/config/options.lua)
 -- from the first letter. autotrigger fires only on the server's trigger
 -- characters and never while the 'autocomplete' menu is open, so the identifier
 -- characters are added and 'autocomplete' is turned off for the buffer.

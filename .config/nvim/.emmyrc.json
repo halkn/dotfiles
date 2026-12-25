@@ -13,7 +13,11 @@
   "runtime": {
     "version": "LuaJIT"
   },
+  "strict": {
+    "requirePath": true
+  },
   "workspace": {
+    "moduleMap": [{ "pattern": "^.*\\.lua\\.(.*)$", "replace": "$1" }],
     "workspaceRoots": ["${workspaceFolder}/lua"],
     "library": [
       "{env:VIMRUNTIME}/lua",

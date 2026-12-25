@@ -70,10 +70,10 @@ o.pumblend = 10
 o.pumborder = 'rounded'
 
 -- completion: buffer words as you type, until an LSP server with completion
--- attaches and vim.lsp.completion takes over (lua/vimrc/lsp.lua).
+-- attaches and vim.lsp.completion takes over (lua/config/lsp.lua).
 o.autocomplete = true
 o.complete = '.,w'
--- Without "menuone" a single match shows no menu, and <Tab> (lua/vimrc/keymaps.lua)
+-- Without "menuone" a single match shows no menu, and <Tab> (lua/config/keymaps.lua)
 -- cannot accept it. "noselect" keeps an LSP answer, which opens the menu by its
 -- own complete() call, from inserting its first item.
 o.completeopt = 'menu,menuone,noselect,popup,fuzzy'

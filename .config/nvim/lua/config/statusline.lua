@@ -316,7 +316,7 @@ end
 function M.setup()
   setup_highlights()
   resolve_diagnostic_icons()
-  vim.o.statusline = "%!v:lua.require'vimrc.statusline'.render()"
+  vim.o.statusline = "%!v:lua.require'config.statusline'.render()"
 
   local group = vim.api.nvim_create_augroup('vimrc_statusline', { clear = true })
   -- BufWritePost clears the [+] flag when writing an otherwise idle buffer;
