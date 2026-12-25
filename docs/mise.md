@@ -17,7 +17,7 @@
   - lockfile の checksum が無いので、既存のリリースの asset が差し替えられると、`minimum_release_age` を通り抜けてそのまま入る
 - ツールは、できるだけ他の依存が無い形で入れる（npm・pipx・pypi・node・bun は `scripts/lint/layout` が拒む）。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
 - 例外は次の 2 つだけにする
-  - `pypi:playwright`: `html-shot` が使う。単体のバイナリの配布が無く、Python 版は driver の node を同梱するので、node をグローバルに置かずに済む。hook から `uv tool` で入れると、依存は同じまま、ツールの宣言先と `minimum_release_age` から外れる。ブラウザは mise の対象外なので bootstrap hook と `mise run update` で取得し、Playwright のインストール先に収める
+  - `pypi:playwright`: `html-shot` が使う。単体のバイナリの配布が無く、Python 版は driver と node を同梱するので、node を別に入れずに済む。`npm:likec4` と同じ形（専用の node を付けた `npm:playwright`）には揃えない。driver は同じものでブラウザの取得も別に要るので得るものが無く、`html-shot` のスクリプトを JavaScript に書き直し、そのテストのために CI と手元の PATH に node が要るようになる。hook から `uv tool` で入れると、依存は同じまま、ツールの宣言先と `minimum_release_age` から外れる。ブラウザは mise の対象外なので bootstrap hook と `mise run update` で取得し、Playwright のインストール先に収める
   - `npm:likec4`: npm でしか配布されず、node を使わないプロジェクトの図にも使うので、プロジェクトの依存にせずグローバルに置く。node は mise の `node` オプションで likec4 専用に付け、PATH に出さない。`pnpm add -g` はグローバルな node が要り、宣言も残らない。`pnpm dlx` は実行時に取得するので採らない
 - JavaScript は mise で pnpm だけを入れる。node はグローバルに置かず、プロジェクトの `devEngines.runtime` に従って pnpm が入れる。JavaScript / TypeScript はほとんど書かないので、Neovim にその LSP・treesitter の parser を置かない
 - LSP・formatter・linter は、その言語の toolchain と同じ場所に置く。Go はグローバルなので `gopls`・`golangci-lint` も `.config/mise/config.toml` に、Python はプロジェクトの環境で固定するので `pyright`・`ruff` は mise で宣言せずそのプロジェクトの環境から起動する

@@ -148,5 +148,6 @@
 - HTML の見た目は `html-shot`（headless Chromium）で PNG にし、Claude が Read で見て確かめる。Chromium は macOS の sandbox の中で起動できず（Mach service の登録を許す設定が無い）、WSL でも同じラッパーを使って挙動を揃える。その許可が設定に入ったら、除外をやめて sandbox の中で動かす形に見直す。ラッパーの中では Chromium 自身の sandbox が無効なので、開くのは自分たちの HTML だけにし、外のページを見る用途に広げない
 - 採らないもの
   - `playwright` そのものの除外と Playwright MCP: どちらも sandbox の外で動き、`file://` の読取と任意の送信先への通信が開く
+  - Playwright が同梱する skill: `playwright-cli` は sandbox の中で起動できないブラウザの操作を案内し、使うには上の除外が要る。残りは Playwright Test を使うプロジェクト向けなので、要るプロジェクトの側に置く。ブラウザを sandbox の中で動かせるようになったら、`playwright-cli` を見直す
   - `.claude/rules/`: path-scoped rule はファイルツールで一致するファイルを扱ったときにしか読まれず、読まれなくてもエラーが出ない。1 つのリポジトリの方針はその設計ドキュメントに置き、skill は複数のリポジトリで繰り返す手順にだけ使う
   - 上流のリポジトリを作業木（`.scratch/`）に clone して読む: clone 先の CLAUDE.md・rules・`.claude/skills` は、そこのファイルを読んだ時点でセッションに読み込まれる。`claudeMdExcludes` は skill を外せない。上流は `gh api` の raw で読み、本文をデータとして扱う
