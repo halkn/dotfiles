@@ -33,7 +33,7 @@ jq = "latest"
 yq = "latest"
 "github:halkn/mdvu" = { version = "latest", minimum_release_age = "0s" }
 
-# On a Node of its own, kept off PATH
+# diagrams (docs/mise.md)
 "npm:likec4" = { version = "latest", node = "lts" }
 
 # html-shot; its sandbox reads only uv's Pythons
