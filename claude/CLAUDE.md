@@ -23,6 +23,7 @@ macOS / WSL の端末で、この dotfiles の sandbox・hook・ツールが効�
     - 大きなファイルの中を探すときは raw を使わず、`gh api 'repos/<o>/<r>/contents/<path>?ref=<版>' --jq '.content | @base64d | split("\n") | to_entries[] | select(.value | test("<re>")) | "\(.key+1): \(.value)"'` で行番号付きに絞る。raw の大きな出力は tool-results に退避され、Bash から読めない
   - 手元にある他のリポジトリの clone（`~/repos` の下）は、読む前に `/add-dir` を頼む。`~/.local/share` のインストール先は Bash で読み、確認を受け入れる
 - macOS で HTML を作るか直したら、`playwright-cli open "file://$PWD/<相対パス>"` で開き、既定の幅と `resize 390 844` の幅で撮った PNG を Read で見て、`console` で例外が無いことも確かめてから完了と言う。終わったら `close` する
+  - `playwright-cli` の全てのコマンドに `-s=<作業ディレクトリ名>` を付ける。付けないと全リポジトリでブラウザを共有し、並行するセッションのページと入れ替わる
   - 長いページは全体を 1 枚に撮ると縮小されて読めない。`mousewheel 0 <高さ>` で送りながら分けて撮る
   - 通信は閉じている。CDN の読込は失敗し、その分は見た目に反映されない。localhost の開発サーバーも開けない
   - `--config`・`--browser` を付けない（sandbox の中で起動する設定が外れる）。skill の `npx`・`npm install` の手順も使わない

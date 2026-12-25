@@ -144,9 +144,10 @@
 - 公開と同時にファイルを書き換える one-step update は `CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS=0` で止める。Edit tool を通らず、`Edit` の ask と、塞いだパスを Edit / Write tool に寄せる規約を迂回する
 - `herdr` は sandbox 内で動かないので、Claude Code の外のターミナルで実行する
 - herdr のプラグインの checkout（`.config/herdr/plugins/github*`）の CLAUDE.md・rules は、`.claude/settings.json` の `claudeMdExcludes` で読み込ませない。サブディレクトリの CLAUDE.md はそこのファイルを扱った時点で context に入り、第三者が書いた指示がセッションに混ざる
-- HTML の見た目は `playwright-cli` で撮った PNG を Claude が Read で見て確かめる。除外せず、sandbox の中で動かす
+- HTML の見た目は `playwright-cli` で撮った PNG を Claude が Read で見て確かめる。ブラウザは sandbox の中で動かす
   - Chromium は起動時に Mach service を登録し、それを許す設定が無いので、macOS の sandbox では `--single-process` を付けないと起動しない。上流が正式に支える構成ではないので、更新で起動しなくなったら、除外で直さず、使うのをやめるかを決め直す。登録を許す設定が入ったら外す
   - `~/.cache/ms-playwright` のうち、書込は常駐プロセスの状態（`daemon`・`b`・`s`）だけに開ける。ブラウザの実体には開けない。sandbox の外のプロセスが後で実行しうるため
+  - 起動の設定は、`PWTEST_CLI_GLOBAL_CONFIG` でグローバル設定（`.config/playwright/.playwright/cli.config.json`）として読ませる。プロジェクトの `.playwright/cli.config.json` があっても下に重なって残り、Playwright MCP には届かない。`PLAYWRIGHT_MCP_CONFIG` はプロジェクトの設定に丸ごと置き換えられ、同じ shell から起動する MCP にも効く
   - `file://` は `playwright-cli` の設定で許し、読める範囲は sandbox に任せる。localhost の開発サーバーを見るための `allowLocalBinding` は開けない。localhost の全ポートに届き、認証の無いサービスを通して sandbox の外で動ける
   - `playwright-cli` を Claude の外で起動しない。socket を共有するので、sandbox の外のブラウザを Claude が操作できてしまう
   - WSL には入れない。Linux の sandbox は Unix socket をパス単位で許せず、`allowAllUnixSockets` が要る
