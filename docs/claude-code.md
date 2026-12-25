@@ -88,6 +88,8 @@
 - `~/.claude` は `allowRead` で開けない。Bash に要る部分は block が開け直すので、開け直されないものだけを足す。残りにはセッションの transcript が含まれ、要るときは `/add-dir` で足す
 - 自作の skill は claude.ai のアカウントから同期する plugin で入れ、`~/.claude/skills/` に同じ skill を置かない。plugin の skill は `<plugin>:<name>` の名前で入るので、同じ skill が別名で 2 つ候補に並び、`~/.claude/skills/` の側は更新されない。plugin へ移した skill の古い実体は `scripts/lint/claude` が見つける
 - plugin に無い skill を `~/.claude/skills/` に置くときは、別のリポジトリへの symlink にせず、`gh skill install --agent claude-code --scope user` で実体を置く。symlink の先は作業ディレクトリの外として扱われ、読むたびに確認になる
+  - mise で入れるツールが配布物に skill を同梱しているなら、`gh skill install` でなく、そのツールの `postinstall` で複製する（`npm:likec4` の `likec4-dsl`）。CLI と skill の版が揃い、`minimum_release_age` も効く。更新で変わった指示は人の目を通らずに入るので、足す前に中身を読み、信頼できる発行元のものだけにする
+  - `mise skills sync` は使わない。同梱の skill を拾うのは `packslip:` で入れたツールだけで、置くのも symlink になる
 - 送信先（`network.allowedDomains`）は、sandbox の中で動くツールが通信する相手（`az` の Azure DevOps と Entra ID）と、仕様を原文で確かめる頻度が高い公式 docs だけを許可する。docs でも、誰でも読める投稿を匿名で作れる API を同じホストに持つものは足さない。`excludedCommands` のコマンドの通信先は足さない
 - `sandbox.network.strictAllowlist` を、情報流出を防ぐ仕組みとしては数えない。制御するのは送信先だけで、許可した送信先の中にも流出の経路が残る
 
