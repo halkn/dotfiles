@@ -87,27 +87,14 @@ grep -qF 'WT_ROOT' .config/bash/bash_profile.bash &&
 
 grep -Eq '^\[tools[].]' mise.toml && report mise.toml '[tools] を置かない。ツールは全て .config/mise/config.toml に宣言する'
 
-# The [tools] section of the global config: each key and its options, a [tools.x] table joined to one line.
-tools="$(awk '
-  function flush() { if (table != "") print table "\t" options; table = "" }
-  /^\[tools\]/ { flush(); in_tools = 1; next }
-  /^\[tools\..*\]$/ {
-    in_tools = 0
-    name = $0; sub(/^\[tools\./, "", name)
-    if (name ~ /^"/) { sub(/^"/, "", name); sub(/".*/, "", name) } else sub(/[].].*/, "", name)
-    if (name != table) { flush(); table = name; options = "" }
-    next
-  }
-  /^\[/ { flush(); in_tools = 0; next }
-  in_tools && /=/ { key = $1; gsub(/"/, "", key); print key "\t" $0 }
-  table != "" { options = options " " $0 }
-  END { flush() }
-' .config/mise/config.toml)"
-while IFS=$'\t' read -r key line; do
-  [[ -n $key ]] || continue
+# The [tools] section of the global config: key, whether it sets node, version.
+tools="$(yq -p toml -o json '.tools' .config/mise/config.toml | jq -r '
+  to_entries[] | (.value | if type == "object" then . else {version: .} end) as $tool |
+  [.key, ($tool | has("node")), ($tool.version | tostring)] | @tsv')" || exit 1
+while IFS=$'\t' read -r key node version; do
   case $key in
     npm:likec4 | npm:@playwright/cli) # docs/mise.md
-      [[ $line =~ [[:space:]{,]node[[:space:]]*= ]] ||
+      [[ $node == true ]] ||
         report .config/mise/config.toml "$key: node オプションで専用の Node を付ける。無いと PATH の node が要る"
       ;;
     npm:* | pipx:* | pypi:*)
@@ -120,7 +107,7 @@ while IFS=$'\t' read -r key line; do
       report .config/mise/config.toml "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境から起動する）"
       ;;
   esac
-  [[ $line == *'"latest"'* ]] || report .config/mise/config.toml "$key: 版を固定しない（\"latest\"）。版を動かす入口は mise run update だけにする"
+  [[ $version == latest ]] || report .config/mise/config.toml "$key: 版を固定しない（\"latest\"）。版を動かす入口は mise run update だけにする"
 done <<<"$tools"
 
 global=.config/mise/config.toml
