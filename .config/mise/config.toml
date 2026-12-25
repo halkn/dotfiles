@@ -33,6 +33,9 @@ jq = "latest"
 yq = "latest"
 "github:halkn/mdvu" = { version = "latest", minimum_release_age = "0s" }
 
+# diagrams (docs/mise.md)
+"npm:likec4" = { version = "latest", node = "lts", postinstall = { when = "always", run = 'rm -rf ~/.claude/skills/likec4-dsl && mkdir -p ~/.claude/skills && cp -R "$MISE_TOOL_INSTALL_PATH/node_modules/likec4/skills/likec4-dsl" ~/.claude/skills/' } }
+
 # html-shot; its sandbox reads only uv's Pythons
 "pypi:playwright" = { version = "latest", install_env = { UV_PYTHON_PREFERENCE = "only-managed" } }
 

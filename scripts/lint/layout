@@ -102,6 +102,10 @@ while IFS=$'\t' read -r key line; do
   [[ -n $key ]] || continue
   case $key in
     pypi:playwright) ;; # docs/mise.md
+    npm:likec4)          # docs/mise.md
+      [[ $line =~ [[:space:]{,]node[[:space:]]*= ]] ||
+        report .config/mise/config.toml "$key: node オプションで専用の Node を付ける。無いと PATH の node が要る"
+      ;;
     npm:* | pipx:* | pypi:*)
       report .config/mise/config.toml "$key: node や python に依存する配布（npm・pipx・pypi）で入れない"
       ;;
