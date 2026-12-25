@@ -1,12 +1,12 @@
-require('vimrc.options')
-require('vimrc.diagnostics')
-require('vimrc.keymaps')
-require('vimrc.autocmds')
-require('vimrc.lsp')
+require('config.options')
+require('config.diagnostics')
+require('config.keymaps')
+require('config.autocmds')
+require('config.lsp')
 
-require('vimrc.statusline').setup()
+require('config.statusline').setup()
 
-require('vimrc.pack')
+require('config.pack')
 
 -- machine-local overrides (not tracked in git)
 pcall(require, 'local')

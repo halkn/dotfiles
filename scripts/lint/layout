@@ -135,14 +135,21 @@ awk '$0 == "Icon[\r]" { found = 1 } END { exit !found }' .config/git/ignore ||
 if grep -rnE -- '---@diagnostic disable([^-]|$)' .config/nvim >&2; then
   report .config/nvim '---@diagnostic disable で範囲を外さない。型注釈で解き、解けない行だけ disable-next-line か --[[@as T]] で外す'
 fi
-servers="$(awk '/^local servers = \{/ { s = 1; next } s && /^\}/ { exit } s' .config/nvim/lua/vimrc/lsp.lua | grep -oE "'[^']+'" | tr -d "'" | sort)"
-present="$(grep -E '^\.config/nvim/lsp/[^/]+\.lua$' <<<"$files" | sed -E 's|.*/([^/]+)\.lua$|\1|' | sort)"
-while IFS= read -r name; do
-  [[ -n $name ]] && report ".config/nvim/lsp/$name.lua" 'lua/vimrc/lsp.lua の servers に無い server のファイルは置かない（要るときは git の履歴から戻す）'
-done < <(comm -13 <(printf '%s\n' "$servers") <(printf '%s\n' "$present"))
-while IFS= read -r name; do
-  [[ -n $name ]] && report .config/nvim/lua/vimrc/lsp.lua "servers の $name に lsp/$name.lua が無い。server の設定は 1 server 1 ファイルで完結させる"
-done < <(comm -23 <(printf '%s\n' "$servers") <(printf '%s\n' "$present"))
+# A name list in .config/nvim and the directory it loads from, one file per name.
+nvim_names() {
+  local list=$1 var=$2 dir=$3 names present name
+  names="$(awk -v start="local $var = {" '$0 == start { s = 1; next } s && /^\}/ { exit } s' ".config/nvim/$list" | grep -oE "'[^']+'" | tr -d "'" | sort)"
+  present="$(grep -E "^\.config/nvim/$dir/[^/]+\.lua$" <<<"$files" | sed -E 's|.*/([^/]+)\.lua$|\1|' | sort)"
+  [[ -n $names ]] || report ".config/nvim/$list" "$var の一覧を読み取れない（\`local $var = {\` の下に 1 行 1 つで並べる）"
+  while IFS= read -r name; do
+    [[ -n $name ]] && report ".config/nvim/$dir/$name.lua" "$list の $var に無いファイルは置かない（要るときは git の履歴から戻す）"
+  done < <(comm -13 <(printf '%s\n' "$names") <(printf '%s\n' "$present"))
+  while IFS= read -r name; do
+    [[ -n $name ]] && report ".config/nvim/$list" "$var の $name に $dir/$name.lua が無い。設定は 1 つにつき 1 ファイルで完結させる"
+  done < <(comm -23 <(printf '%s\n' "$names") <(printf '%s\n' "$present"))
+}
+nvim_names lua/config/lsp.lua servers lsp
+nvim_names lua/config/pack.lua names lua/plugins
 
 # Comments are English so they share the vocabulary of identifiers; user-facing strings are not
 # comments and stay Japanese.

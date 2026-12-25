@@ -7,7 +7,7 @@ local function has_uv_project(root_dir)
     or vim.uv.fs_stat(vim.fs.joinpath(root_dir, '.venv')) ~= nil
 end
 
----@type vimrc.lsp.Config
+---@type config.lsp.Config
 local config = {
   cmd = function(dispatchers, cfg)
     local cmd = { 'ruff', 'server' }

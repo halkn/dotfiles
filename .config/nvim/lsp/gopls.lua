@@ -1,4 +1,4 @@
----@type vimrc.lsp.Config
+---@type config.lsp.Config
 local config = {
   cmd = { 'gopls' },
   filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' },

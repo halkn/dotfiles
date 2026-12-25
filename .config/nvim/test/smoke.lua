@@ -42,7 +42,7 @@ vim.o.clipboard = ''
 -- Stop at the root cause instead of reporting secondary failures from a
 -- partially configured plugin set.
 do
-  local config_failures = require('vimrc.pack').config_failures
+  local config_failures = require('config.pack').config_failures
   if #config_failures > 0 then
     for _, msg in ipairs(config_failures) do
       table.insert(failures, 'plugin config: ' .. msg)
@@ -149,7 +149,7 @@ end)
 
 check('statusline shows a running progress message once escaped', function()
   scratch({ 'alpha' })
-  local statusline = require('vimrc.statusline')
+  local statusline = require('config.statusline')
   local function rendered()
     return vim.api.nvim_eval_statusline(statusline.render(), { maxwidth = 200 }).str
   end
@@ -176,7 +176,7 @@ check('statusline right side keeps its items on a bare buffer', function()
   scratch({ 'alpha' })
   vim.bo.filetype = ''
   vim.bo.fileencoding = ''
-  local statusline = require('vimrc.statusline')
+  local statusline = require('config.statusline')
   local text = vim.api.nvim_eval_statusline(statusline.render(), { maxwidth = 200 }).str
   local want = ('noft | %s | %s | 100%% | 1:1 '):format(vim.o.encoding, vim.bo.fileformat)
   assert(vim.endswith(text, want), ('want the right side %q, got %q'):format(want, text))
@@ -438,9 +438,9 @@ check('lsp completion accepted with <Tab> expands the snippet', function()
 end)
 
 check('treesitter parsers declared are installable', function()
-  local ts_parsers = require('vimrc.pack').ts_parsers
+  local parsers = require('plugins.treesitter').parsers
   local available = require('nvim-treesitter').get_available()
-  for _, lang in ipairs(ts_parsers) do
+  for _, lang in ipairs(parsers) do
     assert(vim.tbl_contains(available, lang), lang .. ' has no nvim-treesitter parser')
   end
 end)

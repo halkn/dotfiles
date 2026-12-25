@@ -3,6 +3,16 @@
   "completion": {
     "callSnippet": true
   },
+  "diagnostics": {
+    "severity": {
+      "deprecated": "warning",
+      "duplicate-require": "warning",
+      "preferred-local-alias": "warning",
+      "redefined-local": "warning",
+      "unreachable-code": "warning",
+      "unused": "warning"
+    }
+  },
   "format": {
     "externalTool": {
       "program": "stylua",
@@ -13,7 +23,11 @@
   "runtime": {
     "version": "LuaJIT"
   },
+  "strict": {
+    "requirePath": true
+  },
   "workspace": {
+    "moduleMap": [{ "pattern": "^.*\\.lua\\.(.*)$", "replace": "$1" }],
     "workspaceRoots": ["${workspaceFolder}/lua"],
     "library": [
       "{env:VIMRUNTIME}/lua",
