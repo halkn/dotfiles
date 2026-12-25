@@ -65,7 +65,7 @@
 - 各ツールの設定を守る主な境界は、他のリポジトリのセッションから書けないこと。このリポジトリでの編集は意図したもので `git status` に出るので、`.config/` の下と、sandbox の外のシェルや mise が実行するもの（`.zshenv`・`mise.toml`・`mise-tasks/`）は確認なしで書かせる
 - その例外として、次のものは `denyWrite` と `Edit` の ask で塞ぐ。塞ぐ単位はディレクトリにし、後から足されたファイルも覆う
   - Claude 自身の次のコマンドが、人の操作を待たずに sandbox の外で実行するもの: `core.hooksPath` の hook と git の config を持つ `.config/git`。書き換えた直後の `git push` で実行され、人がレビューする間が無い
-  - gitignore されていて、書き換えても `git status` に出ないもの: herdr のプラグインのインストール先 `.config/herdr/plugins/github-installations` と、その build の入力 `.config/herdr/plugins/github`
+  - gitignore されていて、書き換えても `git status` に出ないもの: herdr のプラグインの実体・build の入力・設定を持つ `.config/herdr/plugins`。設定も、プラグインが sandbox の外で実行するコマンドを持ちうる
   - 人の worktree（hw の `.wt`）。中の `.claude/settings.json` と hook は、人がその worktree で Claude を起動したときに読み込まれ、hook は sandbox の外で動く。gitignore されていて `git status` にも出ない。hw は人が sandbox の外で動かすので影響を受けない
   - 認証情報を持つ `.config/gh` は、塞ぐのではなく `Read` / `Edit` deny にする
 - 副作用として、塞いだパスを変える `git switch` / `git merge` は sandbox 内で途中まで進んで失敗し、作業ツリーが新旧混在になる。そのため `block-prompting-shapes.sh` が、移動先・merge 先・戻す元との差分が作業中のリポジトリの `.claude/settings.json` の `denyWrite` に当たる `git switch` / `checkout` / `merge` / `restore` を実行前に止め、ユーザーに `!` で頼む 1 行を示す。塞ぐパスはリポジトリごとに違うので、見るのはリポジトリが宣言した `denyWrite` だけにし（組込みの保護とユーザー設定の分は見ない）、無いリポジトリでは何もしない。判定できない形（引用符や展開を含む引数、解決できない ref）は通して sandbox の失敗に任せる。formatter も塞いだパスを書き換えられないので、`scripts/fmt` は差分のあるときだけ書く形にする
