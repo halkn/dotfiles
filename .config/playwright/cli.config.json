@@ -1,0 +1,11 @@
+{
+  "allowUnrestrictedFileAccess": true,
+  "browser": {
+    "browserName": "chromium",
+    "launchOptions": {
+      "channel": "chromium-headless-shell",
+      "headless": true,
+      "args": ["--single-process"]
+    }
+  }
+}

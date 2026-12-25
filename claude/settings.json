@@ -169,10 +169,16 @@
         "community.snowflake.com",
         "git-scm.com"
       ],
-      "strictAllowlist": true
+      "strictAllowlist": true,
+      "allowUnixSockets": [
+        "~/.cache/ms-playwright/s"
+      ]
     },
     "filesystem": {
       "allowWrite": [
+        "~/.cache/ms-playwright/daemon",
+        "~/.cache/ms-playwright/b",
+        "~/.cache/ms-playwright/s",
         "~/.azure",
         "~/.cache/uv",
         "~/.cache/go/build",
@@ -196,6 +202,7 @@
         "~/.cache/pnpm",
         "~/.cache/staticcheck",
         "~/.cache/golangci-lint",
+        "~/.cache/ms-playwright",
         "~/.local/share/uv",
         "~/.local/share/pnpm",
         "~/.local/share/mise",
@@ -283,8 +290,7 @@
       "git ls-remote *",
       "git remote update*",
       "git remote prune*",
-      "gh *",
-      "html-shot *"
+      "gh *"
     ]
   },
   "tui": "fullscreen",

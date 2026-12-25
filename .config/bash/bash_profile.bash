@@ -35,6 +35,13 @@ export GOPLSCACHE="$XDG_CACHE_HOME"
 export STATICCHECK_CACHE="$XDG_CACHE_HOME/staticcheck"
 export GOLANGCI_LINT_CACHE="$XDG_CACHE_HOME/golangci-lint"
 
+# PWTEST_* are upstream test hooks; nothing else moves these out of ~/Library.
+export PLAYWRIGHT_BROWSERS_PATH="$XDG_CACHE_HOME/ms-playwright"
+export PWTEST_DAEMON_SESSION_DIR="$PLAYWRIGHT_BROWSERS_PATH/daemon"
+export PWTEST_SERVER_REGISTRY="$PLAYWRIGHT_BROWSERS_PATH/b"
+export PWTEST_SOCKETS_DIR="$PLAYWRIGHT_BROWSERS_PATH/s"
+export PLAYWRIGHT_MCP_CONFIG="$XDG_CONFIG_HOME/playwright/cli.config.json"
+
 export LESS='-g -i -M -R -S -W -z-4 -x4'
 export LESSHISTFILE=-
 

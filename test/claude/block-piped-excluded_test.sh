@@ -94,15 +94,6 @@ expect 2 "git push origin 'a${nl}b'"
 # Long enough to overflow a pipe buffer after an early match.
 expect 2 "git push${nl}$(printf 'echo %0100d\n' $(seq 1000))"
 
-expect 2 'html-shot a.html | tail'
-expect 2 'cd docs && html-shot a.html'
-expect 2 'XDG_DATA_HOME=/x html-shot a.html'
-
-expect 0 'html-shot docs/a.html'
-expect 0 'html-shot a.html 2>&1'
-# A path is not a call.
-expect 0 'ls .scratch/html-shot | head'
-expect 0 'rg x claude/bin/html-shot.py | head'
 expect 0 'git push'
 expect 0 'git push 2>&1'
 expect 0 'git push >&2'
@@ -110,7 +101,6 @@ expect 0 'git clone https://github.com/x/y'
 expect 0 'git clone --depth 1 https://github.com/x/y y'
 expect 0 'git clone git@github.com:x/y.git sub/y'
 expect 0 'command -v gh'
-expect 0 'command -v html-shot'
 expect 0 'command -V gh'
 expect 0 'git push origin cd'
 expect 0 "rg 'gh' README.md"
