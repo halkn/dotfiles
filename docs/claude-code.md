@@ -195,7 +195,7 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
   - 読取だけの `rpo setup --dry-run` も同じ deny のパターンで止まる
 - Azure DevOps の merge も gh と同じく ask に置く。plugin の規範が読み込まれないセッションでも止めるため。auto-complete も、ポリシーを満たした時点で merge されるので同じに扱う。ブランチポリシーの変更は plugin の規範だけで守り、問題が出たら ask に足す
 - 人の gh のトークンにも Claude の作業に要らない scope（`admin:public_key`・`workflow`）は付けない。git の通信は SSH で行い、gh のトークンを使わない
-- 他のリポジトリの GitHub 操作は `gh -R` で行い、push はそのリポジトリで起動したセッションから行う。コマンドの打ち方は hook の拒否のメッセージに任せ、hook が教えない `git pull` の分け方だけを CLAUDE.md に置く
+- 他のリポジトリの GitHub 操作は `gh -R` で行い、push はそのリポジトリで起動したセッションから行う。コマンドの打ち方は hook の拒否のメッセージに任せる
 
 ## worktree の基準
 

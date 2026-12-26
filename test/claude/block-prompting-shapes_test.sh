@@ -59,6 +59,18 @@ expect 2 "gh pr view 1 --json a,b --jq '.a=[.b]'"
 # --jq on a raw response.
 expect 2 "gh api -H 'Accept: application/vnd.github.raw' 'repos/o/r/contents/a.md?ref=v1' --jq ."
 expect 2 "gh api -H 'Accept: application/vnd.github.raw' repos/o/r/contents/a.ts -q '.a'"
+# git pull, which stays inside the sandbox.
+expect 2 'git pull'
+expect 2 'git pull --ff-only origin main'
+expect 2 'git status && git pull'
+expect 2 'git -C sub pull'
+# playwright-cli outside this directory's session, or without the sandbox launch settings. The
+# working directory of `expect` is /repo.
+expect 2 'playwright-cli open x.html'
+expect 2 'playwright-cli -s=other open x.html'
+expect 2 'playwright-cli -s=repo open x.html && playwright-cli screenshot'
+expect 2 'playwright-cli -s=repo --config=c.json open x.html'
+expect 2 'playwright-cli -s=repo open x.html --browser firefox'
 
 expect 0 "sed -n '1,40p' x.md"
 expect 0 "sed 's/a/b/' x.md"
@@ -115,6 +127,17 @@ expect 0 "gh api -H 'Accept: application/vnd.github.raw' 'repos/o/r/contents/a.m
 expect 0 "gh api -H 'Accept: application/vnd.github.raw' 'repos/o/r/contents/s.json?ref=v1' --jq '.a'"
 expect 0 "jq '[.a, .b]' x.json"
 expect 0 "rg -n \"--jq '[.a]'\" docs/claude-code.md"
+expect 0 'git fetch origin'
+expect 0 "git commit -m 'git pull'"
+expect 0 'git log --grep pull'
+expect 0 'git stash list'
+expect 0 'playwright-cli -s=repo open "file://$PWD/x.html"'
+expect 0 'playwright-cli open x.html -s=repo'
+expect 0 'playwright-cli -s="repo" resize 390 844'
+expect 0 "playwright-cli \\${nl}  -s=repo console"
+expect 0 'playwright-cli --help'
+expect 0 'playwright-cli list'
+expect 0 "rg -n 'playwright-cli open' docs"
 expect 0 'echo ok'
 
 # git commands that would rewrite a path under the repo's sandbox denyWrite.
