@@ -107,5 +107,5 @@ hook の判定を足したり振る舞いを変えたりしたら、bash のテ�
 
 - PATH の並べ替えは login shell の層で行う。macOS の `/etc/profile`（`path_helper`）が、受け取った PATH を `/etc/paths` の後ろに回すため。login ではない shell と script は親の PATH を受け継ぎ、呼び出し側（`mise exec`・venv・テストの stub）が決めた並びを崩さない。`/etc` のファイルは書き換えない
 - macOS の git は Homebrew のものを使い、`/opt/homebrew/bin` を `/usr/bin` より前に置く。Homebrew の git は補完を bash-completion の探索先に置く。対象は Apple Silicon だけにし、Intel の Homebrew の `/usr/local` は扱わない
-- Homebrew の prefix を使う箇所が増えたら、env の層にまとめる
+- Homebrew の prefix を使う箇所が増えたら、env の層にまとめる。変数の名前は `HOMEBREW_PREFIX` 以外にする
 - zsh の設定は、tool に依存するものまで揃えない。二重の保守を避けるため

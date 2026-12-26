@@ -104,7 +104,7 @@ Azure DevOps の PR コメントには `allow` の例外が届かない。書き
 - 読取は既定で閉じ、ツールが要る場所だけを `allowRead` で開ける。丸ごと開けて例外を列挙する形は、列挙から漏れたものが開いたままになるので取らない
 - 書込は、ツールが自分の状態を書く場所だけを開ける。他のプロセスが後で読み込んで実行する場所には開けない。skill の出力は作業ディレクトリに置く
 - `allowRead` を減らしたら `scripts/check` を実行する。設定を読めなくなったツールはエラーを出さずに既定値で動くことが多い
-- `~/.claude` の下は、Bash に要るのに `blockReadsOutsideWorkingDirectories` が開け直さないものだけを `allowRead` に足す。transcript が要るときは `/add-dir` で足す
+- `~/.claude` の下は、Bash に要るのに `blockReadsOutsideWorkingDirectories` が開け直さないものだけを `allowRead` に足す。セッションの transcript は開けず、要るときは `/add-dir` で足す
 - ツールの data / state ディレクトリは読取だけを開ける。インストール系の操作と `mise trust` が sandbox 内で失敗することは受け入れる
 - rule のパスは symlink を解決した実体のパスで書く。sandbox が実体のパスで判定するため。`~/.config` は実ディレクトリにし、中身をエントリごとに symlink にする
 - sandbox の中から書けない場所に出すログは捨てる（`NVIM_LOG_FILE`）。ログを書けないと、nvim は作業ディレクトリに `nvim.log` を残す。Claude の中で動いた nvim の失敗を、ログで追えなくなることは受け入れる
@@ -156,7 +156,7 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 
 ### 除外と送信先
 
-- 除外は裸のコマンド（と `2>&1` を付けた形）でだけ保たれる。それ以外の形は `block-piped-excluded.sh` が拒否する
+- `excludedCommands` に書いたコマンドは sandbox の外で動く。この除外は裸のコマンド（と `2>&1` を付けた形）でだけ保たれ、それ以外の形は `block-piped-excluded.sh` が拒否する
 - `network.allowedDomains` には sandbox の中で動くツールの通信先（`az` の Azure DevOps と Entra ID）と、原文で確かめる頻度が高い公式 docs だけを足す。誰でも読める投稿を匿名で作れる API が同じホストにある docs は足さない
 - `strictAllowlist` を、情報流出を防ぐ仕組みとしては数えない。許可した送信先の中にも流出の経路が残る
 
@@ -202,6 +202,7 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 人の worktree（hw の `.wt/`）との分担は [shell.md](shell.md#worktree-と-workspace-の境界) にある。メイン checkout の Claude に人の worktree を編集させない。
 
 - worktree で走る subagent は親の作業中の状態から始める（`worktree.baseRef: "head"`）
+- gitignore されたファイルを複製する `.worktreeinclude` は、他のリポジトリでも使わない
 - worktree で走る agent に settings・hook を変える作業を任せない。`denyWrite` が指すのは本体の `claude/` だけで、worktree 内の複製は守られない
 - worktree は Claude Code 自身の機能で作る。sandbox は作業ディレクトリの下の `.zshrc` への書込を拒否するので、Bash から worktree を作ると checkout で失敗する
 

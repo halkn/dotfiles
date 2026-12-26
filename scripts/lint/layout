@@ -84,7 +84,7 @@ if grep -nE '^[[:space:]]*(export[[:space:]]|(typeset|declare)[[:space:]]+-[A-Za
   report 'zsh の設定' '環境変数と PATH を置かない（ZDOTDIR を除く）。.config/bash/bash_profile.bash と定義が二重になる'
 fi
 if grep -nE '^[^#]*(HOMEBREW_PREFIX:?=|brew shellenv)' .config/bash/*.bash >&2; then
-  report .config/bash 'HOMEBREW_PREFIX を設定しない。brew 本体が無いマシンで、brew があると誤認させる'
+  report .config/bash 'HOMEBREW_PREFIX を設定しない。brew 本体が無いマシンで、brew があると誤認させる。brew shellenv もこの変数を設定するので使わない'
 fi
 if grep -nE '^[^#]*PLAYWRIGHT_MCP_CONFIG:?=' .config/bash/*.bash >&2; then
   report .config/bash 'PLAYWRIGHT_MCP_CONFIG を設定しない。プロジェクトの設定に丸ごと置き換えられ、同じ shell から起動する MCP にも効く。PWTEST_CLI_GLOBAL_CONFIG で渡す'
@@ -93,7 +93,7 @@ fi
 while IFS= read -r f; do
   name="$(basename "$f" .bash)"
   [[ "$(cat "$f")" == "command -v $name >/dev/null && eval \"\$($name "*')"' && $(wc -l <"$f") -eq 1 ]] ||
-    report "$f" "\`command -v $name >/dev/null && eval \"\$($name …)\"\` の 1 行だけにする。補完はツールが出力するものを読み、自分では書かない"
+    report "$f" "\`command -v $name >/dev/null && eval \"\$($name …)\"\` の 1 行だけにする。補完はツールが出力するものを読み、自分では書かない。別のコマンドが補完を出力するツールなら、この検査に形を足す"
 done < <(grep '^\.config/bash/completions/' <<<"$files")
 
 # hw places worktrees in <clone>/.wt; nothing in the dotfiles names another place for them.
@@ -190,7 +190,7 @@ if [[ -n $code ]] && printf '%s\n' "$code" | xargs rg -n --pcre2 '^\s*(#(?!MISE)
   report comments 'コードコメントは英語で書く（ユーザーに表示する文字列は日本語のまま）'
 fi
 
-if rg -n '\*\*[^*/]+\*\*|IMPORTANT' claude/CLAUDE.md AGENTS.md >&2; then
+if rg -n '\*\*[^*\s/`][^*`]*\*\*|IMPORTANT' claude/CLAUDE.md AGENTS.md >&2; then
   report claude/CLAUDE.md '強調（太字・IMPORTANT）を使わない。例外を判断できる短い理由を添える'
 fi
 
