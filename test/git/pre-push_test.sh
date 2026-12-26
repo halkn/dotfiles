@@ -12,7 +12,6 @@ g() {
   git -C "$pp/w" -c core.hooksPath="$hook_dir" -c user.name=t -c user.email=t@t "$@"
 }
 
-# pre_push <agent|human>[-allow] <push args>: the -allow form sets ALLOW_FORCE_PUSH=1.
 pre_push() {
   local who="$1"
   shift
@@ -32,8 +31,6 @@ pre_push() {
   ) 2>&1 >/dev/null
 }
 
-# expect_pre_push <who> <ok|reject> <push args>: a refusal counts only with the hook's own
-# message, so a crash in the hook (also a non-zero exit) does not pass as one.
 expect_pre_push() {
   local who="$1" want="$2" got=ok err
   shift 2
@@ -81,7 +78,6 @@ expect_pre_push agent reject origin feat:develop
 expect_pre_push agent reject origin feat:release/1.0
 expect_pre_push agent reject origin feat:trunk
 expect_pre_push agent reject origin +v1
-# ext's tip was never fetched here, so whether feat contains it cannot be checked.
 expect_pre_push agent reject origin +feat:ext
 expect_pre_push agent-allow reject origin +div
 

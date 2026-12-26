@@ -12,7 +12,6 @@ return {
       },
       attach_to_untracked = true,
     })
-    -- In diff mode ]c / [c keep their built-in jump between changes.
     vim.keymap.set('n', ']c', function()
       if vim.wo.diff then
         vim.cmd.normal({ vim.v.count1 .. ']c', bang = true })

@@ -1,10 +1,6 @@
-# Interactive zsh, kept minimal: zsh builtins only, no tools. Environment
-# variables come from the parent login bash (docs/shell.md).
-
 # WSLg auto-sets WAYLAND_DISPLAY, but the socket is inaccessible in terminal sessions.
 [[ -n $WSL_DISTRO_NAME ]] && unset WAYLAND_DISPLAY
 
-# The XDG fallbacks cover a zsh whose parent never read bash_profile.
 HISTFILE=${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history
 zsh_cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
 mkdir -p "${HISTFILE%/*}" "$zsh_cache_dir/zcompcache"
@@ -42,7 +38,6 @@ compinit -d "$zsh_cache_dir/.zcompdump"
 zstyle ':completion:*:default' menu select=2
 zstyle ':completion:*:default' list-colors ''
 
-# Try exact completion first, then progressively looser matching.
 zstyle ':completion:*' matcher-list \
   '' \
   'm:{a-zA-Z}={A-Za-z}' \

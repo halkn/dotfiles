@@ -1,27 +1,21 @@
-# macOS
 .DS_Store
 .AppleDouble
 .LSOverride
 ._*
 
-# Secrets
 .env
 .env.*
 !.env.example
 
-# Personal scratch workspace
 .scratch/
 
-# shuck
 .shuck_cache/
 
-# claude
 **/.claude/settings.local.json
 **/.claude/.cc-writes/
 **/.claude/**/*.log
 .claude/worktrees/
 
-# mise
 mise.local.toml
 mise.*.local.toml
 .mise.local.toml

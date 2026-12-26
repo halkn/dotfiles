@@ -11,7 +11,6 @@ fail() {
 
 nl=$'\n'
 
-# expect_secret <exit code> <command>
 expect_secret() {
   local got
   jq -n --arg c "$2" '{cwd: "/repo", tool_input: {command: $c}}' | bash "$hooks/block-secret-read.sh" >/dev/null 2>&1
@@ -68,6 +67,9 @@ expect_secret 0 'ls ~/.azurex'
 expect_secret 0 'ls ~/.config/pnpm'
 expect_secret 0 'cd ~/.config && ls nvim ghostty'
 expect_secret 0 'cd .config/nvim && rg snowflake .'
+# Known limits: the shell expands these after the hook has matched the command text.
+expect_secret 0 'd=~/.config; cat $d/gh/hosts.yml'
+expect_secret 0 'cat ~/.azur*/x'
 expect_secret 0 'echo $NODE_ENV'
 expect_secret 0 'echo $HOME $GHOST'
 expect_secret 0 'mise run lint'

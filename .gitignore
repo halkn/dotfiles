@@ -1,25 +1,18 @@
-# snowflake-cli generated files
 .config/snowflake/.cli_version.cache
 
-# secret
 .config/gh/
 .config/snowflake/connections.toml
 
-# Unread zsh local overrides: ignored so a copy left on a machine is never committed.
 .config/zsh/.zshenv.local
 .config/zsh/.zshrc.local
 
-# machine-local mise overrides
 .config/mise/config.local.toml
 .config/mise/config.*.local.toml
 
-# mise cache of Claude Code sessions (MISE_CACHE_DIR in .claude/settings.json)
 .mise_cache/
 
-# machine-local neovim overrides
 .config/nvim/lua/local.lua
 
-# machine-local git identity
 .config/git/config.local
 
 # herdr writes its runtime state (sessions, snapshots, logs, an ssh-agent

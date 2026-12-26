@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Formats the repository. With --check, reports what would change and writes nothing.
 set -uo pipefail
 
 # shuck's cache path is relative (docs/shell.md), so every tool runs from the root.

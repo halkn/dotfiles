@@ -11,7 +11,6 @@ fail() {
 
 nl=$'\n'
 
-# expect <exit code> <command>
 expect() {
   local got
   jq -n --arg c "$2" '{cwd: "/repo", tool_input: {command: $c}}' | bash "$hooks/block-piped-excluded.sh" >/dev/null 2>&1
@@ -71,7 +70,6 @@ expect 2 'ionice gh pr view'
 expect 2 '\git push'
 expect 2 'git push & env -u CLAUDE_CODE_CHILD_SESSION git push origin HEAD:main'
 expect 2 'gh pr view &'
-# An unquoted mention as an argument is refused too; the message says to quote it.
 expect 2 'rg gh README.md'
 expect 2 'cd /repo && git push'
 expect 2 'cd /repo/ && gh pr view'
@@ -121,8 +119,6 @@ expect 0 'git status | head'
 expect 0 'git log --oneline | head -5'
 expect 0 'echo high | cat'
 
-# The hook mirrors sandbox.excludedCommands by hand, so an entry it does not cover would run
-# outside the sandbox in any shape. Every entry has to be refused once it is no longer bare.
 settings="$hooks/../settings.json"
 entries=0
 while IFS= read -r entry; do

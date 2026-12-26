@@ -11,7 +11,6 @@ return {
         azure = azure_url and azure_url ~= '' and { base_url = azure_url } or nil,
       },
       keymaps = {
-        -- Leave Tab and Shift-Tab to the window mappings in keymaps.lua.
         ui = { next_panel_tab = ']t', previous_panel_tab = '[t' },
         picker = { toggle = '<C-l>' },
         pulls = {

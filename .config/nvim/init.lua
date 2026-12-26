@@ -8,5 +8,4 @@ require('config.statusline').setup()
 
 require('config.pack')
 
--- machine-local overrides (not tracked in git)
 pcall(require, 'local')

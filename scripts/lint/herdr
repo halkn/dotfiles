@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Checks the herdr config for unknown keys and invalid keybindings.
 set -uo pipefail
 
 # herdr ignores an unknown key or keybinding with only a warning, so a typo goes unnoticed.

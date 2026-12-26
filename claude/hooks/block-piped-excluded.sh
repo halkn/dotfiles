@@ -1,15 +1,9 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash): refuse an excludedCommands entry in a call shape the sandbox exclusion does not
-# reliably keep.
-#
-# The exclusion holds only for a bare command. Anything in front of it, a pipeline, a list, a
-# newline, a command substitution, a redirection to or from a file, git's global options before the
-# subcommand, or a `git clone` into an absolute, `~` or `..` path either keeps the call sandboxed,
-# where `gh` has no config and github.com is not an allowed host, or runs it unsandboxed with an
-# environment the pre-push hook cannot trust.
-#
-# It matches on the excluded commands, which are a closed set kept in step with
-# `sandbox.excludedCommands`, rather than on shell syntax, which is not.
+# sandbox.excludedCommands holds only for a bare command. Anything in front of it, a pipeline, a
+# list, a newline, a command substitution, a redirection to or from a file, git's global options
+# before the subcommand, or a `git clone` into an absolute, `~` or `..` path either keeps the call
+# sandboxed, where `gh` has no config and github.com is not an allowed host, or runs it unsandboxed
+# with an environment the pre-push hook cannot trust.
 set -euo pipefail
 
 # Drops the contents of quoted strings and descriptor duplications such as `2>&1`. A quoted string

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Checks Neovim's Lua with its tests and the type checker.
 set -uo pipefail
 
 export NVIM_LOG_FILE=/dev/null

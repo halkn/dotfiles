@@ -20,7 +20,6 @@ map({ 'n', 'v' }, 'L', '$')
 map('i', '<C-b>', '<C-\\><C-o><Left>')
 map('i', '<C-f>', '<C-\\><C-o><Right>')
 map('i', '<C-a>', '<C-o>^')
--- <C-e> keeps dismissing the completion menu.
 map('i', '<C-e>', function()
   return vim.fn.pumvisible() == 1 and '<C-e>' or '<C-\\><C-o><End>'
 end, { expr = true })
@@ -69,7 +68,6 @@ map('n', '<C-q>', '<cmd>q<CR>')
 map('i', '<C-q>', '<cmd>q<CR><Esc>')
 map('t', '<C-q>', '<cmd>q!<CR>')
 
--- Single-character deletes should not clobber the unnamed register.
 map({ 'n', 'x' }, 'x', '"_x')
 map({ 'n', 'x' }, 'X', '"_X')
 
@@ -78,7 +76,6 @@ map('n', '*', '*N')
 map('v', '>', '>gv')
 map('v', '<', '<gv')
 
--- ZZ / ZQ are one keystroke away from a quit with no confirmation.
 map('n', 'ZZ', '<Nop>')
 map('n', 'ZQ', '<Nop>')
 

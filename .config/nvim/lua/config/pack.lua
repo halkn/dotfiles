@@ -1,4 +1,3 @@
--- Loaded in this order, each from lua/plugins/<name>.lua.
 local names = {
   'kanagawa',
   'web-devicons',
@@ -40,8 +39,7 @@ local add_plugins = function()
 end
 
 local configure_plugins = function()
-  -- A failing config may have already swapped vim.notify for its own half-initialized one.
-  local notify = vim.notify
+  local original_notify = vim.notify
   ---@type string[]
   local failures = {}
   for _, spec in ipairs(specs) do
@@ -53,7 +51,10 @@ local configure_plugins = function()
     end
   end
   if #failures > 0 then
-    notify('[plugins] failed to configure:\n' .. table.concat(failures, '\n'), vim.log.levels.ERROR)
+    original_notify(
+      '[plugins] failed to configure:\n' .. table.concat(failures, '\n'),
+      vim.log.levels.ERROR
+    )
   end
   return failures
 end
