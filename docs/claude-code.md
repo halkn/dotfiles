@@ -165,7 +165,7 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 - plugin に無い skill は `gh skill install --agent claude-code --scope user` で `~/.claude/skills/` に実体を置く。別のリポジトリへの symlink にすると、読むたびに確認が出る
 - mise で入れるツールが skill を同梱しているなら、そのツールの `postinstall` で skill を複製する。CLI と skill のバージョンが揃い、`minimum_release_age` も効く
   - 更新は人が確かめないまま入るので、足す前に中身を読み、信頼できる発行元のものだけにする
-  - `mise skills sync` は使わない。対象が `packslip:` のツールだけで、symlink を置くため
+  - mise の `[skills]` と `mise skills sync` は使わない。実体を複製せず、mise のディレクトリへの symlink を置くため
 
 ## hook の基準
 
