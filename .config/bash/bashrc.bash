@@ -34,18 +34,6 @@ for _bc in /opt/homebrew/opt/bash-completion@2/etc/profile.d/bash_completion.sh 
 done
 unset _bc
 
-if command -v fzf >/dev/null; then
-  export FZF_DEFAULT_OPTS="
-    --height 60%
-    --layout=reverse
-    --border
-    --info=inline
-    --preview-window=right:60%:wrap
-    --bind ctrl-u:preview-half-page-up,ctrl-d:preview-half-page-down
-    --bind ctrl-/:toggle-preview
-  "
-fi
-
 if command -v eza >/dev/null; then
   alias ls='eza --icons --group-directories-first'
   alias ll='eza -l --icons --git --no-user --time-style=iso --group-directories-first'
@@ -93,7 +81,18 @@ if ((BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404)) && [[ -t 0 && -t 1 ]] &&
   unset _flyline
 fi
 
-# fzf's key bindings and `**<Tab>` need readline.
-if [[ $(type -t flyline) != builtin ]] && command -v fzf >/dev/null; then
-  eval "$(fzf --bash)"
+if command -v fzf >/dev/null; then
+  export FZF_DEFAULT_OPTS="
+    --height 60%
+    --layout=reverse
+    --border
+    --info=inline
+    --preview-window=right:60%:wrap
+    --bind ctrl-u:preview-half-page-up,ctrl-d:preview-half-page-down
+    --bind ctrl-/:toggle-preview
+  "
+  # The key bindings and `**<Tab>` need readline.
+  if [[ $(type -t flyline) != builtin ]]; then
+    eval "$(fzf --bash)"
+  fi
 fi

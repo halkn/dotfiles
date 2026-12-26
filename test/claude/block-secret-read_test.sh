@@ -2,13 +2,7 @@
 set -uo pipefail
 
 hooks="$(CDPATH= cd -- "$(dirname -- "$0")/../../claude/hooks" && pwd)"
-cwd=/repo
 rc=0
-
-# run <hook> <command>: prints the hook's stdout, returns its exit code.
-run() {
-  jq -n --arg c "$2" --arg d "$cwd" '{cwd: $d, tool_input: {command: $c}}' | bash "$hooks/$1" 2>/dev/null
-}
 
 fail() {
   printf 'FAIL %s: want %s, got %s: %.80s\n' "$1" "$2" "$3" "$4" >&2
@@ -20,7 +14,7 @@ nl=$'\n'
 # expect_secret <exit code> <command>
 expect_secret() {
   local got
-  run block-secret-read.sh "$2" >/dev/null
+  jq -n --arg c "$2" '{cwd: "/repo", tool_input: {command: $c}}' | bash "$hooks/block-secret-read.sh" >/dev/null 2>&1
   got=$?
   [ "$got" -eq "$1" ] || fail block-secret-read.sh "$1" "$got" "$2"
 }
