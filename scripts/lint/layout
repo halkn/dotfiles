@@ -68,19 +68,21 @@ while IFS= read -r f; do
   case $area in
     claude) target="claude/hooks/$name.sh" ;;
     git) target=".config/git/hooks/$name" ;;
+    lint) target="scripts/lint/$name" ;;
     *) target= ;;
   esac
   if [[ -z $target ]]; then
-    report "$f" "test/$area/ は対象の置き場所に対応しない（claude・git）"
+    report "$f" "test/$area/ は対象の置き場所に対応しない（claude・git・lint）"
   elif ! grep -qxF "$target" <<<"$files"; then
     report "$f" "対象の $target が無い"
   fi
 done <<<"$files"
-# Every hook judges what Claude Code or git may do, so a change to one needs a test that pins it.
+# A change to a hook, or to a lint that holds rules of our own, needs a test that pins it.
 while IFS= read -r f; do
   case $f in
     claude/hooks/*.sh) want="test/claude/$(basename "$f" .sh)_test.sh" ;;
     .config/git/hooks/*) want="test/git/$(basename "$f")_test.sh" ;;
+    scripts/lint/claude | scripts/lint/layout) want="test/lint/${f##*/}_test.sh" ;;
     *) continue ;;
   esac
   grep -qxF "$want" <<<"$files" || report "$f" "テストの $want が無い"

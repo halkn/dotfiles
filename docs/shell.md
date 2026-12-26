@@ -1,6 +1,6 @@
 # shell・herdr の設計
 
-対象は bash の設定（`.config/bash/`）、zsh の設定（`.zshenv`・`.config/zsh/`）、herdr の設定（`.config/herdr/`）、hook のテスト（`test/`）。
+対象は bash の設定（`.config/bash/`）、zsh の設定（`.zshenv`・`.config/zsh/`）、herdr の設定（`.config/herdr/`）、hook と lint のテスト（`test/`）。
 
 ## 原則
 
