@@ -67,7 +67,7 @@ def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
     "~/.cache/golangci-lint", ("~/.cache/ms-playwright/" + ("daemon", "b", "s"))
   ) | not) | "sandbox.filesystem.allowWrite の \(.) は確かめた書込先の一覧に無い。sandbox の外のプロセスが後で読み込んで実行するもの（設定・PATH に載るバイナリ・mise の trust・GOMODCACHE の Go の toolchain・ブラウザの実体）を差し替えられる場所には開けず、インストール・依存の取得・mise trust はユーザーに ! で頼む。ツールが自分の状態だけを書く場所なら、この検査の一覧に足す"),
   (select($writes | index("~/.azure")) | (.sandbox.filesystem.denyWrite | paths) as $dw | ("~/.azure/cliextensions", "~/.azure/config", "~/.azure/clouds.config") | select(IN($dw[]) | not) | "sandbox.filesystem.denyWrite に \(.) が無い。sandbox の外の az が後で読み込んで実行する"),
-  ($reads[] | . as $r | select(("~/.claude/projects" | within($r)) or ($r | within("~/.claude/projects"))) | "sandbox.filesystem.allowRead の \($r) がセッションの transcript（~/.claude/projects）を開ける。Bash に要るものだけを足す"),
+  ($reads[] | . as $r | select(("~/.claude/projects" | within($r)) or ($r | within("~/.claude/projects")) or ($r | test("^/(Users|home|root)(/|$)"))) | "sandbox.filesystem.allowRead の \($r) がセッションの transcript（~/.claude/projects）を開ける。Bash に要るものだけを、ホームの下は ~/ の形で足す"),
   (.permissions.additionalDirectories // [] | .[] | select(test("^(/private)?(/var)?/tmp(/claude[^/]*)?/?$|^\\$\\{?TMPDIR\\}?/?$|^(/private)?/var/folders(/|$)")) | "permissions.additionalDirectories に temp のルートの \(.) を足さない。全セッションの temp をファイルツールに開く"),
   (select(.syncClaudeAiSkills != false) | "syncClaudeAiSkills を false にする。claude.ai から同期される skill が、このリポジトリの管理の外からセッションに指示できる"),
   (select(.disableRemoteControl != true) | "disableRemoteControl を true にする。端末の外からセッションに指示できる入口になる"),
@@ -83,7 +83,7 @@ def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
 # What neither settings file may open.
 common_rules='
 [
-  (.permissions.deny // [] | .[] | select(test("^Read\\((\\*\\*/|//)")) | "\(.): Read deny は ~/ を起点に書く。**/ は /add-dir で足したディレクトリと allowRead の下を覆わない。//**/ は、Linux / WSL の sandbox が最初のディレクトリ名より前の wildcard を扱わないので何も塞がず、// でホームの外を足すと WSL では /mnt の走査が Windows のドライブ全体に及ぶ"),
+  (.permissions.deny // [] | .[] | select(test("^Read\\((?!~/)")) | "\(.): Read deny は ~/ を起点に書く。相対パスと **/ は /add-dir で足したディレクトリと allowRead の下を覆わない。/ 1 つは設定ファイルの場所が起点になる。//**/ は、Linux / WSL の sandbox が最初のディレクトリ名より前の wildcard を扱わないので何も塞がず、// でホームの外を足すと WSL では /mnt の走査が Windows のドライブ全体に及ぶ"),
   (.sandbox.excludedCommands // [] | .[] | select(test("^(gh \\*|git (push|fetch|clone|ls-remote|remote (update|prune))( ?\\*)?)$") | not) | "sandbox.excludedCommands に \(.) を置かない。除外したコマンドには読取・送信先の制限も credentials も効かないので、sandbox 内で動かない gh と、git のネットワークや認証を使うサブコマンドだけにする。git を丸ごと除外すると -c・alias・hook で任意のコマンドが外で動き、git pull・submodule は作業ツリーを書き換える。az は送信先の制限を迂回し、mise は task を外で動かす。rpo は GitHub API に届き、setup / create を止めるのが deny の素直な形だけになる。条件に当てはまるものを足すなら、この検査の一覧と block-piped-excluded.sh の列挙も直す"),
   (.sandbox.network.allowedDomains // [] | .[] | select(test("(^|\\.)github\\.com$|^\\*(\\.com)?$")) | "sandbox.network.allowedDomains に \(.) を置かない。rpo が GitHub API に届き、setup / create を止めるのが deny の素直な形だけになる"),
   (select(.sandbox.network.allowLocalBinding == true) | "sandbox.network.allowLocalBinding を true にしない。localhost の全ポートに届き、認証の無いサービスを通して sandbox の外で動ける"),

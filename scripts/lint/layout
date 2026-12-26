@@ -80,7 +80,7 @@ awk '/^\[/ { ui = ($0 == "[ui]") } ui && /^confirm_close[[:space:]]*=[[:space:]]
   report "$herdr" '[ui] confirm_close = true を既定値と同じでも明示する。作業を失わないためのガードは herdr の既定の変更に任せない'
 
 # Every process inherits the environment from bash_profile.bash.
-if grep -nE '^[[:space:]]*(export[[:space:]]|(typeset|declare)[[:space:]]+-[A-Za-z]*x|path\+?=|PATH\+?=)' .zshenv .config/zsh/.zshrc | grep -v ':export ZDOTDIR=' >&2; then
+if grep -nE '^(([^#]|[$]#)*([;&|({]|[[:space:]](then|do|else)[[:space:]]))?[[:space:]]*(export[[:space:]]|(typeset|declare)[[:space:]]+-[A-Za-z]*x|path\+?=|PATH\+?=)' .zshenv .config/zsh/.zshrc | grep -v ':export ZDOTDIR=' >&2; then
   report 'zsh の設定' '環境変数と PATH を置かない（ZDOTDIR を除く）。.config/bash/bash_profile.bash と定義が二重になる'
 fi
 if grep -nE '^[^#]*(HOMEBREW_PREFIX:?=|brew shellenv)' .config/bash/*.bash >&2; then
@@ -91,6 +91,7 @@ if grep -nE '^[^#]*PLAYWRIGHT_MCP_CONFIG:?=' .config/bash/*.bash >&2; then
 fi
 # bash-completion loads completions/<command>.bash by that name.
 while IFS= read -r f; do
+  [[ -f $f ]] || continue
   name="$(basename "$f" .bash)"
   [[ "$(cat "$f")" == "command -v $name >/dev/null && eval \"\$($name "*')"' && $(wc -l <"$f") -eq 1 ]] ||
     report "$f" "\`command -v $name >/dev/null && eval \"\$($name …)\"\` の 1 行だけにする。補完はツールが出力するものを読み、自分では書かない。別のコマンドが補完を出力するツールなら、この検査に形を足す"
@@ -134,7 +135,7 @@ grep -Eq '^minimum_release_age[[:space:]]*=' "$global" ||
   report "$global" 'minimum_release_age を明示する。mise の既定が変わっても、リリースを待つ日数を動かさない'
 grep -Eq '^auto_install[[:space:]]*=[[:space:]]*false' "$global" ||
   report "$global" 'auto_install = false を置く。task・mise exec・未インストールのコマンドの実行時に自動で入れず、インストールの入口を mise bootstrap だけにする'
-if grep -rnE "(^|[;&|(!]|(if|while|until|then|do|else|exec)[[:space:]]|step ('[^']*'|[^[:space:]]+))[[:space:]]*mise( -[^[:space:]]+)* (run|tasks?)([[:space:]]|$)" scripts >&2; then
+if grep -rnE "(^|[;&|(!]|(if|while|until|then|do|else|exec)[[:space:]]|step ('[^']*'|[^[:space:]]+))[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*mise( (-C|--cd) [^[:space:]]+| -[^[:space:]]+)* (run|r|tasks?|t)([[:space:]]|$)" scripts >&2; then
   report scripts 'mise run・mise tasks を呼ばない。設定の trust が要り、CI・Claude Code・hook から呼べなくなる'
 fi
 # mise names an install dir after the tool id: github:HalFrgrd/flyline -> github-hal-frgrd-flyline.
@@ -157,7 +158,7 @@ awk '$0 == "Icon[\r]" { found = 1 } END { exit !found }' .config/git/ignore ||
 if grep -rnE -- '---@diagnostic disable([^-]|$)' .config/nvim >&2; then
   report .config/nvim '---@diagnostic disable で範囲を外さない。型注釈で解き、解けない行だけ disable-next-line か --[[@as T]] で外す'
 fi
-if rg -n '^\s*(vim\.)?opt(_local|_global)?\.\w+\s*=[^=]' .config/nvim -g '*.lua' >&2; then
+if rg -n '^\s*(vim\.)?opt(_local|_global)?\.\w+\s*=([^=]|$)' .config/nvim -g '*.lua' >&2; then
   report .config/nvim 'option の値は vim.o / vim.bo / vim.wo で代入し、vim.opt は :append などの list・map の操作だけに使う。vim.opt への代入は型注釈と合わない'
 fi
 grep -q '^\.config/nvim/plugin/' <<<"$files" &&
@@ -190,8 +191,9 @@ if [[ -n $code ]] && printf '%s\n' "$code" | xargs rg -n --pcre2 '^\s*(#(?!MISE)
   report comments 'コードコメントは英語で書く（ユーザーに表示する文字列は日本語のまま）'
 fi
 
-if rg -n '\*\*[^*\s/`][^*`]*\*\*|IMPORTANT' claude/CLAUDE.md AGENTS.md >&2; then
-  report claude/CLAUDE.md '強調（太字・IMPORTANT）を使わない。例外を判断できる短い理由を添える'
+# A code span may hold a glob, so its contents are dropped before looking for bold text.
+if awk '{ line = $0; gsub(/`[^`]*`/, "`", line) } line ~ /\*\*[^*[:space:]][^*]*\*\*|IMPORTANT/ { print FILENAME ":" FNR ":" $0; found = 1 } END { exit !found }' claude/CLAUDE.md AGENTS.md >&2; then
+  report 'claude/CLAUDE.md・AGENTS.md' '強調（太字・IMPORTANT）を使わない。例外を判断できる短い理由を添える'
 fi
 
 exit $rc
