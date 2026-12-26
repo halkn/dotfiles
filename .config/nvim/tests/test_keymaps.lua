@@ -21,9 +21,6 @@ T['. after an insert-mode motion repeats only the text after it'] = function()
   end
 end
 
--- After an operator, <Leader>c has to end at the comment block: a trailing
--- key left over from the mapping would start a second command on the next
--- motion.
 T['<Leader>c after an operator'] = function()
   scratch({ '-- a', '-- b', 'x = 1', 'y = 2' })
   vim.bo.filetype = 'lua'

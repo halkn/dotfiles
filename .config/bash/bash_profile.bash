@@ -1,11 +1,7 @@
-# Environment for login bash, the one place for environment variables and PATH:
-# other processes inherit them.
-
 export LANG=C.UTF-8
 export EDITOR=nvim
 export PAGER=less
 
-# XDG Base Directory
 : "${XDG_CONFIG_HOME:=$HOME/.config}"
 : "${XDG_CACHE_HOME:=$HOME/.cache}"
 : "${XDG_DATA_HOME:=$HOME/.local/share}"
@@ -13,7 +9,6 @@ export PAGER=less
 : "${XDG_STATE_HOME:=$HOME/.local/state}"
 export XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_BIN_HOME XDG_STATE_HOME
 
-# `rpo` and `hw` read this.
 : "${REPO_ROOT:=$HOME/repos}"
 export REPO_ROOT
 
@@ -41,7 +36,6 @@ export PWTEST_DAEMON_SESSION_DIR="$PLAYWRIGHT_BROWSERS_PATH/daemon"
 export PWTEST_SERVER_REGISTRY="$PLAYWRIGHT_BROWSERS_PATH/b"
 export PWTEST_SOCKETS_DIR="$PLAYWRIGHT_BROWSERS_PATH/s"
 
-# Launch settings for playwright-cli.
 export PWTEST_CLI_GLOBAL_CONFIG="$XDG_CONFIG_HOME/playwright"
 
 export LESS='-g -i -M -R -S -W -z-4 -x4'

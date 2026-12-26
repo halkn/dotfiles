@@ -1,30 +1,20 @@
 [settings]
-# [dotfiles] symlinks this file to ~/.config/mise/config.toml, so everything here applies to
-# every project on the machine, not just this repository.
-# Long enough for a compromised release to be yanked upstream first, short enough that security
-# fixes arrive the next day. Tools published from this account opt out per tool.
 minimum_release_age = "1d"
-# Tools are installed by `mise bootstrap` and moved by `mise run update` only (docs/mise.md), so a
-# task, `mise exec` or a missing command never installs one on its own. This applies in every
-# repository: a project that declares tools needs `mise install` first.
 auto_install = false
 
 [settings.github]
 credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 
 [tools]
-# dev
 uv = "latest"
 pnpm = "latest"
 go = "latest"
 
-# terminal
 starship = "latest"
 herdr = "latest"
 "github:halkn/hw" = { version = "latest", minimum_release_age = "0s" }
 "github:HalFrgrd/flyline" = "latest"
 
-# cli
 ripgrep = "latest"
 fd = "latest"
 fzf = "latest"
@@ -33,19 +23,15 @@ jq = "latest"
 yq = "latest"
 "github:halkn/mdvu" = { version = "latest", minimum_release_age = "0s" }
 
-# diagrams (docs/mise.md)
 "npm:likec4" = { version = "latest", node = "lts", postinstall = { when = "always", run = 'rm -rf ~/.claude/skills/likec4-dsl && mkdir -p ~/.claude/skills && cp -R "$MISE_TOOL_INSTALL_PATH/node_modules/likec4/skills/likec4-dsl" ~/.claude/skills/' } }
 
-# vcs
 gh = "latest"
 delta = "latest"
 "github:halkn/rpo" = { version = "latest", minimum_release_age = "0s" }
 
-# editor
 "aqua:neovim/neovim" = "latest"
 tree-sitter = "latest"
 
-# LSP / Linter / Formatter
 "aqua:owenlamont/ryl" = "latest"
 "github:ewhauser/shuck" = "latest"
 rumdl = "latest"
@@ -53,7 +39,6 @@ rumdl = "latest"
 golangci-lint = "latest"
 stylua = "latest"
 arbitre = "latest"
-# No yaml language server here: ryl covers both lint and format.
 
 [tool_alias]
 emmylua_ls = "github:EmmyLuaLs/emmylua-analyzer-rust"
@@ -69,7 +54,6 @@ version = "latest"
 matching = "emmylua_check"
 rename_exe = "emmylua_check"
 
-# browser for Claude Code (docs/claude-code.md)
 [tools."npm:@playwright/cli"]
 version = "latest"
 os = ["macos"]

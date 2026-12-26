@@ -69,8 +69,6 @@ o.wildoptions = 'pum'
 o.pumblend = 10
 o.pumborder = 'rounded'
 
--- completion: buffer words as you type, until an LSP server with completion
--- attaches and vim.lsp.completion takes over (lua/config/lsp.lua).
 o.autocomplete = true
 o.complete = '.,w'
 -- Without "menuone" a single match shows no menu, and <Tab> (lua/config/keymaps.lua)
@@ -84,8 +82,6 @@ o.clipboard = 'unnamedplus'
 o.updatetime = 250
 
 if vim.fn.executable('rg') == 1 then
-  -- bash_profile sets this, but nvim is not always started from a login shell. Pointing rg at
-  -- the same config keeps :grep and the shell's rg from drifting apart.
   if not vim.env.RIPGREP_CONFIG_PATH then
     vim.env.RIPGREP_CONFIG_PATH =
       vim.fs.joinpath(vim.env.XDG_CONFIG_HOME or vim.fs.normalize('~/.config'), 'ripgrep/config')
@@ -94,7 +90,6 @@ if vim.fn.executable('rg') == 1 then
   o.grepprg = 'rg --vimgrep'
 end
 
--- lsp/gopls.lua only attaches under the 'gotmpl' filetype.
 vim.filetype.add({
   extension = {
     gotmpl = 'gotmpl',

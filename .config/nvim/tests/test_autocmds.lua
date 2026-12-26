@@ -21,7 +21,6 @@ end
 T['put highlight'] = function()
   scratch({ 'alpha', 'beta' })
   vim.cmd('normal! yy')
-  -- Drop the yank's own mark, so that only the put can leave one.
   vim.api.nvim_buf_clear_namespace(0, -1, 0, -1)
   feed('p')
   assert(vim.deep_equal(highlighted(), { { 1, 0 } }), vim.inspect(highlighted()))

@@ -1,6 +1,4 @@
 onboarding = false
-# Defaults: `herdr --default-config` / apply changes: `herdr server reload-config`
-# Only values that differ from the defaults are set, so a changed default applies on upgrade.
 
 [experimental]
 reveal_hidden_cursor_for_cjk_ime = true
@@ -15,7 +13,6 @@ confirm_close = true
 prompt_new_tab_name = false
 pane_gaps = false
 show_agent_labels_on_pane_borders = true
-# The terminal theme takes its colors from the host, so state is told apart by shape, not color.
 status_indicators = "symbols"
 
 [ui.sidebar.agents]
@@ -30,8 +27,6 @@ delay_seconds = 3
 
 [keys]
 prefix = "ctrl+space"
-# The default is the chord prefix+shift+n (herdr 0.9.5); alt+w keeps "a workspace on
-# the current directory" one key away, next to alt+n which opens one on a clone.
 new_workspace = "alt+w"
 split_vertical = "alt+;"
 split_horizontal = "alt+minus"
@@ -40,17 +35,13 @@ focus_pane_left = "alt+h"
 focus_pane_down = ["alt+j", "alt+down"]
 focus_pane_up = ["alt+k", "alt+up"]
 focus_pane_right = "alt+l"
-# Going to a workspace on one key, beside alt+n / alt+g / alt+p which open one.
 goto = ["prefix+g", "alt+s"]
 # Comma and period are the < and > keys; behind the prefix, as alt+. is zsh's insert-last-word.
 previous_agent = "prefix+comma"
 next_agent = "prefix+period"
-# Shifted, since ctrl is often still held after the ctrl+space prefix.
 clear_pane = "prefix+shift+k"
-# Unbound: hw creates and removes worktrees; herdr only opens them (docs/shell.md).
 new_worktree = ""
-# j/k move the sidebar cursor in the prefix+w picker, as they do in the goto picker.
-# Navigate mode does not tell shift+j from j, so the pane moves cannot keep a shifted j/k (herdr 0.9.5);
+# j/k move the sidebar cursor here, and navigate mode does not tell shift+j from j (herdr 0.9.5), so
 # panes stay on alt+j / alt+k.
 navigate_workspace_up = ["k", "up"]
 navigate_workspace_down = ["j", "down"]

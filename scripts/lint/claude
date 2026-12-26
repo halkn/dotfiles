@@ -1,14 +1,10 @@
 #!/usr/bin/env bash
-# Checks the Claude Code guards, that every hook exists with its bit, and that no file Claude Code
-# picks up on its own shadows AGENTS.md or widens what an agent sees.
 set -uo pipefail
 
 rc=0
 
-# ~/.claude/hooks links to claude/hooks.
 hook='~/\.claude/hooks/([A-Za-z0-9._-]+)'
 names="$(jq -r --arg re "$hook" '.hooks // {} | .. | .command? | strings | scan($re)[]' claude/settings.json | sort -u)" || exit 1
-# A command in another form would leave its script unchecked while lint passes.
 unmatched="$(jq -r --arg re "$hook" '.hooks // {} | .. | .command? | strings | select(test($re) | not)' claude/settings.json)" || exit 1
 while IFS= read -r cmd; do
   [[ -n $cmd ]] || continue
@@ -18,8 +14,6 @@ done <<<"$unmatched"
 while IFS= read -r name; do
   [[ -n $name ]] || continue
   f="claude/hooks/$name"
-  # The wrapper tests -x whatever the file holds, while scripts/lint/exec asks for the bit only
-  # after a #! and skips symlinks.
   mode="$(git ls-files -s -- "$f" | cut -d' ' -f1)"
   [[ $mode == 100755 ]] && continue
   if [[ ! -e $f ]]; then
@@ -33,11 +27,8 @@ while IFS= read -r name; do
   rc=1
 done <<<"$names"
 
-# Guards that must not fall away silently. Each message carries the reason, so docs/claude-code.md
-# does not repeat it. One message per line; an empty output means the file holds.
 user_rules='
 def hookcmds: [.hooks // {} | .[] | .[]];
-# Whether the path is the other one or lies under it.
 def within($p): . == $p or $p == "/" or startswith($p + "/");
 def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
 (.sandbox.filesystem.allowRead | paths) as $reads |
@@ -82,7 +73,6 @@ def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
   (.autoMode // {} | to_entries[] | select((.value | type) == "array" and (.value | index("$defaults") | not)) | "autoMode.\(.key) に \"$defaults\" が無い。既定ルールが消え、書いた差分だけになる"),
   ([.. | strings | select(test("repos/github\\.com/halkn/dotfiles"))] | .[] | select(test("/\\.config(/gh/\\*\\*\\))?$") | not) | "clone 先の絶対パスを書いている: \(.)。このリポジトリのファイルの rule は .claude/settings.json に相対パスで書く（例外は .config/gh と allowRead の .config）")
 ] | .[]'
-# What neither settings file may open.
 common_rules='
 [
   (.permissions.deny // [] | .[] | select(test("^Read\\((?!~/)")) | "\(.): Read deny は ~/ を起点に書く。相対パスと **/ は /add-dir で足したディレクトリと allowRead の下を覆わない。/ 1 つは設定ファイルの場所が起点になる。//**/ は、Linux / WSL の sandbox が最初のディレクトリ名より前の wildcard を扱わないので何も塞がず、// でホームの外を足すと WSL では /mnt の走査が Windows のドライブ全体に及ぶ"),
@@ -124,7 +114,6 @@ report_rules .claude/settings.json '(.permissions.ask // []) as $ask | (.sandbox
 # Plugins synced from the claude.ai account run without review, so this machine's list is the
 # boundary (docs/claude-code.md). The layout under synced/ is undocumented: a bucket that no longer
 # parses is reported instead of passing.
-# Reviewed plugins from elsewhere, by claude.ai plugin id.
 reviewed=(
   plugin_012NRSir1irzXn9GFf9UcjkW # yomiyasu (nanaism/yomiyasu)
 )

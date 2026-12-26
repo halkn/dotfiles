@@ -36,13 +36,6 @@ T['provider wiring'] = function()
   assert(vim.api.nvim_get_commands({}).NotifyHistory ~= nil)
 end
 
--- Mapping values are dotfiles configuration; kago.nvim owns none of them, so
--- their presence has no equivalent regression on the kago.nvim side. Wiring to
--- the wrong kago function (e.g. <Leader>g and <Leader>G swapped) reports
--- 'wired' without checking the callback, so compare identity where dotfiles
--- passes a named function directly. Surround/pairs/replace/yankring bind
--- anonymous closures inside kago itself and can only be checked for presence
--- here.
 T['personal mappings wired'] = function()
   local explorer = require('kago.explorer')
   local picker = require('kago.picker')
@@ -69,16 +62,12 @@ T['personal mappings wired'] = function()
   end
 end
 
--- This is a dotfiles integration boundary: kago.replace owns the R operator,
--- while the personal RR mapping must still enter builtin Replace mode.
 T['RR enters Replace mode'] = function()
   scratch({ 'abcdef' })
   feed('RRxyz<Esc>')
   assert(vim.api.nvim_get_current_line() == 'xyzdef')
 end
 
--- gitsigns maps ]c / [c globally; in a diff they must still jump between
--- changes and honour the count.
 T['gitsigns ]c [c keep the diff jump in diff mode'] = function()
   vim.cmd('tabnew')
   local ok, err = pcall(function()

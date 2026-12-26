@@ -77,10 +77,6 @@ local function setup_formatting(client, bufnr)
   })
 end
 
--- `g` stays a jump prefix: cursor motion goes there, everything else does not.
--- Jumps reuse the global defaults (`grr` `gri` `grt`) so no buffer-local `gr`
--- shadows them and makes every `gr` chord wait for 'timeoutlen'; `gd` and `gD`
--- have no default. The rest sits on <F2> and <LocalLeader>.
 local keymaps = {
   { 'textDocument/definition', 'n', 'gd', vim.lsp.buf.definition },
   { 'textDocument/declaration', 'n', 'gD', vim.lsp.buf.declaration },
@@ -176,8 +172,6 @@ vim.api.nvim_create_autocmd('LspDetach', {
     if not vim.api.nvim_buf_is_valid(ev.buf) then
       return
     end
-    -- Another client may still serve the buffer, so the autocmds are only torn
-    -- down once the detaching one is the last.
     local remaining = vim.tbl_filter(function(client)
       return client.id ~= ev.data.client_id
     end, vim.lsp.get_clients({ bufnr = ev.buf }))

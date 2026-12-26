@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# The entry point of every check, for CI and for agents alike: a check left out of this file never
-# runs in CI. Every file under scripts/lint/ joins by being there.
 set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)" || exit 1

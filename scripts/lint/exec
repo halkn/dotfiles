@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Checks that a file's #! and its executable bit agree.
 set -uo pipefail
 
-# A script that loses its bit breaks silently where it is run directly (statusline, scripts/).
 # The git mode decides, not the worktree bit: a checkout, CI's included, restores only what was
 # committed.
 rc=0
@@ -13,8 +11,6 @@ while IFS= read -r -d '' line; do
   f="${line#*$'\t'}"
   [[ $mode == 100644 || $mode == 100755 ]] || continue
   [[ -f $f ]] || continue
-  # scripts/test hands tests to the interpreter, so a test needs no bit and one written with the
-  # Write tool runs without a chmod.
   if [[ $f == test/*_test.sh ]]; then
     want=100644
     drop="テストは scripts/test がインタプリタに渡すので付けない。git update-index --chmod=-x -- $f で外す"

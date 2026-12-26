@@ -4,8 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Tools follow `latest`, so an upstream release can break lint with no change here. A weekly run
-  # surfaces that on its own instead of on the next unrelated pull request.
   schedule:
     - cron: '17 0 * * 1'
 
@@ -16,9 +14,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-# Only the tools that scripts/check calls, named by their keys in .config/mise/config.toml: the
-# rest of the global config would only grow the cache. A tool that lint starts to use goes here
-# too; missing, it fails CI with "command not found".
 env:
   LINT_TOOLS: >-
     jq yq ripgrep herdr aqua:neovim/neovim tree-sitter github:ewhauser/shuck rumdl stylua arbitre
@@ -32,11 +27,8 @@ jobs:
     # takes under 1 minute.
     timeout-minutes: 5
     env:
-      # Stands in for the [dotfiles] links (~/.config/* -> .config/*), so mise's global config,
-      # nvim and git read the same files as on a machine.
       XDG_CONFIG_HOME: ${{ github.workspace }}/.config
     steps:
-      # Pinned by commit for the same reason .config/mise/config.toml holds back new releases.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

@@ -3,8 +3,6 @@
 # WSLg auto-sets WAYLAND_DISPLAY, but the socket is inaccessible in terminal sessions.
 [[ -n $WSL_DISTRO_NAME ]] && unset WAYLAND_DISPLAY
 
-# The XDG fallbacks cover a non-login shell whose parent never read bash_profile.
-# Appending keeps concurrent shells from overwriting each other's history.
 HISTFILE=${XDG_STATE_HOME:-$HOME/.local/state}/bash/history
 mkdir -p "${HISTFILE%/*}"
 HISTSIZE=10000
@@ -22,7 +20,6 @@ alias df='df -h'
 alias ..='cd ..'
 alias :q='exit'
 
-# Ahead of the tools below, whose checks find mise-installed ones through it.
 command -v mise >/dev/null && eval "$(mise activate bash)"
 
 # bash-completion reads completions/<command>.bash under this on the first Tab.

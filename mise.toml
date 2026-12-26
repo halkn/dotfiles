@@ -1,10 +1,6 @@
-# Tools are declared only in the global config (.config/mise/config.toml); this file holds the
-# machine setup and the tasks a person runs on it (checks live in scripts/, docs/mise.md).
-
 # `~/.claude` cannot be linked as a whole directory because Claude Code writes its own state
 # there, so the glob links each entry of `claude/` instead. `claude/**/*` cannot replace it:
 # it matches both `hooks` and `hooks/*` and fails with a conflicting-declaration error.
-# `~/.config` is linked per entry too, so that it stays a real directory (docs/claude-code.md).
 [dotfiles]
 "~/.config/*" = { source = ".config/*" }
 "~/.zshenv" = { source = ".zshenv" }
@@ -13,11 +9,10 @@
 "~/.bashrc" = { source = ".config/bash/bashrc.bash" }
 "~/.claude/*" = { source = "claude/*" }
 
-# git and curl are already installed by the manual steps in README before the clone, but stay
-# declared here because it is idempotent.
-# macOS needs none of the rest: zsh and unzip ship with the OS, and the Claude Code sandbox uses
-# Seatbelt rather than bubblewrap and socat. Its /bin/bash is too old for current
-# bash scripts, hence bash from Homebrew. Homebrew's git replaces Apple's (docs/shell.md).
+# Of the apt packages below, macOS needs only git and bash-completion: zsh, unzip and curl ship with
+# the OS, and the Claude Code sandbox uses Seatbelt rather than bubblewrap and socat. Its /bin/bash
+# is too old for current bash scripts, hence bash from Homebrew. Homebrew's git replaces Apple's
+# (docs/shell.md).
 # The casks stay off Linux: under WSL the terminal and its font belong to the Windows host.
 [bootstrap.packages]
 "apt:git" = { os = "linux" }
@@ -43,9 +38,6 @@ login_shell = "{% if os() == 'macos' %}/opt/homebrew/bin/bash{% else %}/bin/bash
 [bootstrap.hooks.final]
 run = "command -v claude >/dev/null || curl -fsSL https://claude.ai/install.sh | bash"
 
-# Full convergence, not just `mise install`: a pulled commit can change any declaration, and
-# installing tools alone would leave the rest of the machine on the previous one. No `--update`,
-# which would refresh package metadata: moving versions is `update`'s job.
 [tasks.sync]
 description = "リポジトリの更新を取り込み、宣言状態へ収束"
 run = ["git pull --ff-only", "mise bootstrap --yes"]
