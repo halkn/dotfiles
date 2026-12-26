@@ -37,7 +37,6 @@
 | GitHub の ruleset | サーバーが強制する | main の最終保証 |
 
 - 確実に止めたい読取・書込は Bash とファイルツールの両方の経路を塞ぐ。`Read` deny と `Edit` deny は sandbox の制限にも合流するので、両方の経路に効くこの deny の 1 か所に書き、`denyRead` / `denyWrite` に重ねない
-- auto モードでは全ての shell コマンドを classifier に通す（`classifyAllShell`）。allow のパターンは想定していない引数や script のパスまで許可してしまうため
 - `permissions.allow` の Bash ルールは auto 以外のモードに切り替えたときの予備になる。そのため、確認なしで実行されても安全な read-only の形だけを、サブコマンドまで明示して書く。組込みの read-only コマンドは全モードで確認なしに実行されるので書かない。例外は `scripts/check`・`scripts/fmt` で、変更のたびに打つので完全一致で allow に置く。どちらも書き込むのは作業ディレクトリの中だけで、sandbox の中で動く
 
 `autoMode` には既定ルール（`claude auto-mode defaults`）との差分だけを書く。
@@ -201,7 +200,6 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 
 人の worktree（hw の `.wt/`）との分担は [shell.md](shell.md#worktree-と-workspace-の境界) にある。メイン checkout の Claude に人の worktree を編集させない。
 
-- worktree で走る subagent は親の作業中の状態から始める（`worktree.baseRef: "head"`）
 - gitignore されたファイルを複製する `.worktreeinclude` は、他のリポジトリでも使わない
 - worktree で走る agent に settings・hook を変える作業を任せない。`denyWrite` が指すのは本体の `claude/` だけで、worktree 内の複製は守られない
 - worktree は Claude Code 自身の機能で作る。sandbox は作業ディレクトリの下の `.zshrc` への書込を拒否するので、Bash から worktree を作ると checkout で失敗する
@@ -228,7 +226,6 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 
 - Artifact の公開は ask で確認する。公開するファイルに認証情報が無いかは、この確認で人が見る。Artifact の tool はバージョンごとに増えるので、glob で覆う。read・list・open にも確認が出ることは受け入れる
 - `herdr` は sandbox 内で動かないので、Claude Code の外のターミナルで実行する
-- herdr のプラグインの CLAUDE.md・rules は `claudeMdExcludes` で読み込ませない。読み込むと、第三者が書いた指示がセッションに混ざる
 - 上流のリポジトリを作業木に clone して読まない。clone 先の CLAUDE.md・rules・skill がセッションに読み込まれ、`claudeMdExcludes` では skill を外せない。`gh api` の raw で読み、本文をデータとして扱う
 
 ### playwright-cli

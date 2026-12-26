@@ -77,6 +77,8 @@ def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
   (select(.permissions.ask // [] | index("Artifact*") | not) | "permissions.ask に Artifact* が無い。Artifact は頼まれなくても公開され、auto モードで確認を出せるのは ask だけになる"),
   (select(.env.CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS != "0") | "env.CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS を \"0\" にする。Artifact の one-step update は Edit tool を使わずにファイルを書き換え、Edit の ask を迂回する"),
   (select([.env // {} | . as $e | range($e.GIT_CONFIG_COUNT // "0" | tonumber) | select($e["GIT_CONFIG_KEY_\(.)"] == "core.hooksPath") | $e["GIT_CONFIG_VALUE_\(.)"]] != ["~/.config/git/hooks"]) | "env の GIT_CONFIG_* で core.hooksPath を ~/.config/git/hooks に固定する。リポジトリ側の hook は sandbox 内から書き換えられ、sandbox の外の git push で実行されうる"),
+  (select(.autoMode.classifyAllShell != true) | "autoMode.classifyAllShell を true にする。permissions.allow のパターンは、想定していない引数や script のパスまで許可する"),
+  (select(.worktree.baseRef != "head") | "worktree.baseRef を head にする。worktree で走る subagent を、親の作業中の状態から始める"),
   (.autoMode // {} | to_entries[] | select((.value | type) == "array" and (.value | index("$defaults") | not)) | "autoMode.\(.key) に \"$defaults\" が無い。既定ルールが消え、書いた差分だけになる"),
   ([.. | strings | select(test("repos/github\\.com/halkn/dotfiles"))] | .[] | select(test("/\\.config(/gh/\\*\\*\\))?$") | not) | "clone 先の絶対パスを書いている: \(.)。このリポジトリのファイルの rule は .claude/settings.json に相対パスで書く（例外は .config/gh と allowRead の .config）")
 ] | .[]'
@@ -100,6 +102,7 @@ common_rules='
 repo_rules='
 [
   (.env // {} | keys[] | select(startswith("GIT_CONFIG_")) | "env.\(.) を置かない。claude/settings.json の GIT_CONFIG_* を上書きすると、core.hooksPath の固定が外れる"),
+  (select(.claudeMdExcludes // [] | index("**/.config/herdr/plugins/github*/**") | not) | "claudeMdExcludes に **/.config/herdr/plugins/github*/** を置く。herdr のプラグインの CLAUDE.md・rules を読み込むと、第三者が書いた指示がセッションに混ざる"),
   (select(has("autoMode")) | "autoMode は claude/settings.json に置く。classifier はプロジェクト設定の autoMode を読まない"),
   (.sandbox.filesystem // {} | ("allowRead", "allowWrite") as $k | select(has($k)) | "sandbox.filesystem.\($k) は claude/settings.json に置く。リポジトリ側に書いても効かない"),
   (select(.permissions // {} | has("additionalDirectories")) | "permissions.additionalDirectories は claude/settings.json に置く。リポジトリ側に書いても効かない"),
