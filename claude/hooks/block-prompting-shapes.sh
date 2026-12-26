@@ -1,59 +1,23 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash): refuse command shapes that permissions.blockReadsOutsideWorkingDirectories turns
-# into a permission prompt even in auto mode, that are known to fail, or that touch what a parallel
-# session is using, when a file tool or another plain form does the job.
-#
-# The hook runs before that prompt, so a refusal costs one retry instead of a human approval. Only
-# shapes with a mechanical replacement are listed. Reads that need an outside path, and shapes this
-# cannot tell apart from them (a path under ~/.claude, a path held in a variable), are left to the
-# prompt.
+# PreToolUse(Bash): refuse command shapes known to fail here, or that touch what a parallel session
+# is using, and name the plain form that works. The auto mode classifier decides outside paths.
 set -euo pipefail
 
-# Words inside quotes are data (`rg 'sed -i'`, `git commit -m "cd x"`), so the command-name rules
-# match against the command with quoted strings emptied. A variable is data only inside single
-# quotes (`rg '$TMPDIR'`); "$TMPDIR/x" still expands.
-# The fourth form is the code of a gh --jq program: the program as gh receives it, with the text of
-# its jq strings replaced by `x` and the code of `\(...)` kept (`"\(.title) [draft]"` holds no `[`
-# of code). A regex cannot pair the parens, since `\(...)` can hold strings that hold `\(...)`
-# again, so jq_code walks the program with a stack. gh keeps the last --jq, and one inside a
-# quoted argument (`--title 'x --jq [.a]'`) is data.
-# One jq run for all four forms, NUL-separated: the hook runs on every Bash call. A NUL inside
-# the command would shift the fields, so it is dropped, as bash drops it from a $(...).
+# Words inside quotes are data (`git commit -m "git pull"`), so the command-name rules match against
+# the command with quoted strings emptied. A variable is data only inside single quotes.
+# One jq run, NUL-separated: the hook runs on every Bash call. A NUL inside the command would shift
+# the fields, so it is dropped, as bash drops it from a $(...).
 read -r -d '' split <<'JQ' || true
-def quoted: "'[^']*'|\"(?:[^\"\\\\]|\\\\.)*\"";
-def strip($all): gsub("(?<q>" + quoted + ")"; if $all or (.q | startswith("'")) then "''" else .q end);
-def jq_prog: [match(quoted; "g") | [.offset, .offset + .length]] as $spans
-  | [match("\\s(?:--jq|-q)(?:=|\\s+)(" + quoted + "|[^\\s'\"]+)"; "g")
-      | .offset as $o | select(all($spans[]; $o < .[0] or $o >= .[1])) | .captures[0].string]
-  | (last // "")
-  | if startswith("'") then .[1:-1]
-    elif startswith("\"") then .[1:-1] | gsub("\\\\(?<c>[\\\\\"$`])"; .c)
-    else . end;
-def jq_code: reduce (explode[] | [.] | implode) as $c ({o: "", st: [0], esc: false};
-  .st[-1] as $t
-  | if $t == "s" then
-      if .esc then .esc = false | if $c == "(" then .st += [1] | .o += "(" else .o += "xx" end
-      elif $c == "\\" then .esc = true
-      elif $c == "\"" then .st |= .[:-1] | .o += "\""
-      else .o += "x" end
-    else
-      (if $c == "\"" then .st += ["s"]
-       elif $c == "(" then .st[-1] = $t + 1
-       elif $c == ")" and $t == 1 and (.st | length) > 1 then .st |= .[:-1]
-       elif $c == ")" and $t > 0 then .st[-1] = $t - 1
-       else . end)
-      | .o += $c
-    end) | .o;
+def strip($all): gsub("(?<q>'[^']*'|\"(?:[^\"\\\\]|\\\\.)*\")"; if $all or (.q | startswith("'")) then "''" else .q end);
 (.cwd // "" | gsub("\u0000"; "")) as $cwd
 | (.tool_input.command // "" | gsub("\u0000"; ""))
-| ., strip(true), strip(false), (if test("\\A\\s*gh\\s") then jq_prog | jq_code | gsub("\\bas\\s+\\["; "as (") else "" end), $cwd
+| ., strip(true), strip(false), $cwd
 | ., "\u0000"
 JQ
 {
   IFS= read -r -d '' raw
   IFS= read -r -d '' unquoted
   IFS= read -r -d '' unquoted_single
-  IFS= read -r -d '' jq_code
   IFS= read -r -d '' cwd
 } < <(jq -j "${split}")
 
@@ -61,7 +25,6 @@ s='[[:space:]]'
 nl=$'\n'
 at="(^|[;&|({${nl}]|(then|do|else)${s}|-exec(dir)?${s})${s}*"
 prefix="([[:alpha:]_][[:alnum:]_]*=[^[:space:]]*${s}+)*(xargs(${s}+-[^[:space:]]+)*${s}+)?"
-cd_cmd="${at}${prefix}(cd|pushd)(${s}|$)"
 # Only these global options take the next word as their value; after any other, it is the subcommand.
 git_opt="((-C|-c|--git-dir|--work-tree|--namespace|--config-env|--attr-source)${s}+[^[:space:]]+|-[^Cc[:space:]][^[:space:]]*)"
 git_pull="${at}${prefix}git(${s}+${git_opt})*${s}+pull([;&|)<>[:space:]]|$)"
@@ -71,29 +34,9 @@ playwright_launch="(^|${s})--(config|browser)(=|${s}|$)"
 playwright_plain="^${s}*((list|--help|--version|-h|-V)(${s}.*)?)?$"
 playwright_all="^${s}*(-[^[:space:]]*${s}+)*(close|kill)-all([<>[:space:]]|$)"
 playwright_session="(^|${s})-s=([^[:space:]]+)"
-# A quoted sed script that opens with an address range (`/re/` or `\#re#`) is read as a path.
-sed_cmd="${at}${prefix}sed${s}(.*)$"
-blank='[[:blank:]]'
-shell_word="([^[:space:];&|()'\"\\\\]|\\\\.|'[^']*'|\"([^\"\\\\]|\\\\.)*\")+"
-address="^['\"][0-9,\$]*(/|\\\\)"
-# The letters before e / f in a short option cluster, then e / f, then its attached value.
-short_opts='^-([[:upper:]abcdghijklmnopqrstuvwxyz]*)([ef]?)(.*)$'
-# Operands that are values of other options: -l's line length and BSD -i's suffix (`-i ''`,
-# `-i .bak`). No sed script starts with `.`.
-option_value="^([0-9]+|''|\"\"|['\"]?\\..*)$"
-# A redirection; with nothing after the operator, the next word is its target.
-redirect='^[0-9]*[<>]+(.*)$'
-temp_var='\$\{?TMPDIR'
-temp_path="(^|[[:space:]=:'\"<>])(/private)?/tmp/claude[-/]"
-# gh reads an absolute --body-file / -F path outside the sandbox without the prompt. $TMPDIR is
-# refused for gh too, since it expands to another directory outside the sandbox.
 bare_gh="^${s}*gh${s}"
-# gh runs outside the sandbox, where the safety check prompts on a --jq that builds an array
-# (`[.a, .b]`, `[.x[] | ...]`) but not on indexing (`.x[0]`, `.[]`, `.["k"]`). A `[` right after a
-# name, `.`, `]`, `)`, `?` or a string indexes; anywhere else it opens an array. The pattern after
-# `as` (`as [$x]`) destructures and builds nothing, so jq_code is fed with it turned into `as (`.
+temp_var='\$\{?TMPDIR'
 jq_flag="${s}(--jq|-q)(=|${s})"
-jq_array="(^|[^][:alnum:]_.)?\"])\\["
 # A raw response is the file itself, so --jq works only on a JSON file; the path suffix stands in
 # for that. Refusing saves no retry over the gh error, but its message says what to do instead.
 # `vnd.github.raw+json` is a JSON response whose markdown fields come raw, so it is left alone.
@@ -104,69 +47,6 @@ refuse() {
   printf '%s\n' "$1" >&2
   exit 2
 }
-
-# sed_address <words of one sed command>: whether a script argument opens with an address. The
-# script is each -e / --expression value, or without them the first operand; the other operands
-# are files.
-sed_address() {
-  local words=$1 w value first='' given='' want_script='' skip=''
-  while [[ "${words}" =~ ^${blank}*(${shell_word}) ]]; do
-    w=${BASH_REMATCH[1]}
-    words=${words:${#BASH_REMATCH[0]}}
-    if [ -n "${skip}" ]; then
-      skip=''
-      continue
-    fi
-    if [ -n "${want_script}" ]; then
-      want_script=''
-      [[ "${w}" =~ ${address} ]] && return 0
-      continue
-    fi
-    if [[ "${w}" =~ ${redirect} ]]; then
-      [ -n "${BASH_REMATCH[1]}" ] || skip=1
-      continue
-    fi
-    case "${w}" in
-      --expression) given=1 want_script=1 ;;
-      --expression=*)
-        given=1
-        [[ "${w#*=}" =~ ${address} ]] && return 0
-        ;;
-      --file | --file=*) given=1 ;;
-      --*) ;;
-      -?*)
-        [[ "${w}" =~ ${short_opts} ]] || continue
-        value=${BASH_REMATCH[3]}
-        case "${BASH_REMATCH[2]}" in
-          e)
-            given=1
-            [ -n "${value}" ] || want_script=1
-            ;;
-          f) given=1 value='' ;;
-        esac
-        # Without e, a quoted script stuck to the cluster (`-n'/re/p'`) is checked too.
-        [[ "${value}" =~ ${address} ]] && return 0
-        ;;
-      *) [ -n "${first}" ] || [[ "${w}" =~ ${option_value} ]] || first=${w} ;;
-    esac
-  done
-  [ -z "${given}" ] && [[ "${first}" =~ ${address} ]]
-}
-
-rest=${raw//\\${nl}/ }
-while [[ "${rest}" == *sed* ]] && [[ "${rest}" =~ ${sed_cmd} ]]; do
-  rest=${BASH_REMATCH[${#BASH_REMATCH[@]}-1]}
-  [[ "${rest}" =~ ^((${blank}*${shell_word})*) ]]
-  if sed_address "${BASH_REMATCH[1]}"; then
-    refuse 'sed の `/re/` アドレスはパスとみなされて確認になるため止めました。
-行範囲の抜き出しは `rg -n -A <行数> <pattern> <file>` か、Read tool の offset / limit で行ってください。'
-  fi
-done
-
-if [[ "${unquoted}" =~ ${cd_cmd} ]]; then
-  refuse '`cd` は shell parser が追えなくなり確認になるため止めました。
-作業ディレクトリからの相対パスで指定してください。cwd が要るツールには `go -C`・`git -C`（push・fetch・clone・ls-remote を除く）などを使ってください。'
-fi
 
 # `git pull` is not in sandbox.excludedCommands, since it also writes the work tree.
 if [[ "${unquoted}" =~ ${git_pull} ]]; then
@@ -200,20 +80,14 @@ while [[ "${rest}" =~ ${playwright_cmd} ]]; do
   fi
 done
 
-if [[ "${unquoted_single}" =~ ${temp_var} ]] ||
-  { [[ "${raw}" =~ ${temp_path} ]] && ! [[ "${unquoted}" =~ ${bare_gh} ]]; }; then
-  refuse 'scratchpad・`$TMPDIR` は作業ディレクトリの外にあり、Bash のコマンドに書くと確認になるため止めました。
-scratchpad のファイルは Read / Write / Edit tool で扱い、Bash の出力はファイルに書かずパイプで絞ってください。Bash で読み書きするファイルが要るなら、作業ディレクトリの `.scratch/<テーマ>/` に置いて相対パスで渡してください。`gh` の `--body-file` / `-F` には scratchpad の絶対パスを渡せます（`$TMPDIR` は `gh` の動く sandbox の外では別の場所を指すので使えません）。'
-fi
-
-if [[ "${unquoted}" =~ ${bare_gh} ]] && [[ "${unquoted}" =~ ${jq_flag} ]]; then
-  if [[ "${raw}" =~ ${raw_accept} ]] && ! [[ "${raw}" =~ ${json_path} ]]; then
+if [[ "${unquoted}" =~ ${bare_gh} ]]; then
+  if [[ "${unquoted_single}" =~ ${temp_var} ]]; then
+    refuse '`gh` は sandbox の外で動き、`$TMPDIR` が別の場所を指すため止めました。
+scratchpad の絶対パスか、作業ディレクトリからの相対パスを書いてください。'
+  fi
+  if [[ "${unquoted}" =~ ${jq_flag} ]] && [[ "${raw}" =~ ${raw_accept} ]] && ! [[ "${raw}" =~ ${json_path} ]]; then
     refuse '`Accept: application/vnd.github.raw` の応答はファイルそのもので、JSON ファイル以外に `--jq` を付けると失敗するため止めました（JSON かどうかはパスの拡張子 `.json` で判定しています）。
 `--jq` を外して本文をそのまま受け取ってください。'
-  fi
-  if [[ "${jq_code}" =~ ${jq_array} ]]; then
-    refuse 'gh の `--jq` で配列を組む形（`[.a, .b]`・`[.x[] | …]`）は shell parser が追えず確認になるため止めました。
-複数の値は文字列補間（`.[] | "\(.a)\t\(.b)"`）で並べ、配列の要素をまとめるときは `.x | map(.name) | join(",")` を使ってください。添字（`.x[0]`・`.[]`）はそのまま使えます。'
   fi
 fi
 

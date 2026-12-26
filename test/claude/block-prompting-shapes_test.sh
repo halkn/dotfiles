@@ -25,37 +25,9 @@ expect_in() {
 # expect <exit code> <command>
 expect() { expect_in /repo "$@"; }
 
-# Address ranges.
-expect 2 "sed -n '/fn a/,/^}/p' x.rs"
-expect 2 "sed -n '10,/^}/p' x.rs"
-expect 2 "rg -l x | xargs sed -n '/a/p'"
-expect 2 "sed -n '\\#a#p' x"
-# cd.
-expect 2 'cd .scratch/x && rg a'
-expect 2 'cd sub; ls'
-expect 2 'git status && cd sub'
-expect 2 "ls${nl}cd sub"
-expect 2 'pushd sub'
-expect 2 'CDPATH= cd sub && ls'
-expect 2 '{ cd sub; ls; }'
-# Temp paths outside the working directory.
-expect 2 'cat "$TMPDIR/x/scratchpad/a.md"'
-expect 2 'ls ${TMPDIR}/x'
-expect 2 'jq . /private/tmp/claude-501/p/s/scratchpad/a.json'
-expect 2 'bash x.sh > /tmp/claude-501/p/s/scratchpad/out.md'
-expect 2 'ls /tmp/claude/x'
+# $TMPDIR handed to gh, which runs outside the sandbox.
 expect 2 'gh pr create --title x --body-file "$TMPDIR/x.md"'
-# Arrays built inside gh --jq.
-expect 2 "gh run list --json a,b --jq '.[] | [.a, .b] | @tsv'"
-expect 2 "gh issue list --json labels --jq '.[] | \"\\(.number)\\t\\([.labels[].name] | join(\",\"))\"'"
-expect 2 "gh pr view 1 --json a --jq='[.a]'"
-expect 2 "gh pr view 1 --json a -q '{a: [.b[]]}'"
-expect 2 'gh pr view 1 --json a,b --jq "[.a, .b]"'
-expect 2 "gh api repos/o/r/commits --jq '\"PRs: \" + ([.[].sha] | join(\",\"))'"
-expect 2 "gh pr view 1 --json title,labels --jq '\"[\\(.title)] \\([.labels[].name] | join(\",\"))\"'"
-expect 2 'gh pr view 1 --json labels --jq "\"\\([.labels[].name] | join(\",\"))\""'
-expect 2 "gh pr view 1 --json a,b --jq '.a//[.b]'"
-expect 2 "gh pr view 1 --json a,b --jq '.a=[.b]'"
+expect 2 'gh issue comment 1 -F ${TMPDIR}/x.md'
 # --jq on a raw response.
 expect 2 "gh api -H 'Accept: application/vnd.github.raw' 'repos/o/r/contents/a.md?ref=v1' --jq ."
 expect 2 "gh api -H 'Accept: application/vnd.github.raw' repos/o/r/contents/a.ts -q '.a'"
@@ -79,61 +51,19 @@ expect 2 'playwright-cli -s=repo close-all'
 expect 2 'playwright-cli -s=repo --raw kill-all'
 expect 2 'playwright-cli -s=repo close-all>x.log'
 
-expect 0 "sed -n '1,40p' x.md"
-expect 0 "sed 's/a/b/' x.md"
-expect 0 "sed -i '' 's/a/b/' x.md"
-expect 0 "sed -i '' \"s/ft = 'a'/ft = ''/\" x.lua"
-expect 2 "sed -i '' '/re/d' x.toml"
-expect 2 "sed -n'/re/p' x.md"
-expect 2 "sed -i '' -e'/re/d' x.toml"
-expect 2 "sed --expression='/re/d' x.toml"
-expect 2 'sed -n "/re/p" x.md'
-expect 2 "sed -n '1,/re/p' x.md"
-expect 2 "sed -E -n -e 's/a/b/' -e '/re/d' x.md"
-expect 2 "sed -ne '/re/p' x.md"
-expect 2 "sed -l 5 '/re/p' x.md"
-expect 2 "sed -i .bak '/re/d' x.md"
-expect 2 "sed 2>/dev/null -n '/re/p' x.md"
-expect 2 "sed < x.md '/re/p'"
-expect 2 "sed -n \\${nl}  '/re/p' x.md"
-expect 2 "sed -i '' -n '/re/p' x.md; sed -n 1p '/abs/file'"
-expect 0 'sed -n 1p "/abs/in/repo/file"'
-expect 0 "sed -n 1p '/abs/file'"
-expect 0 "sed 's/a/ \"/b/' f"
-expect 0 "sed -e 's/a/b/' '/abs/file'"
-expect 0 "sed -n 1p x.md${nl}sed -n 2p '/abs/file'"
-expect 0 "rg -n 'sed -i' README.md"
-expect 0 "rg -n 'a/,/b' README.md"
-expect 0 "git log --format='%s' -- sed-i"
+# Left to the auto mode classifier: outside paths and shapes the shell parser cannot trace.
+expect 0 "sed -n '/fn a/,/^}/p' x.rs"
+expect 0 'cd sub && ls'
+expect 0 'cat "$TMPDIR/x.md"'
+expect 0 'jq . /private/tmp/claude-501/p/s/scratchpad/a.json'
+expect 0 "gh pr view 1 --json a,b --jq '[.a, .b]'"
 expect 0 'git diff --stat'
-expect 0 "rg 'cd x' README.md"
 expect 0 'mise run lint'
-expect 0 'abcd x'
-expect 0 'git commit -m "cd into it"'
 expect 0 'gh pr create --title x --body-file /private/tmp/claude-501/p/s/scratchpad/pr.md'
-expect 0 'gh issue comment 1 -F /tmp/claude-501/p/s/scratchpad/c.md'
-expect 0 "rg -n 'TMPDIR' docs/claude-code.md"
-expect 0 "rg -n '\$TMPDIR' docs/claude-code.md"
-expect 0 "perl -Mstrict -ne 'print' x"
-expect 0 "perl -MList::Util=sum -ne 'print' x"
-expect 0 "sed -n '1,5p' a.md${nl}rg '/api' b.md"
-expect 0 'undo-cd x'
-expect 0 "gh pr checks 1 --json name,bucket --jq '.[] | \"\\(.bucket)\\t\\(.name)\"'"
-expect 0 "gh api repos/o/r --jq '.[\"\$defs\"].a, .jobs[0].steps[].name'"
-expect 0 "gh pr view 1 --json sha --jq '.sha[0:7]'"
-expect 0 "gh pr view 1 --json labels --jq '.labels | map(.name) | join(\",\")'"
-expect 0 "gh pr view 1 --json title --jq .title"
-expect 0 "gh pr view 1 --json title,state --jq '\"\\(.title) [\\(.state)]\"'"
-expect 0 "gh issue view 1 --json title,comments --jq '\"\\(.title) [\\(.comments | length) comments]\"'"
-expect 0 'gh pr view 1 --json title --jq "\"[draft] \\(.title)\""'
-expect 0 "gh pr view 1 --json a --jq '.[] as [\$x] | \$x'"
-expect 0 "gh pr create --title 'x --jq [.a]' --body y --jq .url"
-expect 0 "echo x${nl}gh pr view 1 --jq '[.a]'"
+expect 0 "gh pr comment 1 --body 'see \$TMPDIR'"
 expect 0 "gh api -H 'Accept: application/vnd.github.raw+json' repos/o/r/issues/1 --jq .body"
 expect 0 "gh api -H 'Accept: application/vnd.github.raw' 'repos/o/r/contents/a.md?ref=v1'"
 expect 0 "gh api -H 'Accept: application/vnd.github.raw' 'repos/o/r/contents/s.json?ref=v1' --jq '.a'"
-expect 0 "jq '[.a, .b]' x.json"
-expect 0 "rg -n \"--jq '[.a]'\" docs/claude-code.md"
 expect 0 'git fetch origin'
 expect 0 "git commit -m 'git pull'"
 expect 0 'git log --grep pull'

@@ -36,6 +36,10 @@ expect_secret 2 'cat ~/.config/snowflake/config.toml'
 expect_secret 2 'cat ~/.azure;true'
 expect_secret 2 "cd ~${nl}cat .azure/x"
 expect_secret 2 "ls ~/.azure${nl}true"
+expect_secret 2 'cd ~/.config && cat snowflake/config.toml'
+expect_secret 2 "cd ~/.config/${nl}cat ./snowflake/x"
+expect_secret 2 'cd "$HOME/.config"; cat pnpm/auth.ini'
+expect_secret 2 '(pushd ~/.config && cat <gh/hosts.yml)'
 expect_secret 2 'cat ~/".azure"/x'
 expect_secret 2 "cat ~/'.config/gh'/hosts.yml"
 expect_secret 2 'cat ~/.config//gh/hosts.yml'
@@ -68,6 +72,8 @@ expect_secret 0 'curl https://management.azure.com/x'
 expect_secret 0 'ls ~/.config/ghostty'
 expect_secret 0 'ls ~/.azurex'
 expect_secret 0 'ls ~/.config/pnpm'
+expect_secret 0 'cd ~/.config && ls nvim ghostty'
+expect_secret 0 'cd .config/nvim && rg snowflake .'
 expect_secret 0 'echo $NODE_ENV'
 expect_secret 0 'echo $HOME $GHOST'
 expect_secret 0 'mise run lint'
