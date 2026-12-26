@@ -16,7 +16,7 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
 | `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository, as CI does | — |
 | `test/` | Tests for the Claude Code hooks and the git `pre-push` hook | — |
 | `docs/` | [Design notes](docs/README.md) for changing this repository | — |
-| `.github/` | The pull request template | — |
+| `.github/` | CI, Dependabot and the pull request template | — |
 
 ## Setup
 
