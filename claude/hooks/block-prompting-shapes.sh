@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash): refuse command shapes that permissions.blockReadsOutsideWorkingDirectories turns
-# into a permission prompt even in auto mode, or that are known to fail, when a file tool or another
-# plain form does the job.
+# into a permission prompt even in auto mode, that are known to fail, or that touch what a parallel
+# session is using, when a file tool or another plain form does the job.
 #
 # The hook runs before that prompt, so a refusal costs one retry instead of a human approval. Only
 # shapes with a mechanical replacement are listed. Reads that need an outside path, and shapes this
@@ -62,11 +62,14 @@ nl=$'\n'
 at="(^|[;&|({${nl}]|(then|do|else)${s}|-exec(dir)?${s})${s}*"
 prefix="([[:alpha:]_][[:alnum:]_]*=[^[:space:]]*${s}+)*(xargs(${s}+-[^[:space:]]+)*${s}+)?"
 cd_cmd="${at}${prefix}(cd|pushd)(${s}|$)"
-git_pull="${at}${prefix}git(${s}+-[^[:space:]]+(${s}+[^-[:space:]][^[:space:]]*)?)*${s}+pull([;&|)[:space:]]|$)"
+# Only these global options take the next word as their value; after any other, it is the subcommand.
+git_opt="((-C|-c|--git-dir|--work-tree|--namespace|--config-env|--attr-source)${s}+[^[:space:]]+|-[^Cc[:space:]][^[:space:]]*)"
+git_pull="${at}${prefix}git(${s}+${git_opt})*${s}+pull([;&|)<>[:space:]]|$)"
 playwright_cmd="${at}${prefix}playwright-cli(([;&|)[:space:]].*)?)$"
 playwright_launch="(^|${s})--(config|browser)(=|${s}|$)"
 # Commands that touch no session.
 playwright_plain="^${s}*((list|--help|--version|-h|-V)(${s}.*)?)?$"
+playwright_all="^${s}*(-[^[:space:]]*${s}+)*(close|kill)-all([<>[:space:]]|$)"
 playwright_session="(^|${s})-s=([^[:space:]]+)"
 # A quoted sed script that opens with an address range (`/re/` or `\#re#`) is read as a path.
 sed_cmd="${at}${prefix}sed${s}(.*)$"
@@ -182,7 +185,14 @@ while [[ "${rest}" =~ ${playwright_cmd} ]]; do
     refuse '`playwright-cli` の `--config`・`--browser` は、sandbox の中で起動する設定を外すため止めました。
 どちらも付けずに実行してください。'
   fi
-  if [ -n "${cwd}" ] && ! [[ "${args}" =~ ${playwright_plain} ]] &&
+  if [[ "${args}" =~ ${playwright_plain} ]]; then
+    continue
+  fi
+  if [[ "${args}" =~ ${playwright_all} ]]; then
+    refuse '`playwright-cli` の `close-all`・`kill-all` は、`-s=` を付けても他のリポジトリのブラウザまで閉じ、並行するセッションの作業を壊すため止めました。
+自分のブラウザだけを `playwright-cli -s=<作業ディレクトリ名> close` で閉じてください。'
+  fi
+  if [ -n "${cwd}" ] &&
     ! { [[ "${args}" =~ ${playwright_session} ]] &&
       [[ "${BASH_REMATCH[2]}" == "${cwd##*/}" || "${BASH_REMATCH[2]}" == *[\'\"]* ]]; }; then
     refuse "\`playwright-cli\` に \`-s=${cwd##*/}\`（作業ディレクトリ名）が無いため止めました。付けないと全リポジトリでブラウザを共有し、並行するセッションのページと入れ替わります。
