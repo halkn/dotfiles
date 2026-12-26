@@ -34,18 +34,19 @@
 | GitHub の ruleset | サーバーが強制する | main の最終保証 |
 
 - 確実に止めたい読取・書込は、Bash とファイルツールの両方の経路を塞ぐ。`Read` deny と `Edit` deny は sandbox の制限にも合流するので、これを 1 か所に書き、`denyRead` / `denyWrite` に重ねない
-- `autoMode` には、既定ルール（`claude auto-mode defaults`）との差分だけを書く
-
-  | 置き場所 | 置くもの |
-  | --- | --- |
-  | `soft_deny` | ユーザーが対象を名指しすれば通してよいもの（Snowflake の破壊的 DDL） |
-  | `hard_deny` | 指示があっても越えない境界（個人と仕事の間の転送） |
-  | `allow` | 既定ルールが日常の作業まで止めるときの、範囲を絞った例外（頼まれた PR でのコメント） |
-  | `environment` | 環境の事実だけ。ルールと同じ禁止を繰り返さない |
-
-- Azure DevOps の PR コメントには `allow` の例外が届かない。書き込みの API を `az devops invoke` の deny で止めているため
 - 全ての shell コマンドを classifier に通す（`classifyAllShell`）。allow のパターンは、想定していない引数や script のパスまで通すため
 - `permissions.allow` の Bash ルールは他のモードでの予備なので、確認なしで通っても安全な read-only の形だけを、サブコマンドまで明示して書く。例外は、変更のたびに打つ `scripts/check`・`scripts/fmt` の完全一致
+
+`autoMode` には、既定ルール（`claude auto-mode defaults`）との差分だけを書く。
+
+| 置き場所 | 置くもの |
+| --- | --- |
+| `soft_deny` | ユーザーが対象を名指しすれば通してよいもの（Snowflake の破壊的 DDL） |
+| `hard_deny` | 指示があっても越えない境界（個人と仕事の間の転送） |
+| `allow` | 既定ルールが日常の作業まで止めるときの、範囲を絞った例外（頼まれた PR でのコメント） |
+| `environment` | 環境の事実だけ。ルールと同じ禁止を繰り返さない |
+
+Azure DevOps の PR コメントには `allow` の例外が届かない。書き込みの API を `az devops invoke` の deny で止めているため。
 
 ## CLAUDE.md の基準
 
@@ -128,13 +129,12 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 
 ### 認証情報
 
-- 閉じるのは、追跡外で認証情報を持つものだけにする。追跡している公開設定は閉じない
-- 閉じ方は、その認証情報を使うツールが sandbox のどちら側で動くかで決める
+閉じるのは、追跡外で認証情報を持つものだけにする。追跡している公開設定は閉じない。閉じ方は、その認証情報を使うツールが sandbox のどちら側で動くかで決める。
 
-  | ツール | 閉じ方 |
-  | --- | --- |
-  | 外で動く（`gh`。依存の取得で認証を使う pnpm も含める） | `sandbox.credentials` で閉じる。Read tool には効かないので `Read` deny も足す |
-  | 中で動く（`az`） | 閉じるとツール自身も読めないので開け、コマンドからの参照を `block-secret-read.sh` で塞ぐ |
+| ツール | 閉じ方 |
+| --- | --- |
+| 外で動く（`gh`。依存の取得で認証を使う pnpm も含める） | `sandbox.credentials` で閉じる。Read tool には効かないので `Read` deny も足す |
+| 中で動く（`az`） | 閉じるとツール自身も読めないので開け、コマンドからの参照を `block-secret-read.sh` で塞ぐ |
 
 - 認証情報を渡す環境変数は `credentials.envVars` で閉じ、中のツールはトークンキャッシュで認証させる
 - 認証情報のファイル名（`.env`・鍵）の `Read` deny は `~/**/` を起点に書く。Linux / WSL の sandbox は glob をコマンドごとに走査して展開するので、起点をホームより広げない。`*.pem` を全体で塞ぐと OS の CA バンドルも閉じ、TLS 接続が全て失敗する
