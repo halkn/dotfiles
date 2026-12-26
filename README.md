@@ -108,10 +108,10 @@ starting Neovim.
   repositories under `~/repos`.
 - [`hw`](https://github.com/halkn/hw) opens herdr workspaces on clones, branches and pull requests
   (a worktree under `<clone>/.wt` for the latter two) and removes them again.
-- `rpo` does not change your directory; it prints the path:
-  `cd "$(rpo get)"` picks one not cloned yet (pick one: marking several
-  with tab prints a path per line),
-  `cd "$(rpo list --full-path | fzf)"` one that is.
+- `rpo cd <name>` goes to a clone, and `rpo cd` alone picks one. The other
+  commands print the path instead of changing directory: `cd "$(rpo get)"`
+  picks one not cloned yet (pick one: marking several with tab prints a path
+  per line).
 - `rpo setup` (which `rpo create` also runs) installs, on a public
   repository, a ruleset that **blocks direct pushes to the default branch
   for everyone, admins included**. Run `rpo setup --dry-run` first. On a

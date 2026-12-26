@@ -25,6 +25,9 @@ alias :q='exit'
 # Ahead of the tools below, whose checks find mise-installed ones through it.
 command -v mise >/dev/null && eval "$(mise activate bash)"
 
+# The function that lets `rpo cd` change this shell's directory.
+command -v rpo >/dev/null && eval "$(rpo init bash)"
+
 # bash-completion reads completions/<command>.bash under this on the first Tab.
 BASH_COMPLETION_USER_DIR=${XDG_CONFIG_HOME:-$HOME/.config}/bash
 # Homebrew's, then apt's. The script itself skips bash < 4.2 and a second load.
