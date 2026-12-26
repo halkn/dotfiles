@@ -43,6 +43,7 @@ def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
 (.sandbox.filesystem.allowRead | paths) as $reads |
 (.sandbox.filesystem.allowWrite | paths) as $writes |
 (.permissions.deny // []) as $d0 |
+(.permissions.ask // []) as $a0 |
 [
   (hookcmds[] | select(has("if")) | "hook の \(.matcher) に if フィルタがある。matcher は tool 名だけにし、コマンドの分解は hook のスクリプトで行う"),
   (hookcmds[] | select(.matcher | test("^[A-Za-z_|*]+$") | not) | "hook の matcher \(.matcher) が tool 名ではない。コマンドの分解は hook のスクリプトで行う"),
@@ -74,7 +75,7 @@ def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
   (select(.env.CLAUDE_CODE_ARTIFACT_COMMENTS != "0") | "env.CLAUDE_CODE_ARTIFACT_COMMENTS を \"0\" にする。Artifact へのコメントが、外からセッションに指示できる入口になる"),
   (select(.disableClaudeAiConnectors != true) | "disableClaudeAiConnectors を true にする。claude.ai の connector が、セッションの内容を外へ出す経路になる"),
   (select(.isolatePeerMachines != true) | "isolatePeerMachines を true にする。他のマシンや cloud のセッションへの SendMessage に、人の承認を挟む"),
-  (select(.permissions.ask // [] | index("Artifact*") | not) | "permissions.ask に Artifact* が無い。Artifact は頼まれなくても公開され、auto モードで確認を出せるのは ask だけになる"),
+  ("Artifact*", "mcp__claude-artifacts__*" | . as $r | select($a0 | index($r) | not) | "permissions.ask に \($r) が無い。Artifact は頼まれなくても公開され、auto モードで確認を出せるのは ask だけになる。公開の tool は組込みと MCP の 2 つの名前で現れ、パターンは tool 名の全体に一致するので両方を書く"),
   (select(.env.CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS != "0") | "env.CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS を \"0\" にする。Artifact の one-step update は Edit tool を使わずにファイルを書き換え、Edit の ask を迂回する"),
   (select([.env // {} | . as $e | range($e.GIT_CONFIG_COUNT // "0" | tonumber) | select($e["GIT_CONFIG_KEY_\(.)"] == "core.hooksPath") | $e["GIT_CONFIG_VALUE_\(.)"]] != ["~/.config/git/hooks"]) | "env の GIT_CONFIG_* で core.hooksPath を ~/.config/git/hooks に固定する。リポジトリ側の hook は sandbox 内から書き換えられ、sandbox の外の git push で実行されうる"),
   (select(.autoMode.classifyAllShell != true) | "autoMode.classifyAllShell を true にする。permissions.allow のパターンは、想定していない引数や script のパスまで許可する"),

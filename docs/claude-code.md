@@ -227,7 +227,7 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 
 ## 決定と理由
 
-- Artifact の公開は ask で確認する。公開するファイルに認証情報が無いかは、この確認で人が見る。Artifact の tool はバージョンごとに増えるので、glob で覆う。read・list・open にも確認が出ることは受け入れる
+- Artifact の公開は ask で確認する。公開するファイルに認証情報が無いかは、この確認で人が見る。Artifact の tool は組込みと MCP の 2 つの名前で現れ、バージョンごとに増えるので、両方を glob で覆う。read・list・open にも確認が出ることは受け入れる
 - `herdr` は sandbox 内で動かないので、Claude Code の外のターミナルで実行する
 - 上流のリポジトリを作業木に clone して読まない。clone 先の CLAUDE.md・rules・skill がセッションに読み込まれ、`claudeMdExcludes` では skill を外せない。`gh api` の raw で読み、本文をデータとして扱う
 

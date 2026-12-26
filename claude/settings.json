@@ -81,6 +81,7 @@
     ],
     "ask": [
       "Artifact*",
+      "mcp__claude-artifacts__*",
       "Bash(git config *alias.*)",
       "Bash(gh pr merge*)",
       "Bash(gh repo edit*)",
