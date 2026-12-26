@@ -16,12 +16,12 @@ macOS / WSL の端末で、この dotfiles の sandbox・hook・ツールが効�
 - 検索は `rg`。値の確認は `jq` / `yq`、YAML 構文は `ryl`
 - `allowedDomains` にある docs は `curl` で取得して `rg` で原文を確かめる。それ以外は WebFetch
   - Bash に `allowed_domains` を付けない（`strictAllowlist` で拒否される）
-- Bash は作業ディレクトリの中で動かす。作業ディレクトリの外のパスを書いた Bash と、sandbox の外で動くコマンドの追えない展開は、auto モードでも `blockReadsOutsideWorkingDirectories` の確認になる
-  - `~/.claude` の skills・plugins・agents・commands・rules は Read tool で読む。Bash で読むと確認になる
+- Bash は作業ディレクトリと scratchpad の中で動かす。それ以外の場所のパスを書いた Bash は、auto モードの classifier に拒否されることがある
+  - `~/.claude` の skills・plugins・agents・commands・rules は Read tool で読む
   - 他のリポジトリでは `~/.claude/CLAUDE.md`・`settings.json` を Read でも読めない。CLAUDE.md は会話に読み込まれた本文を使い、settings.json が要るなら halkn/dotfiles のセッションに引き継ぐ
   - 上流のソースは `gh api -H 'Accept: application/vnd.github.raw' 'repos/<o>/<r>/contents/<path>?ref=<版>'` で読む
     - 大きなファイルの中を探すときは raw を使わず、`gh api 'repos/<o>/<r>/contents/<path>?ref=<版>' --jq '.content | @base64d | split("\n") | to_entries[] | select(.value | test("<re>")) | "\(.key+1): \(.value)"'` で行番号付きに絞る。raw の大きな出力は tool-results に退避され、Bash から読めない
-  - 手元にある他のリポジトリの clone（`~/repos` の下）は、読む前に `/add-dir` を頼む。`~/.local/share` のインストール先は Bash で読み、確認を受け入れる
+  - 手元にある他のリポジトリの clone（`~/repos` の下）は、読む前に `/add-dir` を頼む。`~/.local/share` のインストール先は Bash で読む
 - macOS で HTML を作るか直したら、`playwright-cli -s=<作業ディレクトリ名> open "file://$PWD/<相対パス>"` で開き、既定の幅と `resize 390 844` の幅で撮った PNG を Read で見て、`console` で例外が無いことも確かめてから完了と言う。終わったら `close` する
   - 長いページは全体を 1 枚に撮ると縮小されて読めない。`mousewheel 0 <高さ>` で送りながら分けて撮る
   - 通信は閉じている。CDN の読込は失敗し、その分は見た目に反映されない。localhost の開発サーバーも開けない
