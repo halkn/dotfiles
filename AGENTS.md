@@ -34,5 +34,6 @@
 
 - `denyWrite` のファイルは Edit / Write tool で編集する。`scripts/fmt` が書込で失敗したら、`scripts/fmt --check` の差分を Edit で当てる
 - `denyWrite` のパスを変える git の操作のうち、hook が実行前に止めない形（`reset --hard`・`rebase`・`stash pop`・`cherry-pick`・alias・引用符や変数を含む引数）は、途中で失敗して作業ツリーが新旧混在になる。Bash で実行せず、ユーザーに `!` で頼む
+- `.config/zsh/.zshrc` は `denyWrite` に無いが、sandbox が同じく Bash から書かせない。このファイルを変える git の操作は `git switch` も含めて hook が止めないので、ユーザーに `!` で頼む
 - マージ直後に main へ移るときは、tree が同じなら `git update-ref refs/heads/main origin/main` の後に `git switch main` を実行する。tree が違うなら、ユーザーに `! git sm` を頼む
 - `claude/hooks/` に hook を足すときは、chmod をユーザーに `!` で頼み、実行ビットが付いてから `settings.json` で参照する。先に参照すると、hook の欠落チェックで全ての Bash が止まる

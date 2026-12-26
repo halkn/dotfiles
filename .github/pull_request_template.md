@@ -18,7 +18,7 @@
 
 ## 影響範囲
 
-対象: <!-- nvim / zsh / claude / mise / git など。複数可 -->
+対象: <!-- nvim / shell / claude / mise / git など。複数可 -->
 
 <!--
 主な変更ファイルと、動作が変わる場面。設定の再適用（mise bootstrap 等）が要るならここに書く。

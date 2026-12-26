@@ -21,8 +21,7 @@ case ${1-} in
     step ryl ryl format --check .
     ;;
   '')
-    # `mise fmt` rewrites every config even when nothing changes, and the configs are not writable
-    # from the Claude Code sandbox (docs/claude-code.md), so it runs only when a change is needed.
+    # `mise fmt` rewrites every config even when nothing changes, so it runs only when needed.
     mise fmt --check >/dev/null 2>&1 || step 'mise fmt' mise fmt
     step rumdl rumdl fmt .
     step shuck shuck format .
