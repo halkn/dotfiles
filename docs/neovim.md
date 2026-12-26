@@ -7,7 +7,6 @@
 - 標準機能を軸にし、足りない部分だけを小さく補う
 - 書く設定は Neovim と plugin の既定値から変えたものだけにする。既定値と同じでも、起動する環境で値が変わるもの（TUI が端末に問い合わせる `background` など）は明示する
 - 初期化の順序が読んで分かることを、起動の速さより優先する
-- マシン固有の設定は追跡外の `lua/local.lua` に置く（`init.lua` が最後に読む）
 
 ## 構成
 
@@ -15,7 +14,6 @@
 
 ## plugin
 
-- plugin の設定は 1 plugin 1 ファイルで完結させ、読み込むものと順序を `lua/config/pack.lua` の `names` で選ぶ
 - plugin manager は標準の `vim.pack` を使い、lazy load はしない
 - 標準の plugin・provider は使わないものを無効にする
 - treesitter の parser は、同梱のものと標準の syntax では足りない言語と、markdown のコードフェンスに書く言語だけを足す。フェンスの中のコードは、parser が無いと標準の syntax に戻らず素のテキストになる
@@ -28,8 +26,7 @@
 
 ## LSP
 
-- server の設定は 1 server 1 ファイル（`lsp/<name>.lua`）で完結させ、数行の重複は共通化しない。有効にする server は `lua/config/lsp.lua` の `servers` で選び、server 名での分岐はそこに書かない。server 本体の導入先は [mise.md](mise.md#ツールの宣言先) に従う
-- capability の変更は `on_init` に置き、attach の順序に依存させない。例外は全 server に共通する補完の trigger character で、`lua/config/lsp.lua` の LspAttach で足す
+- server の設定（`lsp/<name>.lua`）どうしの数行の重複は共通化しない。server 本体の導入先は [mise.md](mise.md#ツールの宣言先) に従う
 - lint と format の基準が CLI（プロジェクトの設定を読み、CI でも走るもの）にある言語では、LSP の診断と整形をその代わりにしない。Go の基準は golangci-lint なので、gopls は補完と定義ジャンプのために使い、gopls の staticcheck と保存時の整形を切る
 
 ## 検査とテスト
@@ -37,7 +34,7 @@
 - エディタ上の診断・整形が `scripts/check` の結果と食い違ったら、`scripts/check` に合わせる
 - `.emmyrc.json` で規則ごと外すのは、Neovim の設定の書き方と構造的に合わない規則だけにする
 - 既定で hint になる規則のうち、残すと害があるもの（未使用・非推奨など）は warning に上げる。hint のままでは検査が落ちない
-- テストは `.config/nvim/tests/test_<領域>.lua` に置く。確かめるのは、設定のつなぎ込みと、組み合わせた状態での代表的な操作だけにする。モジュール単体の回帰テストは `kago.nvim` 側に置く
+- テストで確かめるのは、設定のつなぎ込みと、組み合わせた状態での代表的な操作だけにする。モジュール単体の回帰テストは `kago.nvim` 側に置く
 
 ## 決定と理由
 

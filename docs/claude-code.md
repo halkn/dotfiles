@@ -37,7 +37,6 @@
 | GitHub の ruleset | サーバーが強制する | main の最終保証 |
 
 - 確実に止めたい読取・書込は Bash とファイルツールの両方の経路を塞ぐ。`Read` deny と `Edit` deny は sandbox の制限にも合流するので、両方の経路に効くこの deny の 1 か所に書き、`denyRead` / `denyWrite` に重ねない
-- auto モードでは全ての shell コマンドを classifier に通す（`classifyAllShell`）。allow のパターンは想定していない引数や script のパスまで許可してしまうため
 - `permissions.allow` の Bash ルールは auto 以外のモードに切り替えたときの予備になる。そのため、確認なしで実行されても安全な read-only の形だけを、サブコマンドまで明示して書く。組込みの read-only コマンドは全モードで確認なしに実行されるので書かない。例外は `scripts/check`・`scripts/fmt` で、変更のたびに打つので完全一致で allow に置く。どちらも書き込むのは作業ディレクトリの中だけで、sandbox の中で動く
 
 `autoMode` には既定ルール（`claude auto-mode defaults`）との差分だけを書く。
@@ -170,7 +169,10 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 
 ## hook の基準
 
-- hook の用途は 2 つに限る。`permissions` のパターンが取りこぼす形を止めることと、確認や sandbox 内の失敗になると分かっている形を、代わりの形を添えて先に拒否すること
+- hook の用途は次の 3 つに限る
+  - `permissions` のパターンが取りこぼす形を止める
+  - 確認や sandbox 内の失敗になると分かっている形を、代わりの形を添えて先に拒否する
+  - 並行するセッションが使っているものに触れる形を、自分のものだけを指す形に直させる。相手のセッションが壊れても、打った側にはエラーが出ないため
 - 拒否するのは、機械で判定でき、代わりの形が決まるものだけにする。確認を避けるための拒否は、確認になることが多い形に限る。確認になる割合の低い形（gh の `--jq` の `select` など）は確認が出たときの承認に任せ、正当な用途と区別できない形（`~/.claude` の下の読取など）は CLAUDE.md に置く
 - 引数の一部だけが確認になる形は、その引数を特定して判定する。判定できないときは拒否より確認を選ぶ。確認は 1 回で済むが、誤って拒否すると打ち直しになる
 - `onFailure: "block"` の下では、判定できない入力も拒否になる。許可すべき入力は `exit 0` まで届くようにする
@@ -195,13 +197,12 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
   - 読取だけの `rpo setup --dry-run` も同じ deny のパターンで止まる
 - Azure DevOps の merge も gh と同じく ask に置く。plugin の規範が読み込まれないセッションでも止めるため。auto-complete も、ポリシーを満たした時点で merge されるので同じに扱う。ブランチポリシーの変更は plugin の規範だけで守り、問題が出たら ask に足す
 - 人の gh のトークンにも Claude の作業に要らない scope（`admin:public_key`・`workflow`）は付けない。git の通信は SSH で行い、gh のトークンを使わない
-- 他のリポジトリの GitHub 操作は `gh -R` で行い、push はそのリポジトリで起動したセッションから行う。コマンドの打ち方は hook の拒否のメッセージに任せ、hook が教えない `git pull` の分け方だけを CLAUDE.md に置く
+- 他のリポジトリの GitHub 操作は `gh -R` で行い、push はそのリポジトリで起動したセッションから行う。コマンドの打ち方は hook の拒否のメッセージに任せる
 
 ## worktree の基準
 
 人の worktree（hw の `.wt/`）との分担は [shell.md](shell.md#worktree-と-workspace-の境界) にある。メイン checkout の Claude に人の worktree を編集させない。
 
-- worktree で走る subagent は親の作業中の状態から始める（`worktree.baseRef: "head"`）
 - gitignore されたファイルを複製する `.worktreeinclude` は、他のリポジトリでも使わない
 - worktree で走る agent に settings・hook を変える作業を任せない。`denyWrite` が指すのは本体の `claude/` だけで、worktree 内の複製は守られない
 - worktree は Claude Code 自身の機能で作る。sandbox は作業ディレクトリの下の `.zshrc` への書込を拒否するので、Bash から worktree を作ると checkout で失敗する
@@ -228,7 +229,6 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 
 - Artifact の公開は ask で確認する。公開するファイルに認証情報が無いかは、この確認で人が見る。Artifact の tool はバージョンごとに増えるので、glob で覆う。read・list・open にも確認が出ることは受け入れる
 - `herdr` は sandbox 内で動かないので、Claude Code の外のターミナルで実行する
-- herdr のプラグインの CLAUDE.md・rules は `claudeMdExcludes` で読み込ませない。読み込むと、第三者が書いた指示がセッションに混ざる
 - 上流のリポジトリを作業木に clone して読まない。clone 先の CLAUDE.md・rules・skill がセッションに読み込まれ、`claudeMdExcludes` では skill を外せない。`gh api` の raw で読み、本文をデータとして扱う
 
 ### playwright-cli

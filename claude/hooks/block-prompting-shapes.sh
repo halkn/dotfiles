@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash): refuse command shapes that permissions.blockReadsOutsideWorkingDirectories turns
-# into a permission prompt even in auto mode, or that are known to fail, when a file tool or another
-# plain form does the job.
+# into a permission prompt even in auto mode, that are known to fail, or that touch what a parallel
+# session is using, when a file tool or another plain form does the job.
 #
 # The hook runs before that prompt, so a refusal costs one retry instead of a human approval. Only
 # shapes with a mechanical replacement are listed. Reads that need an outside path, and shapes this
@@ -62,6 +62,15 @@ nl=$'\n'
 at="(^|[;&|({${nl}]|(then|do|else)${s}|-exec(dir)?${s})${s}*"
 prefix="([[:alpha:]_][[:alnum:]_]*=[^[:space:]]*${s}+)*(xargs(${s}+-[^[:space:]]+)*${s}+)?"
 cd_cmd="${at}${prefix}(cd|pushd)(${s}|$)"
+# Only these global options take the next word as their value; after any other, it is the subcommand.
+git_opt="((-C|-c|--git-dir|--work-tree|--namespace|--config-env|--attr-source)${s}+[^[:space:]]+|-[^Cc[:space:]][^[:space:]]*)"
+git_pull="${at}${prefix}git(${s}+${git_opt})*${s}+pull([;&|)<>[:space:]]|$)"
+playwright_cmd="${at}${prefix}playwright-cli(([;&|)[:space:]].*)?)$"
+playwright_launch="(^|${s})--(config|browser)(=|${s}|$)"
+# Commands that touch no session.
+playwright_plain="^${s}*((list|--help|--version|-h|-V)(${s}.*)?)?$"
+playwright_all="^${s}*(-[^[:space:]]*${s}+)*(close|kill)-all([<>[:space:]]|$)"
+playwright_session="(^|${s})-s=([^[:space:]]+)"
 # A quoted sed script that opens with an address range (`/re/` or `\#re#`) is read as a path.
 sed_cmd="${at}${prefix}sed${s}(.*)$"
 blank='[[:blank:]]'
@@ -158,6 +167,38 @@ if [[ "${unquoted}" =~ ${cd_cmd} ]]; then
   refuse '`cd` は shell parser が追えなくなり確認になるため止めました。
 作業ディレクトリからの相対パスで指定してください。cwd が要るツールには `go -C`・`git -C`（push・fetch・clone・ls-remote を除く）などを使ってください。'
 fi
+
+# `git pull` is not in sandbox.excludedCommands, since it also writes the work tree.
+if [[ "${unquoted}" =~ ${git_pull} ]]; then
+  refuse '`git pull` は sandbox の除外に入っておらず、リモートに届かず失敗するため止めました。
+`git fetch` と `git merge` に分け、別々の Bash で実行してください。'
+fi
+
+# Without -s every repo shares one browser, and --config / --browser replace the settings that let
+# it start inside the sandbox.
+rest=${unquoted//\\${nl}/ }
+while [[ "${rest}" =~ ${playwright_cmd} ]]; do
+  rest=${BASH_REMATCH[${#BASH_REMATCH[@]}-1]}
+  [[ "${rest}" =~ ^([^\;\&\|\)${nl}]*) ]]
+  args=${BASH_REMATCH[1]}
+  if [[ "${args}" =~ ${playwright_launch} ]]; then
+    refuse '`playwright-cli` の `--config`・`--browser` は、sandbox の中で起動する設定を外すため止めました。
+どちらも付けずに実行してください。'
+  fi
+  if [[ "${args}" =~ ${playwright_plain} ]]; then
+    continue
+  fi
+  if [[ "${args}" =~ ${playwright_all} ]]; then
+    refuse '`playwright-cli` の `close-all`・`kill-all` は、`-s=` を付けても他のリポジトリのブラウザまで閉じ、並行するセッションの作業を壊すため止めました。
+自分のブラウザだけを `playwright-cli -s=<作業ディレクトリ名> close` で閉じてください。'
+  fi
+  if [ -n "${cwd}" ] &&
+    ! { [[ "${args}" =~ ${playwright_session} ]] &&
+      [[ "${BASH_REMATCH[2]}" == "${cwd##*/}" || "${BASH_REMATCH[2]}" == *[\'\"]* ]]; }; then
+    refuse "\`playwright-cli\` に \`-s=${cwd##*/}\`（作業ディレクトリ名）が無いため止めました。付けないと全リポジトリでブラウザを共有し、並行するセッションのページと入れ替わります。
+全てのコマンドに \`-s=${cwd##*/}\` を付けてください。"
+  fi
+done
 
 if [[ "${unquoted_single}" =~ ${temp_var} ]] ||
   { [[ "${raw}" =~ ${temp_path} ]] && ! [[ "${unquoted}" =~ ${bare_gh} ]]; }; then

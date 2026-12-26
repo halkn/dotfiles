@@ -17,7 +17,7 @@ optional_step() {
   if command -v "$1" >/dev/null; then
     step "$name" "$@"
   else
-    echo "skip: $1 is not installed"
+    echo "スキップ: $1 が入っていない"
   fi
 }
 
@@ -28,6 +28,6 @@ step "bootstrap packages" mise bootstrap packages upgrade
 optional_step "claude update" claude update
 
 if ((${#failed[@]} > 0)); then
-  printf 'failed: %s\n' "${failed[@]}" >&2
+  printf '失敗: %s\n' "${failed[@]}" >&2
   exit 1
 fi

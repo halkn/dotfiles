@@ -6,10 +6,9 @@
 
 - shell の設定は、どのツールが欠けたマシンでもエラーなく起動する形に保つ。tool の初期化と plugin の読込はそれぞれの存在を確かめてから行う
 - 使い心地より、設定の単純さを優先する。bash の設定は bash の既定と各ツールの標準の初期化だけで組み、zsh の補完・履歴・widget を再現しない
-- login shell は bash にする。zsh には zsh の組込み機能だけで書いた最小の対話用の設定だけを残す。残すのは、zsh を対話で起動したときも、history の置き場所と基本の alias を変えないため。script は zsh で書かない
-- 環境変数と PATH は `.config/bash/bash_profile.bash` の 1 か所に置き、他のプロセスは親から受け継ぐ。マシン固有の上書きファイル（`*.local`）は bash に置かない
+- login shell は bash にする。zsh には zsh の組込み機能だけで書いた最小の対話用の設定だけを残す。残すのは、zsh を対話で起動したときも、history の置き場所と基本の alias を変えないため
+- 環境変数と PATH は `.config/bash/bash_profile.bash` の 1 か所に置き、他のプロセスは親から受け継ぐ
 - herdr は手で起動する。自動で起動してよい端末の判定（端末の種類・`:terminal`・入れ子）は端末によって外れ、外れた端末で挙動が変わるため
-- 独自の機能は別のリポジトリの Go の CLI として作り、mise の `github:` backend で入れる。dotfiles にはコマンドを置かない
 - 自作の CLI は git・gh・az・herdr の薄いラッパーに留める。自作の CLI が持つのは置き場所の規約・引数の組み立て・ツール同士のつなぎ・picker だけにし、判断（マージ済みか、変更を捨ててよいか）は各ツールに任せる
 - tool の cache・state・data は XDG の各ディレクトリに置く。例外として、linter・formatter のキャッシュはプロジェクトの中に置き、各ツールの既定に任せる
   - 既定の置き場所が共有のツール（shuck）だけは、環境変数に相対パスを設定してプロジェクトの中に向け、`.config/git/ignore` に足す。相対パスなので、ツールはルートから実行する
@@ -20,10 +19,10 @@
 
 | 層 | 持つもの | 持たないもの |
 | --- | --- | --- |
-| `.zshenv`（`~/.zshenv`） | `ZDOTDIR` と、zsh 自身の起動を制御するシェル変数だけ。非対話の zsh も読む | 環境変数・PATH |
-| `.config/zsh/.zshrc` | history の置き場所・options・keybind・補完の設定・tool に依存しない alias | tool の初期化・plugin・独自の関数・環境変数 |
+| `.zshenv`（`~/.zshenv`） | `ZDOTDIR` と、zsh 自身の起動を制御するシェル変数だけ。非対話の zsh も読む | — |
+| `.config/zsh/.zshrc` | history の置き場所・options・keybind・補完の設定・tool に依存しない alias | — |
 | `.config/bash/bash_profile.bash`（`~/.bash_profile`） | 非対話のプロセス（herdr が起動する CLI・agent の Bash）も受け継ぐ環境変数と PATH | interactive でしか使わない設定 |
-| `.config/bash/bashrc.bash`（`~/.bashrc`） | history の置き場所・tool の標準の初期化・alias・bash-completion の読込 | 独自の関数・補完の定義・keybind（[flyline](#bash) のものを除く） |
+| `.config/bash/bashrc.bash`（`~/.bashrc`） | history の置き場所・tool の標準の初期化・alias・bash-completion の読込・[flyline](#bash) のキー | — |
 | `.config/bash/completions/<コマンド名>.bash` | ツールが出力する補完を読む 1 行 | OS のパッケージが補完を入れるツール（git） |
 | `.config/herdr/config.toml` | herdr の設定。workspace と worktree を扱うキーは `hw` を popup で呼ぶ。herdr の CLI をつなぐだけの数行は command に直接書く | script のファイル・`hw` が持つ振る舞い |
 
@@ -42,11 +41,6 @@ rpo と hw は shell の設定ファイルを読まない。shell と共有す�
 ## herdr の設定
 
 `.config/herdr/` は herdr の runtime state と同居するので、`.gitignore` で追跡するファイルだけを許可している。ファイルを足すときは `.gitignore` に `!` の行を足す。足さないと、そのファイルは気づかないうちに git からも `scripts/check` からも漏れる。
-
-## script の書き方
-
-- 書き方の規則は `scripts/lint/layout` が検査する。claude の hook と `pre-push` だけは判定できないときに拒否へ倒すため `set -e` を使う
-- shell のファイルは、shuck が拡張子か shebang から方言を判定できる形にする。判定できないファイルは気づかないうちに `scripts/check` の検査から外れる。bash が決まった名前で読む設定は `.bash` の本体を置き、その名前からリンクする
 
 ## worktree と workspace の境界
 
