@@ -12,11 +12,8 @@ return {
     local terminal = require('kago.terminal')
     local yankring = require('kago.yankring')
 
-    ---@diagnostic disable-next-line: duplicate-set-field
     vim.ui.input = input.input
-    ---@diagnostic disable-next-line: duplicate-set-field
     vim.ui.select = picker.ui_select
-    ---@diagnostic disable-next-line: duplicate-set-field
     vim.notify = notify.notify
 
     notify.setup()
@@ -49,7 +46,6 @@ return {
       },
     })
 
-    -- Personal mappings for module actions stay in the configuration layer.
     vim.keymap.set('n', '<Leader>e', explorer.toggle, { desc = 'explorer: toggle' })
     vim.keymap.set('n', '<Leader>f', picker.files, { desc = 'picker: files' })
     vim.keymap.set('n', '<Leader>b', picker.buffers, { desc = 'picker: buffers' })
