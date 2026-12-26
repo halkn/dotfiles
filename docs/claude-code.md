@@ -180,7 +180,7 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 
 ## git / gh の基準
 
-- Claude が確認なしで進める範囲は、作業ブランチの作成から、そのブランチへの commit・push と PR の作成まで。classifier の既定ルールがこの範囲を許可するので、allow も ask も足さない
+- Claude が確認なしで進める範囲は、作業ブランチの作成から、そのブランチへの commit・push、PR の作成と、その PR の本文の更新まで。classifier の既定ルールがこの範囲を許可するので、allow も ask も足さない
 - plugin の規範の Git の規則は classifier の既定ルールと重なっても残す。既定ルールは、どのブランチへの push も、人の承認後の merge も、Azure DevOps の操作も止めない
 
 ### push

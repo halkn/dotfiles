@@ -27,6 +27,7 @@
 
 - commit: 小文字の conventional prefix（`fix:` `add:` `feat:` `refactor:` `docs:`）と短い英語の要約。1 コミットに 1 ツール・1 テーマ
 - PR: `gh pr create --body` はテンプレートを適用しないので、`.github/pull_request_template.md` を読み、その節構成に沿って書く
+  - PR に commit を積んだときと、未確認と書いた項目を確かめたときは、同じ作業の中で本文も今の状態に合わせて直す。更新してよいかは聞かない
 
 ## Sandbox
 
