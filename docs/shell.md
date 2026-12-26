@@ -101,6 +101,7 @@ hook の判定を足したり振る舞いを変えたりしたら、bash のテ�
 - `bashrc.bash` は、mise の installs の下にある flyline の `latest` のリンクを直接読む。起動のたびに `mise where` を呼ぶと、offline と未 trust の設定への回避が要るため
   - mise の更新で flyline が読み込まれなくなったら（fzf の init に落ちる）、まずインストール先のディレクトリ名とリンクを確かめる
   - flyline を mise 以外で入れる形は採らない。Homebrew は WSL で入れ方が分かれ、上流の `install.sh` は `~/.bashrc` に追記するため
+- `rpo cd` の移動は、`rpo init bash` が出す関数を起動時に読んで行う。子プロセスは shell のディレクトリを変えられず、関数は最初の `rpo cd` より前に要るため。関数の中身は rpo が持ち、dotfiles には書かない
 - 補完は bash-completion の遅延読込に任せる。起動時に何も実行せず、読むたびにツールの今のバージョンの補完が出る。起動のたびに `eval` する形と、補完をキャッシュへ書き出す形は採らない
 
 ### 環境変数と PATH
