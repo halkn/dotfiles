@@ -22,7 +22,7 @@
   - `npm:@playwright/cli`: 同梱の skill が案内する CLI が npm でしか配布されない。ブラウザも `postinstall` で取得し、CLI とバージョンを揃える。macOS に限る理由は [playwright-cli](claude-code.md#playwright-cli) にある
 - LSP・formatter・linter はその言語の toolchain と同じ場所に置く。Go の toolchain はグローバルなので、`gopls`・`golangci-lint` も mise に置く
 - shell の alias・関数と環境変数は bash の設定に置く。mise の `[env]` に置くのは、このリポジトリの task が使うものだけにする
-- マシン固有の値は追跡外の `*.local` に置く。マシン固有のツールは `mise run update` の対象に入るよう `.config/mise/config.local.toml` に置く
+- マシン固有のツールは `mise run update` の対象に入るよう `.config/mise/config.local.toml` に置く
 - 新しい CLI が設定ディレクトリや認証情報を読むなら、Claude Code の [sandbox](claude-code.md#sandbox-の基準) の設定も足す
 
 ## task と検査の入口
