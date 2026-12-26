@@ -21,9 +21,27 @@ shebang() {
 while IFS= read -r f; do
   [[ -f $f ]] || continue
   line="$(shebang "$f")"
+  [[ $f == *.zsh || $line == *zsh* ]] &&
+    report "$f" 'script は bash で書く。zsh は対話用の最小の設定（.config/zsh/.zshrc）だけを残している'
   case $f in
-    *.sh) [[ $line == *zsh* ]] && report "$f" '中身が zsh なら拡張子を .zsh にする。shuck は拡張子で方言を判定する' ;;
-    *.zsh) [[ -n $line && $line != *zsh* ]] && report "$f" '中身が bash / sh なら拡張子を .sh にする。shuck は拡張子で方言を判定する' ;;
+    .config/bash/* | .config/zsh/* | .config/git/hooks/* | claude/hooks/* | scripts/* | mise-tasks/* | test/*)
+      [[ $f == *.sh || $f == *.bash || $f == */.zshrc || $line == *sh* ]] ||
+        report "$f" '拡張子（.sh・.bash）か #! を付ける。shuck が方言を判定できないファイルは、エラーも出ずに検査から外れる'
+      ;;
+  esac
+  [[ ${f##*/} =~ ^\.(bashrc|bash_profile|bash_login|bash_logout|profile)$ ]] &&
+    report "$f" 'bash が決まった名前で読む設定は .config/bash/<名前>.bash に置き、mise.toml の [dotfiles] でその名前からリンクする。拡張子が無いと shuck の検査から外れる'
+  if [[ -n $line ]]; then
+    case $f in
+      .config/git/hooks/* | claude/* | scripts/* | mise-tasks/* | test/*) ;;
+      *) report "$f" 'dotfiles にコマンドを置かない。独自の機能は別のリポジトリの Go の CLI として作り、mise の github: backend で入れる' ;;
+    esac
+  fi
+  case $f in
+    claude/hooks/* | .config/git/hooks/*)
+      grep -q '^set -euo pipefail$' "$f" ||
+        report "$f" 'set -euo pipefail を置く。hook は、判定できないときに拒否へ倒す'
+      ;;
   esac
   case $f in
     test/* | scripts/* | mise-tasks/*)
@@ -83,6 +101,16 @@ awk '/^\[/ { ui = ($0 == "[ui]") } ui && /^confirm_close[[:space:]]*=[[:space:]]
 if grep -nE '^(([^#]|[$]#)*([;&|({]|[[:space:]](then|do|else)[[:space:]]))?[[:space:]]*(export[[:space:]]|(typeset|declare)[[:space:]]+-[A-Za-z]*x|path\+?=|PATH\+?=)' .zshenv .config/zsh/.zshrc | grep -v ':export ZDOTDIR=' >&2; then
   report 'zsh の設定' '環境変数と PATH を置かない（ZDOTDIR を除く）。.config/bash/bash_profile.bash と定義が二重になる'
 fi
+if grep -nE '^[[:space:]]*(function[[:space:]]|[A-Za-z0-9_:-]+[[:space:]]*\(\)|(eval|source|\.)[[:space:]])|^[^#]*[;&|][[:space:]]*(eval|source|\.)[[:space:]]' .zshenv .config/zsh/.zshrc >&2; then
+  report 'zsh の設定' 'tool の初期化・plugin の読込・独自の関数を置かない。zsh は組込み機能だけの最小の設定に留め、bash と二重に保守しない'
+fi
+bash_files="$(grep -E '^\.config/bash/[^/]+\.bash$' <<<"$files")"
+if xargs grep -nE '^[[:space:]]*(function[[:space:]]|[A-Za-z0-9_:-]+[[:space:]]*\(\))|^([^#]*[;&|])?[[:space:]]*(complete|bind)[[:space:]]' <<<"$bash_files" >&2; then
+  report .config/bash '独自の関数・補完の定義・readline の keybind を置かない。補完はツールが出力するものを completions/ で読み、操作が要るなら別のリポジトリの CLI（hw・rpo など）に作る'
+fi
+if xargs grep -nE '^[^#]*\.local(["'\''[:space:];)]|$)' <<<"$bash_files" >&2; then
+  report .config/bash 'マシン固有の上書きファイル（*.local）を読まない。環境変数と PATH を置く場所は bash_profile.bash だけにする'
+fi
 if grep -nE '^[^#]*(HOMEBREW_PREFIX:?=|brew shellenv)' .config/bash/*.bash >&2; then
   report .config/bash 'HOMEBREW_PREFIX を設定しない。brew 本体が無いマシンで、brew があると誤認させる。brew shellenv もこの変数を設定するので使わない'
 fi
@@ -128,6 +156,26 @@ while IFS=$'\t' read -r key node version; do
   [[ $version == latest ]] || report .config/mise/config.toml "$key: 版を固定しない（\"latest\"）。版を動かす入口は mise run update だけにする"
 done <<<"$tools"
 
+# mise tasks are the machine operations a person runs outside the sandbox.
+while IFS= read -r name; do
+  case $name in
+    '' | sync | update) ;;
+    *) report "task $name" 'mise の task は、人が sandbox の外で打つマシンの操作（sync・update）だけにする。リポジトリの整形と検査は、CI・Claude Code・hook が mise の trust に頼らずに呼べる scripts/ に置く' ;;
+  esac
+done < <(
+  for f in mise.toml .config/mise/config.toml; do yq -p toml -o json '.tasks // {}' "$f" | jq -r 'keys[]'; done
+  grep '^mise-tasks/' <<<"$files" | sed 's|^mise-tasks/||'
+)
+out="$(yq -p toml -o json '.tasks // {}' mise.toml | jq -r '
+  to_entries[] | .key as $k | .value | if type == "object" then . else {run: .} end |
+  ([.run] | flatten | map(strings) | map(select(test("\n.|\\b(if|for|while|until|case)\\b|(^|[;&|]\\s*)\\w+=")))[] |
+    "mise.toml: task \($k): 分岐・ループ・変数が要る task は mise-tasks/ のファイルに書く。TOML の中の shell は shuck が検査しない"),
+  (select(.description // "" | test("[\\p{Hiragana}\\p{Katakana}\\p{Han}]") | not) | "mise.toml: task \($k): description を日本語で書く")')" || exit 1
+[[ -z $out ]] || {
+  printf '%s\n' "$out" >&2
+  rc=1
+}
+
 global=.config/mise/config.toml
 grep -Eq '^lockfile[[:space:]]*=[[:space:]]*false' "$global" &&
   report "$global" 'lockfile = false を置かない。全てのリポジトリに効き、他のリポジトリが commit した lockfile を mise が読まなくなる'
@@ -163,6 +211,23 @@ if rg -n '^\s*(vim\.)?opt(_local|_global)?\.\w+\s*=([^=]|$)' .config/nvim -g '*.
 fi
 grep -q '^\.config/nvim/plugin/' <<<"$files" &&
   report .config/nvim/plugin '起動時の設定を置かない。読まれる順序がファイル名で決まり、init.lua に書けなくなる。lua/config/ か lua/plugins/ に置く'
+while IFS= read -r f; do
+  case ${f##*/} in
+    test_*.lua | helpers.lua | run.lua) ;;
+    *) report "$f" 'テストは test_<領域>.lua にする。tests/run.lua はこの名前だけを走らせる' ;;
+  esac
+done < <(grep '^\.config/nvim/tests/' <<<"$files")
+if rg -n '\bclient\.name\s*[=~]=|\[client\.name\]' .config/nvim/lua/config/lsp.lua >&2; then
+  report .config/nvim/lua/config/lsp.lua 'server 名で分岐しない。その server だけの設定は lsp/<name>.lua に置く'
+fi
+if rg -n --pcre2 '^(?!\s*--).*\b(on_attach|LspAttach)\b' .config/nvim/lsp >&2 ||
+  rg -n 'server_capabilities[\w.]*\s*=([^=]|$)' .config/nvim/lua >&2; then
+  report .config/nvim 'capability の変更は lsp/<name>.lua の on_init に置く。attach で変えると、どの client が先に attach するかで結果が変わる'
+fi
+if rg -n "^\s*'(javascript|typescript|tsx|jsx|jsdoc|ts_ls|tsgo|vtsls|denols|eslint|biome|oxlint)'" \
+  .config/nvim/lua/plugins/treesitter.lua .config/nvim/lua/config/lsp.lua >&2; then
+  report .config/nvim 'JavaScript の LSP と treesitter の parser を置かない。JavaScript はほとんど書かない'
+fi
 emmyrc=.config/nvim/.emmyrc.json
 jq -e '.workspace | (.workspaceRoots // [] | index("${workspaceFolder}/lua")) and (.library // [] | any(startswith("${workspaceFolder}")) | not)' "$emmyrc" >/dev/null ||
   report "$emmyrc" 'lua/ は workspace.library ではなく workspaceRoots に置く。library に入れると自分の設定が外部ライブラリとして扱われ、型エラーを見逃す'
@@ -189,6 +254,24 @@ nvim_names lua/config/pack.lua names lua/plugins
 code="$(grep -E '\.(sh|zsh|bash|lua|toml|ya?ml)$|^scripts/|^mise-tasks/|^\.config/git/hooks/' <<<"$files")"
 if [[ -n $code ]] && printf '%s\n' "$code" | xargs rg -n --pcre2 '^\s*(#(?!MISE)|--)\s?.*[\p{Hiragana}\p{Katakana}\p{Han}]' >&2; then
   report comments 'コードコメントは英語で書く（ユーザーに表示する文字列は日本語のまま）'
+fi
+
+ja='\p{Hiragana}\p{Katakana}\p{Han}'
+# A message is an argument of an output command, or a string that a jq program yields. Two English
+# words in a row on a line with no Japanese stand in for an English message.
+if grep -E '^(scripts|mise-tasks|claude/hooks|\.config/git/hooks)/' <<<"$files" \
+  | xargs rg -n --pcre2 "^(?!\s*#)(?!.*[$ja])(.*\b(report|refuse|deny|forbid|echo|printf)\b[^|]*|.*(\||\bthen|\belse|\+)\s*\"[^\"]*)\b[A-Za-z]{2,} [a-z]{2,}\b" >&2; then
+  report messages 'ユーザーに表示する文字列は日本語で書く'
+fi
+if rg -n --pcre2 "^#MISE description=(?!.*[$ja])" mise-tasks >&2; then
+  report mise-tasks 'description を日本語で書く'
+fi
+if rg -n "[$ja]" README.md >&2; then
+  report README.md '英語で書く（日本語で書くのは AGENTS.md と docs/）'
+fi
+if awk 'FNR == 1 { code = 0 } /^[[:space:]]*```/ { code = !code; next } !code { gsub(/`[^`]*`/, ""); print FILENAME ":" FNR ":" $0 }' AGENTS.md docs/*.md \
+  | rg --pcre2 "^[^:]+:\d+:(?!.*[$ja]).*([A-Za-z]+ ){4}[A-Za-z]+" >&2; then
+  report 'AGENTS.md・docs' '日本語で書く（英語で書くのは README.md）'
 fi
 
 # A code span may hold a glob, so its contents are dropped before looking for bold text.

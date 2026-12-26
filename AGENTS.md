@@ -19,13 +19,12 @@
 
 ## Verification
 
-- 変更したら `scripts/fmt`、`scripts/check` の順に実行する。`scripts/check` は、整形・各言語の検査・テスト・`docs/` の機械的に判定できる規則を全て含む。CI も ubuntu で同じものを走らせる
+- 変更したら `scripts/fmt`、`scripts/check` の順に実行する
 - ツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは動く検査だけを走らせ、残りは PR の CI の結果で確かめる
 - クラウドのセッションで直した変更は macOS で確かめていないので、PR 本文の「範囲外 / 既知の問題」にそう書く
 
 ## Conventions
 
-- ユーザーに表示される文字列（hook の拒否メッセージ、lint のメッセージ、mise の task description）は日本語で書く
 - commit: 小文字の conventional prefix（`fix:` `add:` `feat:` `refactor:` `docs:`）と短い英語の要約。1 コミットに 1 ツール・1 テーマ
 - PR: `gh pr create --body` はテンプレートを適用しないので、`.github/pull_request_template.md` を読み、その節構成に沿って書く
 

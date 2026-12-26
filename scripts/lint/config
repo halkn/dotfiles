@@ -8,9 +8,9 @@ for f in mise.toml .config/mise/config.toml; do
   if ! out="$(mise config explain --file "$f" --json | jq -r --arg f "$f" '
     .[] | select((.known | not) or .deprecated)
     | "\($f):\(.line): \(.key)" + (
-      if .deprecated then " is deprecated" + (if .description then ": \(.description | sub("^\\[deprecated\\] "; ""))" else "" end)
-      elif .suggestion then " is unknown (did you mean \(.suggestion)?)"
-      else " is unknown" end
+      if .deprecated then " は非推奨" + (if .description then ": \(.description | sub("^\\[deprecated\\] "; ""))" else "" end)
+      elif .suggestion then " は未知のキー（\(.suggestion) の誤りか）"
+      else " は未知のキー" end
     )
   ')"; then
     rc=1
