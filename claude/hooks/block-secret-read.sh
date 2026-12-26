@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash): refuse references to Azure / Snowflake / GitHub / npm credential stores.
 #
-# sandbox allowRead has to open ~/.azure so `az` can read its own token cache, and the
-# excludedCommands (`gh *`, network git) run outside the sandbox where neither the filesystem
-# rules nor the credentials.envVars deny apply. Those are the gaps this hook covers; the paths
-# the sandbox can close (~/.config/gh via its resolved path, ~/.snowflake, ~/.snowsql) stay
-# listed here only as a second line of defence. It matches on the protected assets, which are
-# a closed set, rather than on reading commands, which are not. A `cd` into .config is followed;
-# a path held in a variable or matched by a glob still gets past it.
+# Approving a sandbox.filesystem.ask path (~/.azure, connections.toml) for `az` or `snow` opens it
+# to every command for the rest of the session, and the excludedCommands (`gh *`, network git)
+# run outside the sandbox where neither the filesystem rules nor the credentials.envVars deny
+# apply. Those are the gaps this hook covers; the paths the sandbox can close (~/.config/gh via
+# its resolved path, ~/.snowflake, ~/.snowsql) stay listed here only as a second line of defence.
+# It matches on the protected assets, which are a closed set, rather than on reading commands,
+# which are not. A `cd` into .config is followed; a path held in a variable or matched by a glob
+# still gets past it.
 #
 # Side effect: commands that only mention these paths as text (`rg '~/.azure/' README.md`)
 # are refused as well. Rewrite them without a literal path.

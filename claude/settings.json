@@ -101,6 +101,8 @@
       "Bash(git worktree remove*)",
       "Bash(uv tool uninstall*)",
       "Bash(uv python uninstall*)",
+      "Read(~/.azure/**)",
+      "Read(~/repos/github.com/halkn/dotfiles/.config/snowflake/connections.toml)",
       "Edit(//**/.claude/settings*.json)"
     ],
     "blockReadsOutsideWorkingDirectories": true,
@@ -180,7 +182,6 @@
         "~/.cache/ms-playwright/daemon",
         "~/.cache/ms-playwright/b",
         "~/.cache/ms-playwright/s",
-        "~/.azure",
         "~/.cache/uv",
         "~/.cache/go/build",
         "~/.cache/gopls",
@@ -193,8 +194,19 @@
         "~/.azure/config",
         "~/.azure/clouds.config"
       ],
+      "ask": [
+        {
+          "path": "~/.azure",
+          "reason": "az のトークンキャッシュ。az を使うときだけ許可する",
+          "yesLasts": "session"
+        },
+        {
+          "path": "~/repos/github.com/halkn/dotfiles/.config/snowflake/connections.toml",
+          "reason": "snow の接続設定。snow を使うときだけ許可する",
+          "yesLasts": "session"
+        }
+      ],
       "allowRead": [
-        "~/.azure",
         "~/.config",
         "~/repos/github.com/halkn/dotfiles/.config",
         "~/.cache/uv",

@@ -73,6 +73,19 @@ bad '確かめた書込先の一覧に無い' "user '.sandbox.filesystem.allowWr
 bad 'temp のルート' "user '.permissions.additionalDirectories = [\"/private/tmp/claude-501\"]'"
 ok "user '.permissions.additionalDirectories = [\"/tmp/claude-501/x/scratchpad\"]'"
 
+# Credentials that open only after a prompt.
+for p in '~/.azure' '~/repos/github.com/halkn/dotfiles/.config/snowflake/connections.toml'; do
+  bad "sandbox.filesystem.ask に $p が無い" "user '.sandbox.filesystem.ask |= map(select(.path != \"$p\"))'"
+  bad "sandbox.filesystem.ask に $p が無い" "user '(.sandbox.filesystem.ask[] | select(.path == \"$p\")).access = \"write\"'"
+  bad "yesLasts: \"session\" が無い" "user '(.sandbox.filesystem.ask[] | select(.path == \"$p\")) |= .path'"
+  bad "ask の $p を承認の前から開ける" "user '.sandbox.filesystem.allowRead += [\"$p\"]'"
+done
+bad 'ask の ~/.azure を承認の前から開ける' "user '.sandbox.filesystem.allowRead += [\"~/.azure/x\"]'"
+bad 'ask の ~/.azure を承認の前から開ける' "user '.sandbox.filesystem.allowRead += [\"~/.azure/\"]'"
+bad 'ask の ~/.azure を承認の前から開ける' "user '.sandbox.filesystem.allowWrite += [\"~/.azure\"]'"
+bad 'か Read(~/repos/github.com/halkn/dotfiles/.config/snowflake/connections.toml/**) が permissions.ask に無い' "user '.permissions.ask |= map(select(endswith(\"connections.toml)\") | not))'"
+bad 'denyWrite に ~/.azure/config が無い' "user '.sandbox.filesystem.denyWrite -= [\"~/.azure/config\"]'"
+
 # Commands and hosts that leave the sandbox.
 bad 'excludedCommands に git * を置かない' "user '.sandbox.excludedCommands += [\"git *\"]'"
 bad 'allowedDomains に api.github.com を置かない' "user '.sandbox.network.allowedDomains += [\"api.github.com\"]'"

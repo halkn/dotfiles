@@ -42,7 +42,10 @@ def within($p): . == $p or $p == "/" or startswith($p + "/");
 def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
 (.sandbox.filesystem.allowRead | paths) as $reads |
 (.sandbox.filesystem.allowWrite | paths) as $writes |
+# An entry with access: "write" leaves reads open.
+(.sandbox.filesystem.ask // [] | map(select((.access? // "") != "write") | .path? // .) | paths) as $asks |
 (.permissions.deny // []) as $d0 |
+(.permissions.ask // []) as $ask0 |
 [
   (hookcmds[] | select(has("if")) | "hook の \(.matcher) に if フィルタがある。matcher は tool 名だけにし、コマンドの分解は hook のスクリプトで行う"),
   (hookcmds[] | select(.matcher | test("^[A-Za-z_|*]+$") | not) | "hook の matcher \(.matcher) が tool 名ではない。コマンドの分解は hook のスクリプトで行う"),
@@ -63,10 +66,14 @@ def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
   ("Bash(rpo setup*)", "Bash(rpo create*)" | . as $r | select($d0 | index($r) | not) | "permissions.deny に \($r) が無い。rpo を sandbox の外に出したときに、Claude が ruleset を変えたりリポジトリを作ったりできる"),
   ($writes[] | . as $w | select(any($reads[]; . as $r | $w | within($r)) | not) | "sandbox.filesystem.allowWrite の \($w) が allowRead に無い。読取は既定で閉じているので、書いたものを読めない"),
   ($writes[] | select(IN(
-    "~/.azure", "~/.cache/uv", "~/.cache/pnpm", "~/.cache/go/build", "~/.cache/gopls", "~/.cache/staticcheck",
+    "~/.cache/uv", "~/.cache/pnpm", "~/.cache/go/build", "~/.cache/gopls", "~/.cache/staticcheck",
     "~/.cache/golangci-lint", ("~/.cache/ms-playwright/" + ("daemon", "b", "s"))
   ) | not) | "sandbox.filesystem.allowWrite の \(.) は確かめた書込先の一覧に無い。sandbox の外のプロセスが後で読み込んで実行するもの（設定・PATH に載るバイナリ・mise の trust・GOMODCACHE の Go の toolchain・ブラウザの実体）を差し替えられる場所には開けず、インストール・依存の取得・mise trust はユーザーに ! で頼む。ツールが自分の状態だけを書く場所なら、この検査の一覧に足す"),
-  (select($writes | index("~/.azure")) | (.sandbox.filesystem.denyWrite | paths) as $dw | ("~/.azure/cliextensions", "~/.azure/config", "~/.azure/clouds.config") | select(IN($dw[]) | not) | "sandbox.filesystem.denyWrite に \(.) が無い。sandbox の外の az が後で読み込んで実行する"),
+  ("~/.azure", "~/repos/github.com/halkn/dotfiles/.config/snowflake/connections.toml" | select(IN($asks[]) | not) | "sandbox.filesystem.ask に \(.) が無い。sandbox の中のツールが使う認証情報を、承認の前から閉じておけない（symlink は実体のパスで書き、access: \"write\" は読取を開けたままにするので付けない）"),
+  (.sandbox.filesystem.ask // [] | .[] | select((type == "object" and .yesLasts == "session") | not) | "sandbox.filesystem.ask の \(.path? // .) に yesLasts: \"session\" が無い。承認を保存すると、以後のセッションで確認なしに開く"),
+  ($asks[] | . as $a | ($reads + $writes)[] | select(within($a)) | "sandbox.filesystem の \(.) が、ask の \($a) を承認の前から開ける。allowRead と allowWrite から外す"),
+  ($asks[] | select(any("Read(\(.))", "Read(\(.)/**)"; IN($ask0[])) | not) | "sandbox.filesystem.ask に対応する Read(\(.)) か Read(\(.)/**) が permissions.ask に無い。sandbox の ask は Bash にしか効かず、Read tool で読める。deny は承認の後も Bash を閉じるので使わない"),
+  ((.sandbox.filesystem.denyWrite | paths) as $dw | ("~/.azure/cliextensions", "~/.azure/config", "~/.azure/clouds.config") | select(IN($dw[]) | not) | "sandbox.filesystem.denyWrite に \(.) が無い。ask の承認は書込も開き、sandbox の外の az が後で読み込んで実行する"),
   ($reads[] | . as $r | select(("~/.claude/projects" | within($r)) or ($r | within("~/.claude/projects")) or ($r | test("^/(Users|home|root)(/|$)"))) | "sandbox.filesystem.allowRead の \($r) がセッションの transcript（~/.claude/projects）を開ける。Bash に要るものだけを、ホームの下は ~/ の形で足す"),
   (.permissions.additionalDirectories // [] | .[] | select(test("^(/private)?(/var)?/tmp(/claude[^/]*)?/?$|^\\$\\{?TMPDIR\\}?/?$|^(/private)?/var/folders(/|$)")) | "permissions.additionalDirectories に temp のルートの \(.) を足さない。全セッションの temp をファイルツールに開く"),
   (select(.syncClaudeAiSkills != false) | "syncClaudeAiSkills を false にする。claude.ai から同期される skill が、このリポジトリの管理の外からセッションに指示できる"),
@@ -80,7 +87,7 @@ def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
   (select(.autoMode.classifyAllShell != true) | "autoMode.classifyAllShell を true にする。permissions.allow のパターンは、想定していない引数や script のパスまで許可する"),
   (select(.worktree.baseRef != "head") | "worktree.baseRef を head にする。worktree で走る subagent を、親の作業中の状態から始める"),
   (.autoMode // {} | to_entries[] | select((.value | type) == "array" and (.value | index("$defaults") | not)) | "autoMode.\(.key) に \"$defaults\" が無い。既定ルールが消え、書いた差分だけになる"),
-  ([.. | strings | select(test("repos/github\\.com/halkn/dotfiles"))] | .[] | select(test("/\\.config(/gh/\\*\\*\\))?$") | not) | "clone 先の絶対パスを書いている: \(.)。このリポジトリのファイルの rule は .claude/settings.json に相対パスで書く（例外は .config/gh と allowRead の .config）")
+  ([.. | strings | select(test("repos/github\\.com/halkn/dotfiles"))] | .[] | select(test("/\\.config(/gh/\\*\\*\\)|/snowflake/connections\\.toml\\)?)?$") | not) | "clone 先の絶対パスを書いている: \(.)。このリポジトリのファイルの rule は .claude/settings.json に相対パスで書く（例外は .config の下の認証情報と allowRead の .config）")
 ] | .[]'
 # What neither settings file may open.
 common_rules='

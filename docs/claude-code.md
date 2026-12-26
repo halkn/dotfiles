@@ -144,8 +144,9 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 | ツール | 閉じ方 |
 | --- | --- |
 | sandbox の外で動く（`gh`・pnpm） | `sandbox.credentials` と `Read` deny で閉じ、Bash からの参照は `block-secret-read.sh` でも止める |
-| sandbox の中で動く（`az`） | 閉じるとツール自身も読めないので開け、コマンドからの参照を `block-secret-read.sh` で塞ぐ |
+| sandbox の中で動く（`az`・`snow`） | 閉じたままだとツール自身も読めないので、`sandbox.filesystem.ask` で使うセッションだけ人が開ける。承認は次のセッションに残さない。承認した後の Bash からの参照は `block-secret-read.sh` で、Read tool は `permissions.ask` で止める |
 
+- 承認の確認は、ツールが一度失敗した後に出る。確認の出ない `claude -p` で `az` と `snow` が認証情報を読めないことは受け入れる
 - pnpm は sandbox の中でも動くが、外で動くツールとして扱う。レジストリの認証を使うのは依存の取得だけで、依存の取得は `!` で外に頼むため
 - 認証情報を渡す環境変数は `credentials.envVars` で閉じ、sandbox の中のツールはトークンキャッシュで認証させる
 - 認証情報のファイル名（`.env`・鍵）の `Read` deny は `~/**/` を起点に書く。Linux / WSL の sandbox はコマンドごとにファイルシステムを走査して glob を展開するので、起点をホームより広げない。`*.pem` を全体で塞ぐと OS の CA バンドルも閉じ、TLS 接続が全て失敗する
@@ -222,7 +223,7 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 | 複数のリポジトリで打つコマンドの許可・`env` | `claude/settings.json` |
 | このリポジトリでしか打たないコマンドの許可・`env` | `.claude/settings.json` |
 | このリポジトリのファイルを塞ぐ `denyWrite` と `Edit` の ask（相対パス） | `.claude/settings.json` |
-| `.config/gh` の `Read` / `Edit` deny（他のリポジトリからも `allowRead` で開くため） | `claude/settings.json` |
+| `.config/` の下の認証情報を閉じる deny と ask（他のリポジトリからも `allowRead` で開くため） | `claude/settings.json` |
 | 仕事用のインフラ情報（組織名・内部ホスト名） | 追跡外の managed settings。このリポジトリは public |
 
 `claude/settings.json` は、CLI のバージョンが揃わない端末で共有する。CLI のスキーマが拒む値を含むとファイルが丸ごと使われないので、全端末の CLI が受け付ける形で書く。
