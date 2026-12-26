@@ -24,7 +24,7 @@
 | `.config/zsh/.zshrc` | history の置き場所・options・keybind・補完の設定・tool に依存しない alias | tool の初期化・plugin・独自の関数・環境変数 |
 | `.config/bash/bash_profile.bash`（`~/.bash_profile`） | 非対話のプロセス（herdr が起動する CLI・agent の Bash）も受け継ぐ環境変数と PATH | interactive でしか使わない設定 |
 | `.config/bash/bashrc.bash`（`~/.bashrc`） | history の置き場所・tool の標準の初期化・alias・bash-completion の読込 | 独自の関数・補完の定義・keybind（[flyline](#bash) のものを除く） |
-| `.config/bash/completions/<コマンド名>.bash` | ツールが出力する補完を読む 1 行 | 自分で書いた補完関数・`complete` の定義。OS のパッケージが補完を入れるツール（git） |
+| `.config/bash/completions/<コマンド名>.bash` | ツールが出力する補完を読む 1 行 | OS のパッケージが補完を入れるツール（git） |
 | `.config/herdr/config.toml` | herdr の設定。workspace と worktree を扱うキーは `hw` を popup で呼ぶ。herdr の CLI をつなぐだけの数行は command に直接書く | script のファイル・`hw` が持つ振る舞い |
 
 新しい操作をどこに置くかは次の順に決める。
@@ -107,5 +107,5 @@ hook の判定を足したり振る舞いを変えたりしたら、bash のテ�
 
 - PATH の並べ替えは login shell の層で行う。macOS の `/etc/profile`（`path_helper`）が、受け取った PATH を `/etc/paths` の後ろに回すため。login ではない shell と script は親の PATH を受け継ぎ、呼び出し側（`mise exec`・venv・テストの stub）が決めた並びを崩さない。`/etc` のファイルは書き換えない
 - macOS の git は Homebrew のものを使い、`/opt/homebrew/bin` を `/usr/bin` より前に置く。Homebrew の git は補完を bash-completion の探索先に置く。対象は Apple Silicon だけにし、Intel の Homebrew の `/usr/local` は扱わない
-- `HOMEBREW_PREFIX` は設定しない。`brew` 本体が無いマシンで、`brew` があると誤認させるため。Homebrew の prefix を使う箇所が増えたら、env の層にまとめる
-- `.zshenv` に環境変数を置かない。定義が bash と二重になるため。zsh の設定を tool に依存するものまで揃えないのも、二重の保守を避けるため
+- Homebrew の prefix を使う箇所が増えたら、env の層にまとめる
+- zsh の設定は、tool に依存するものまで揃えない。二重の保守を避けるため

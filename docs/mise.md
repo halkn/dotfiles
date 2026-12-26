@@ -5,7 +5,7 @@
 ## 原則
 
 - マシンの状態（symlink・ツール・OS パッケージ・ログインシェル）は全て mise の設定に宣言し、`mise bootstrap` で収束させる。同じ状態を手順書やスクリプトに二重に書かない
-- インストールの入口は `mise bootstrap` だけにする。task・`mise exec`・未インストールのコマンドの実行時に自動で入れない
+- インストールの入口は `mise bootstrap` だけにする
 - バージョンを動かす入口は `mise run update` だけにする。`mise run sync` は、マシンを pull した宣言に収束させるだけにする
 - OS 固有の処理は必要な箇所に閉じ込め、macOS / WSL の分岐を設定全体に持ち込まない
 - mise の役目はマシン全体を同じ状態に揃えることだけにする。開発リポジトリには mise の設定を置かず、そのバージョンの固定は言語の標準（uv・pnpm・go）に任せる
@@ -29,6 +29,6 @@
 ## task と検査の入口
 
 - mise の task は、人が sandbox の外で打つマシンの操作（`sync`・`update`）だけにする
-- リポジトリの整形と検査は `scripts/` に置く。CI・Claude Code・hook が mise の trust に頼らずに呼べるようにするため。`scripts/` の中では mise をツールとしてだけ呼び（`mise fmt`・`mise config explain`）、trust を要する `mise run`・`mise tasks validate` は使わない
+- リポジトリの整形と検査は `scripts/` に置く。CI・Claude Code・hook が mise の trust に頼らずに呼べるようにするため。`scripts/` の中では mise をツールとしてだけ呼ぶ（`mise fmt`・`mise config explain`）
 - `scripts/check` を全ての検査の入口にする。`scripts/lint/` の下のファイルは置くだけで検査に加わる。1 行のコマンドで済む検査は `scripts/check` に直接書く
 - 1 行のコマンドを並べるだけの task は `mise.toml` に、分岐・ループ・変数が要る task は `mise-tasks/` に書く
