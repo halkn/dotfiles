@@ -19,7 +19,7 @@ autocmd('TermOpen', {
   end,
 })
 
-autocmd('TextYankPost', {
+autocmd({ 'TextYankPost', 'TextPutPost' }, {
   group = group_name,
   callback = function()
     vim.hl.hl_op({ timeout = 200 })
