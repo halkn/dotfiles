@@ -4,7 +4,7 @@
 
 ## Design docs
 
-編集する前に、触る対象の doc の原則の節と、変える設定に関わる節を読む。設定ファイルだけでは、意図して外した選択肢が分からないため。
+編集する前に、触る対象の doc のうち、原則の節と、変える設定に関わる節を読む。設定ファイルを読むだけでは、意図して外した選択肢が分からないため。
 
 | 触る対象 | doc |
 | --- | --- |
@@ -13,13 +13,13 @@
 | `.config/nvim/` | [docs/neovim.md](docs/neovim.md) |
 | `claude/`・`.claude/` | [docs/claude-code.md](docs/claude-code.md) |
 | `.config/git/` と `pre-push` hook | [git / gh の基準](docs/claude-code.md#git--gh-の基準) と [sandbox の基準](docs/claude-code.md#sandbox-の基準) |
-| その他の `.config/*`・`.github/` | 専用の doc は無い。理由を残すときは、該当する doc の節に足すか doc を作る |
+| その他の `.config/*`・`.github/` | 専用の doc は無い。選んだ理由を残すときは、該当する doc の節に足すか doc を作る |
 
 設計判断を足したり変えたりしたら、同じ変更で `docs/` を直す。何をどこに書くかは [docs/README.md](docs/README.md) に従う。
 
 ## Verification
 
-- 変更後は `scripts/fmt` → `scripts/check`。整形・各言語の検査・テスト・`docs/` の機械的に判定できる規則を全て含み、CI も ubuntu で同じものを走らせる
+- 変更したら `scripts/fmt`、`scripts/check` の順に実行する。`scripts/check` は、整形・各言語の検査・テスト・`docs/` の機械的に判定できる規則を全て含む。CI も ubuntu で同じものを走らせる
 - ツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは動く検査だけを走らせ、残りは PR の CI の結果で確かめる
 - クラウドのセッションで直した変更は macOS で確かめていないので、PR 本文の「範囲外 / 既知の問題」にそう書く
 
@@ -31,9 +31,9 @@
 
 ## Sandbox
 
-手元の端末の Claude Code だけに当てはまる。`.claude/settings.json` の `denyWrite` のパスは、Bash から書けない。
+この節は手元の端末の Claude Code だけに当てはまる。`.claude/settings.json` の `denyWrite` に書いたパスは Bash から書けない。
 
-- ファイルの編集は Edit / Write tool で行う。`scripts/fmt` が書込で失敗したら、`scripts/fmt --check` の差分を Edit で当てる
-- これらのパスを変える git の操作のうち、hook が実行前に止めない形（`reset --hard`・`rebase`・`stash pop`・`cherry-pick`・alias・引用符や変数を含む引数）は、途中で失敗して作業ツリーが新旧混在になる。ユーザーに `!` で頼む
-- マージ直後の main への移動は、tree が同じなら `git update-ref refs/heads/main origin/main` の後に `git switch main`。違うときは `! git sm` を頼む
+- `denyWrite` のファイルは Edit / Write tool で編集する。`scripts/fmt` が書込で失敗したら、`scripts/fmt --check` の差分を Edit で当てる
+- `denyWrite` のパスを変える git の操作のうち、hook が実行前に止めない形（`reset --hard`・`rebase`・`stash pop`・`cherry-pick`・alias・引用符や変数を含む引数）は、途中で失敗して作業ツリーが新旧混在になる。Bash で実行せず、ユーザーに `!` で頼む
+- マージ直後に main へ移るときは、tree が同じなら `git update-ref refs/heads/main origin/main` の後に `git switch main` を実行する。tree が違うなら、ユーザーに `! git sm` を頼む
 - `claude/hooks/` に hook を足すときは、chmod をユーザーに `!` で頼み、実行ビットが付いてから `settings.json` で参照する。先に参照すると、hook の欠落チェックで全ての Bash が止まる
