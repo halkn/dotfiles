@@ -1,7 +1,5 @@
 local M = {}
 
--- Below this width the left side shortens the file name and keeps only the most
--- severe diagnostic. The right side is never dropped.
 local narrow_width = 80
 local narrow_filename_width = 20
 local section_separator = ' | '
@@ -19,7 +17,6 @@ local mode_style_names = {
   t = 'VimrcStatuslineModeTerminal',
 }
 
--- Modes missing here fall back to the entry for their first character.
 local mode_names = {
   n = 'NORMAL',
   no = 'N-PENDING',
@@ -48,8 +45,7 @@ local mode_names = {
 }
 
 local severity = vim.diagnostic.severity
--- Ordered by severity so the narrow layout can keep the first entry only.
-local diagnostic_levels = {
+local diagnostic_levels_severest_first = {
   { severity = severity.ERROR, hl = 'VimrcStatuslineDiagError', fallback = 'E' },
   { severity = severity.WARN, hl = 'VimrcStatuslineDiagWarn', fallback = 'W' },
   { severity = severity.INFO, hl = 'VimrcStatuslineDiagInfo', fallback = 'I' },
@@ -64,8 +60,7 @@ local function escape(text)
   return (text:gsub('%%', '%%%%'))
 end
 
--- For text that is meant to be a statusline item rather than a literal.
-local function hl_item(group, item)
+local function hl_unescaped(group, item)
   return ('%%#%s#%s%%*'):format(group, item)
 end
 
@@ -73,7 +68,7 @@ local function hl(group, text)
   if text == nil or text == '' then
     return ''
   end
-  return hl_item(group, escape(text))
+  return hl_unescaped(group, escape(text))
 end
 
 local function join(parts, separator)
@@ -132,7 +127,7 @@ local function resolve_diagnostic_icons()
   local text = type(signs) == 'table' and signs.text or nil
 
   diagnostic_icon_width = 1
-  for _, level in ipairs(diagnostic_levels) do
+  for _, level in ipairs(diagnostic_levels_severest_first) do
     local icon = type(text) == 'table' and text[level.severity] or nil
     icon = type(icon) == 'string' and vim.trim(icon) or ''
     if icon == '' then
@@ -144,7 +139,6 @@ local function resolve_diagnostic_icons()
 end
 
 local function diagnostic_entry(level, count)
-  -- render() is public and may run before setup() has resolved the icons.
   local icon = diagnostic_icons[level.severity] or level.fallback
   local pad = math.max(1, diagnostic_icon_width - width(icon) + 1)
   return hl(level.hl, ('%s%s%d'):format(icon, string.rep(' ', pad), count))
@@ -154,7 +148,7 @@ local function diagnostics_summary(bufnr, compact)
   -- Keyed by severity; a severity with no diagnostics has no entry.
   local counts = vim.diagnostic.count(bufnr)
   local entries = {}
-  for _, level in ipairs(diagnostic_levels) do
+  for _, level in ipairs(diagnostic_levels_severest_first) do
     local count = counts[level.severity] or 0
     if count > 0 then
       table.insert(entries, diagnostic_entry(level, count))
@@ -227,7 +221,7 @@ local function progress_summary()
   if summary == '' then
     return ''
   end
-  return hl_item('VimrcStatuslineSection', summary)
+  return hl_unescaped('VimrcStatuslineSection', summary)
 end
 
 local function lsp_clients_summary(bufnr)
@@ -279,21 +273,21 @@ local function statusline_width(winid)
   return vim.o.columns
 end
 
-local function mode_label(raw_mode, mode_code)
-  local label = mode_names[raw_mode] or mode_names[mode_code] or raw_mode
-  return hl(mode_style_names[mode_code] or 'VimrcStatuslineModeOther', label)
+local function mode_label(raw_mode, mode_initial)
+  local label = mode_names[raw_mode] or mode_names[mode_initial] or raw_mode
+  return hl(mode_style_names[mode_initial] or 'VimrcStatuslineModeOther', label)
 end
 
 function M.render()
   local winid = vim.g.statusline_winid or vim.api.nvim_get_current_win()
   local bufnr = vim.api.nvim_win_get_buf(winid)
   local raw_mode = vim.fn.mode(1)
-  local mode_code = raw_mode:sub(1, 1)
+  local mode_initial = raw_mode:sub(1, 1)
   local compact = statusline_width(winid) < narrow_width
   local lsp_clients = lsp_clients_summary(bufnr)
 
   local left = {
-    mode_label(raw_mode, mode_code),
+    mode_label(raw_mode, mode_initial),
     -- `%<` keeps the mode indicator when the line overflows: without it Vim
     -- truncates from the very start of the statusline.
     '%<'
@@ -306,8 +300,8 @@ function M.render()
     hl('VimrcStatuslineSection', filetype_summary(bufnr, lsp_clients)),
     hl('VimrcStatuslineMuted', file_encoding(bufnr)),
     hl('VimrcStatuslineMuted', vim.bo[bufnr].fileformat),
-    hl_item('VimrcStatuslineMuted', '%p%%'),
-    hl_item('VimrcStatuslineSection', '%l:%c'),
+    hl_unescaped('VimrcStatuslineMuted', '%p%%'),
+    hl_unescaped('VimrcStatuslineSection', '%l:%c'),
   }
 
   return (' %s %%= %s '):format(section(left), section(right))
@@ -329,8 +323,6 @@ function M.setup()
   vim.api.nvim_create_autocmd('DiagnosticChanged', {
     group = group,
     callback = function()
-      -- vim.diagnostic.config() can still be overridden after this setup() runs,
-      -- since init.lua requires the machine-local module last.
       resolve_diagnostic_icons()
       redraw_statusline()
     end,

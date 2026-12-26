@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash): refuse command shapes known to fail here, or that touch what a parallel session
-# is using, and name the plain form that works. The auto mode classifier decides outside paths.
 set -euo pipefail
 
-# Words inside quotes are data (`git commit -m "git pull"`), so the command-name rules match against
-# the command with quoted strings emptied. A variable is data only inside single quotes.
 # One jq run, NUL-separated: the hook runs on every Bash call. A NUL inside the command would shift
 # the fields, so it is dropped, as bash drops it from a $(...).
 read -r -d '' split <<'JQ' || true
@@ -30,7 +26,6 @@ git_opt="((-C|-c|--git-dir|--work-tree|--namespace|--config-env|--attr-source)${
 git_pull="${at}${prefix}git(${s}+${git_opt})*${s}+pull([;&|)<>[:space:]]|$)"
 playwright_cmd="${at}${prefix}playwright-cli(([;&|)[:space:]].*)?)$"
 playwright_launch="(^|${s})--(config|browser)(=|${s}|$)"
-# Commands that touch no session.
 playwright_plain="^${s}*((list|--help|--version|-h|-V)(${s}.*)?)?$"
 playwright_all="^${s}*(-[^[:space:]]*${s}+)*(close|kill)-all([<>[:space:]]|$)"
 playwright_session="(^|${s})-s=([^[:space:]]+)"
@@ -48,7 +43,6 @@ refuse() {
   exit 2
 }
 
-# `git pull` is not in sandbox.excludedCommands, since it also writes the work tree.
 if [[ "${unquoted}" =~ ${git_pull} ]]; then
   refuse '`git pull` は sandbox の除外に入っておらず、リモートに届かず失敗するため止めました。
 `git fetch` と `git merge` に分け、別々の Bash で実行してください。'
@@ -91,12 +85,6 @@ scratchpad の絶対パスか、作業ディレクトリからの相対パスを
   fi
 fi
 
-# git switch / checkout / merge / restore that write a path under the sandbox denyWrite of the
-# repo's .claude/settings.json fail halfway inside the sandbox and leave the work tree mixed. The
-# paths differ per repo, so only the list that repo declares is read, and a repo without it is
-# left alone. A shape
-# whose target this cannot work out (quoted or expanded words, an unknown ref, --orphan, --patch)
-# is let through to the sandbox failure, since refusing it would leave no way to approve it.
 git_subs='switch|checkout|merge|restore'
 git_write="${at}git${s}+(${git_subs})(${s}|$)"
 if ! [[ "${unquoted}" =~ ${git_write} ]] || [ -z "${cwd}" ]; then
@@ -136,41 +124,37 @@ branch_of() {
     *) git -C "${cwd}" rev-parse --verify --quiet "refs/heads/$1" 2>/dev/null || remote_of "$1" ;;
   esac
 }
-hit=''
-# under_denied <file>...: sets hit.
-under_denied() {
+denied_file=''
+touches_denied() {
   local f d
   for f in "$@"; do
     for d in "${denied[@]}"; do
       if [ "${f}" = "${d}" ] || [ "${f#"${d}"/}" != "${f}" ]; then
-        hit=${f}
+        denied_file=${f}
         return 0
       fi
     done
   done
   return 1
 }
-# diff_hits <git diff args>...
 # -z: core.quotePath would quote non-ASCII names, and they would no longer start with the path.
-diff_hits() {
+diff_touches_denied() {
   local f
   local -a files=()
   while IFS= read -r -d '' f; do
     files+=("${f}")
   done < <(git -C "${cwd}" diff --name-only -z --no-relative "$@" 2>/dev/null || true)
-  [ "${#files[@]}" -gt 0 ] && under_denied "${files[@]}"
+  [ "${#files[@]}" -gt 0 ] && touches_denied "${files[@]}"
 }
-# tree_hits <tree-ish, or empty for the index> <path>...
-tree_hits() {
-  local c=''
-  if [ -n "$1" ]; then
-    c=$(commit_of "$1") || return 1
+tree_touches_denied() {
+  local tree_or_index=$1 c=''
+  if [ -n "${tree_or_index}" ]; then
+    c=$(commit_of "${tree_or_index}") || return 1
   fi
   shift
   [ "$#" -gt 0 ] || return 1
-  diff_hits ${c:+"${c}"} -- "$@"
+  diff_touches_denied ${c:+"${c}"} -- "$@"
 }
-# writes_denied <sub> <args>...
 writes_denied() {
   local sub=$1 a create='' detach='' force='' staged='' worktree='' source='' dd='' skip='' want_source=''
   local -a pos=() paths=()
@@ -221,7 +205,7 @@ writes_denied() {
       [ "${#pos[@]}" -gt 0 ] || return 1
       for a in "${pos[@]}"; do
         c=$(commit_of "${a}") || return 1
-        diff_hits "HEAD...${c}" -- "${denied_specs[@]}" && return 0
+        diff_touches_denied "HEAD...${c}" -- "${denied_specs[@]}" && return 0
       done
       return 1
       ;;
@@ -229,40 +213,37 @@ writes_denied() {
       [ -n "${staged}" ] && [ -z "${worktree}" ] && return 1
       # With both, git restores the work tree from HEAD, not from the index.
       [ -n "${staged}" ] && [ -z "${source}" ] && source=HEAD
-      tree_hits "${source}" ${pos[@]+"${pos[@]}"} ${paths[@]+"${paths[@]}"}
+      tree_touches_denied "${source}" ${pos[@]+"${pos[@]}"} ${paths[@]+"${paths[@]}"}
       return
       ;;
   esac
-  # switch / checkout: a ref to move to, or for checkout, paths to check out from a tree or the index.
   if [ "${sub}" = checkout ] && [ -n "${dd}" ]; then
     [ "${#pos[@]}" -le 1 ] || return 1
-    tree_hits "${pos[0]:-}" ${paths[@]+"${paths[@]}"}
+    tree_touches_denied "${pos[0]:-}" ${paths[@]+"${paths[@]}"}
     return
   fi
   if [ "${#pos[@]}" -eq 0 ]; then
     # `git checkout -f` alone resets the work tree to HEAD.
-    [ "${sub}" = checkout ] && [ -n "${force}" ] && diff_hits HEAD -- "${denied_specs[@]}"
+    [ "${sub}" = checkout ] && [ -n "${force}" ] && diff_touches_denied HEAD -- "${denied_specs[@]}"
     return
   fi
   if [ "${sub}" = switch ] && [ -z "${create}" ] && [ -z "${detach}" ]; then
     c=$(branch_of "${pos[0]}") || return 1
   elif c=$(commit_of "${pos[0]}"); then
     if [ "${sub}" = checkout ] && [ "${#pos[@]}" -gt 1 ]; then
-      diff_hits "${c}" -- "${pos[@]:1}"
+      diff_touches_denied "${c}" -- "${pos[@]:1}"
       return
     fi
   elif [ -n "${create}" ] || ! c=$(remote_of "${pos[0]}"); then
     # Not a ref, so checkout reads the words as paths.
     [ "${sub}" = checkout ] && [ -z "${create}" ] || return 1
-    tree_hits '' "${pos[@]}"
+    tree_touches_denied '' "${pos[@]}"
     return
   fi
-  # A forced move also discards the work tree changes.
-  [ -n "${force}" ] && diff_hits HEAD -- "${denied_specs[@]}" && return 0
-  diff_hits HEAD "${c}" -- "${denied_specs[@]}"
+  [ -n "${force}" ] && diff_touches_denied HEAD -- "${denied_specs[@]}" && return 0
+  diff_touches_denied HEAD "${c}" -- "${denied_specs[@]}"
 }
 
-# Quoted strings are emptied in `unquoted`, so a word holding one is an undeterminable target.
 # Braces are not separators, since a ref holds them (`@{u}`); a group's `{` is a word of its own.
 separator='[;&|()]'
 segments=${unquoted//>&/>}
@@ -289,7 +270,7 @@ while IFS= read -r seg; do
     esac
   done
   if writes_denied "${words[1]}" ${args[@]+"${args[@]}"}; then
-    refuse "sandbox の denyWrite で塞いだパス（\`${hit}\`）を書き換えるため止めました。sandbox の中では途中まで進んで失敗し、作業ツリーが新旧混在になります。
+    refuse "sandbox の denyWrite で塞いだパス（\`${denied_file}\`）を書き換えるため止めました。sandbox の中では途中まで進んで失敗し、作業ツリーが新旧混在になります。
 ユーザーに次の 1 行を頼んでください:
 ! git ${words[1]}${args[@]+ ${args[*]}}"
   fi

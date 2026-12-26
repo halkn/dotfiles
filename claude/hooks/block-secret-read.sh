@@ -1,16 +1,7 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash): refuse references to Azure / Snowflake / GitHub / npm credential stores.
-#
 # sandbox allowRead has to open ~/.azure so `az` can read its own token cache, and the
 # excludedCommands (`gh *`, network git) run outside the sandbox where neither the filesystem
-# rules nor the credentials.envVars deny apply. Those are the gaps this hook covers; the paths
-# the sandbox can close (~/.config/gh via its resolved path, ~/.snowflake, ~/.snowsql) stay
-# listed here only as a second line of defence. It matches on the protected assets, which are
-# a closed set, rather than on reading commands, which are not. A `cd` into .config is followed;
-# a path held in a variable or matched by a glob still gets past it.
-#
-# Side effect: commands that only mention these paths as text (`rg '~/.azure/' README.md`)
-# are refused as well. Rewrite them without a literal path.
+# rules nor the credentials.envVars deny apply. This hook covers those gaps.
 set -euo pipefail
 
 command="$(jq -r '.tool_input.command // ""')"
@@ -31,11 +22,9 @@ deny_path() {
 env_re='\$\{?(AZURE|SNOWFLAKE|SNOWSQL|GH|GITHUB|NPM|NODE_AUTH)_'
 dot_re='/\./'
 lead_dot_re='^((.*[[:space:]<>|;&=(])?)\./(.*)$'
-# A preceding alphanumeric or underscore excludes the match, so hostnames such as
-# `management.azure.com` are not caught.
-path_re='(^|[^[:alnum:]_])(\.(azure|snowflake|snowsql|npmrc)|\.config/(gh|snowflake|pnpm/auth\.ini))(/|[[:space:];|&<>)]|$)'
-# The same directories named relative to .config after a `cd` into it.
-cd_config_re='(^|[^[:alnum:]_])(cd|pushd)[[:space:]]+([^;&|]*/)?\.config/?[[:space:];&|)].*[^[:alnum:]_.-](gh|snowflake|pnpm/auth\.ini)(/|[[:space:];|&<>)]|$)'
+word_start='(^|[^[:alnum:]_])'
+path_re="$word_start"'(\.(azure|snowflake|snowsql|npmrc)|\.config/(gh|snowflake|pnpm/auth\.ini))(/|[[:space:];|&<>)]|$)'
+cd_config_re="$word_start"'(cd|pushd)[[:space:]]+([^;&|]*/)?\.config/?[[:space:];&|)].*[^[:alnum:]_.-](gh|snowflake|pnpm/auth\.ini)(/|[[:space:];|&<>)]|$)'
 
 # sandbox.credentials.envVars `mode: "deny"` is the primary guard, but excludedCommands
 # such as `gh *` run outside the sandbox, so the expansion is caught here as well.
@@ -45,7 +34,6 @@ fi
 
 # Quoting (`~/".azure"`), repeated slashes, `/./` and a leading `./` are all equivalent to
 # the shell but distinct to a plain string match, so fold them before comparing.
-# Folded with builtins: the hook runs on every Bash call, and each sed or tr is a process.
 # Overlaps such as `/././` and `///` need repeated passes. The slash sits in a variable because
 # bash 3.2 (macOS) keeps the backslash of an escaped `\/` in the replacement.
 sl=/

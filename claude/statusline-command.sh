@@ -28,7 +28,6 @@ braille_bar() {
   while [ $i -lt $width ]; do
     seg_start=$((i * 100 / width))
     seg_end=$(((i + 1) * 100 / width))
-    # Clamping to 0..7 also covers the empty and full cells.
     frac=$(((pct - seg_start) * 7 / (seg_end - seg_start)))
     [ "$frac" -lt 0 ] && frac=0
     [ "$frac" -gt 7 ] && frac=7
@@ -55,7 +54,6 @@ fmt() {
 }
 
 # Claude Code captures stdout, so the terminal width only arrives via COLUMNS.
-# An unset or zero COLUMNS keeps the full layout.
 compact=0
 if [ "${COLUMNS:-0}" -gt 0 ] && [ "$COLUMNS" -lt 100 ]; then
   compact=1
@@ -192,12 +190,11 @@ if [ -n "$ctx" ]; then
 fi
 
 reset_in() {
-  # $1 = resets_at epoch seconds (may be empty/float)
-  resets_at=$1
-  [ -z "$resets_at" ] && return
+  resets_at_epoch=$1
+  [ -z "$resets_at_epoch" ] && return
   [ "$compact" = 1 ] && return
-  resets_at=${resets_at%%.*}
-  diff=$((resets_at - now))
+  resets_at_epoch=${resets_at_epoch%%.*}
+  diff=$((resets_at_epoch - now))
   [ "$diff" -le 0 ] && return
   h=$((diff / 3600))
   m=$(((diff % 3600) / 60))
