@@ -6,8 +6,8 @@
 # rules nor the credentials.envVars deny apply. Those are the gaps this hook covers; the paths
 # the sandbox can close (~/.config/gh via its resolved path, ~/.snowflake, ~/.snowsql) stay
 # listed here only as a second line of defence. It matches on the protected assets, which are
-# a closed set, rather than on reading commands, which are not. Splitting a path across
-# segments (`cd ~/.config && cat gh/hosts.yml`) or going through a variable still gets past it.
+# a closed set, rather than on reading commands, which are not. A `cd` into .config is followed;
+# a path held in a variable or matched by a glob still gets past it.
 #
 # Side effect: commands that only mention these paths as text (`rg '~/.azure/' README.md`)
 # are refused as well. Rewrite them without a literal path.
@@ -34,6 +34,8 @@ lead_dot_re='^((.*[[:space:]<>|;&=(])?)\./(.*)$'
 # A preceding alphanumeric or underscore excludes the match, so hostnames such as
 # `management.azure.com` are not caught.
 path_re='(^|[^[:alnum:]_])(\.(azure|snowflake|snowsql|npmrc)|\.config/(gh|snowflake|pnpm/auth\.ini))(/|[[:space:];|&<>)]|$)'
+# The same directories named relative to .config after a `cd` into it.
+cd_config_re='(^|[^[:alnum:]_])(cd|pushd)[[:space:]]+([^;&|]*/)?\.config/?[[:space:];&|)].*[^[:alnum:]_.-](gh|snowflake|pnpm/auth\.ini)(/|[[:space:];|&<>)]|$)'
 
 # sandbox.credentials.envVars `mode: "deny"` is the primary guard, but excludedCommands
 # such as `gh *` run outside the sandbox, so the expansion is caught here as well.
@@ -58,7 +60,7 @@ while [[ "$normalized" =~ $lead_dot_re ]]; do
   normalized="${BASH_REMATCH[1]}${BASH_REMATCH[3]}"
 done
 
-if [[ "$normalized" =~ $path_re ]]; then
+if [[ "$normalized" =~ $path_re ]] || [[ "$normalized" =~ $cd_config_re ]]; then
   deny_path
 fi
 
