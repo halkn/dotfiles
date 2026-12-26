@@ -4,11 +4,6 @@ set -uo pipefail
 hook_dir="$(CDPATH= cd -- "$(dirname -- "$0")/../../.config/git/hooks" && pwd)"
 rc=0
 
-fail() {
-  printf 'FAIL %s: want %s, got %s: %.80s\n' "$1" "$2" "$3" "$4" >&2
-  rc=1
-}
-
 # macOS mktemp ignores $TMPDIR without a template; an empty $pp would point git at this repo.
 pp="$(mktemp -d "${TMPDIR:-/tmp}/test-pre-push.XXXXXX")" || exit 1
 trap 'rm -rf "$pp"' EXIT
@@ -46,7 +41,10 @@ expect_pre_push() {
     got="crash: $err"
     grep -q '^pre-push: ' <<<"$err" && got=reject
   fi
-  [ "$got" = "$want" ] || fail pre-push "$want" "$got" "$who: git push $*"
+  if [ "$got" != "$want" ]; then
+    printf 'FAIL pre-push: want %s, got %s: %.80s\n' "$want" "$got" "$who: git push $*" >&2
+    rc=1
+  fi
 }
 
 git init -q --bare "$pp/r.git" || exit 1
