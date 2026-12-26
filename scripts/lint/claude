@@ -144,7 +144,9 @@ else
   "\($p.name)@synced（\($p.pluginId)、\($p.marketplaceName)\(if $r.source.repo then ": " + $r.source.repo else "" end)）: 自分が merge するリポジトリと公式以外の plugin で、hook や MCP が確認なしに動く。claude.ai で外すか、claude/settings.json の enabledPlugins に \"\($p.name)@synced\": false を置く。中身を確かめて使うなら、この検査の reviewed に plugin id を足す"
 end'
 enabled="$(jq -c '.enabledPlugins // {}' claude/settings.json)" || exit 1
+# A cloud session has another layout there and does not read claude/settings.json.
 for b in "$HOME"/.claude/plugins/synced/*/; do
+  [[ ${CLAUDE_CODE_REMOTE:-} != true ]] || break
   [[ -d $b ]] || continue
   nm="$(for f in "$b"*/.claude-plugin/plugin.json; do
     [[ -f $f ]] || continue
