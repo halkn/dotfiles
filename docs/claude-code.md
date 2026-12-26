@@ -59,7 +59,7 @@ Azure DevOps の PR コメントには `allow` の例外が届かない。書き
 | ガードが事前に教えない環境の罠と、ハーネスの既定から意図して外れる点（理由を添える） | `claude/CLAUDE.md` の「ローカルの端末」 |
 | ユーザーについての事実。どの PC・アカウントでも読まれるようにする | `claude/CLAUDE.md` の「ユーザーと作業環境」 |
 | どの環境でも成り立つ規範（ユーザーの好み・Git の安全の規則を含む） | アカウントから同期する plugin。`claude/CLAUDE.md` に写すと 2 回読まれ、片方だけ直したときに食い違う |
-| hook・`pre-push` が拒否のメッセージで教えること | そのメッセージ |
+| hook・`pre-push` が拒否のメッセージで教えること | そのメッセージ。多くのセッションが最初の 1 回を拒否される形だけは、「ローカルの端末」にも 1 行で置く |
 | 手順 | skill |
 | 理由 | この doc |
 | このリポジトリ専用の指示 | `AGENTS.md` |
@@ -211,7 +211,7 @@ Claude が mise を使うのはこのリポジトリだけ、という前提に�
 
 - auto モードで ask 以外に出る確認のほとんどは、`blockReadsOutsideWorkingDirectories` の安全チェックによる。この確認は allow でも hook の `allow` でも外せない。機械で判定できる形は hook で先に拒否し、できない形は CLAUDE.md に置く。どの形が確認になるかは、transcript の `permissionDecision`（`reasonCode: safetyCheck`）で確かめる
 - 一時ファイルは scratchpad に置き、ファイルツールで扱う。scratchpad は作業ディレクトリの外なので、Bash にそのパスを書くと確認になる。Bash の出力はパイプで絞る。例外は `gh` の `--body-file`・`-F` で、scratchpad の絶対パスを渡す
-- scratchpad が無いセッション（API キー・Bedrock など）では、一時ファイルを `.scratch/<テーマ>/` に置いて相対パスで渡す。`.scratch/` は並行するセッションと共有されるのでテーマで分け、使い終えたら消し、commit に含めない。自前の ignore しか読まないツールには、その ignore に `.scratch/` を足す
+- Bash で読み書きする一時ファイルと、scratchpad が無いセッション（API キー・Bedrock など）の一時ファイルは、`.scratch/<テーマ>/` に置いて相対パスで渡す。`.scratch/` は並行するセッションと共有されるのでテーマで分け、使い終えたら消し、commit に含めない。自前の ignore しか読まないツールには、その ignore に `.scratch/` を足す
 
 ## 置き場所
 
