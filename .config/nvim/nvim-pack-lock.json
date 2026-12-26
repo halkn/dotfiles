@@ -13,7 +13,7 @@
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
     "kago.nvim": {
-      "rev": "54cc837af096a8bc5d91c45ef32d7110c862efb8",
+      "rev": "bcf72c90962800a66a878dd040addfdb570ca0af",
       "src": "https://github.com/halkn/kago.nvim"
     },
     "kanagawa.nvim": {
@@ -25,7 +25,7 @@
       "src": "https://github.com/nvim-mini/mini.test"
     },
     "nvim-treesitter": {
-      "rev": "e5761b293d91875585ff3d96b60fb9d7d778d30a",
+      "rev": "cfd7088c943132deed5676f2f41721d2f63b40f7",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-web-devicons": {
