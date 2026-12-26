@@ -19,7 +19,7 @@
 - plugin の設定は 1 plugin 1 ファイルで完結させ、読み込むものと順序を `lua/config/pack.lua` の `names` で選ぶ
 - plugin manager は標準の `vim.pack` を使い、lazy load はしない
 - 標準の plugin・provider は使わないものを無効にする
-- treesitter の parser は同梱のものと標準の syntax では足りない言語と、markdown のコードフェンスに書く言語だけを足す。フェンスの中のコードは、parser が無いと標準の syntax に戻らず素のテキストになる
+- treesitter の parser は、同梱のものと標準の syntax では足りない言語と、markdown のコードフェンスに書く言語だけを足す。フェンスの中のコードは、parser が無いと標準の syntax に戻らず素のテキストになる
 - plugin と parser は Neovim 自身が導入・更新し、`nvim-pack-lock.json` で固定する。これは「インストールの入口は `mise bootstrap` だけ」（[mise.md](mise.md#原則)）の例外になる
 - どの plugin を使うか、何を自作するか（statusline・[kago.nvim](https://github.com/halkn/kago.nvim)）は好みで決め、この doc の対象外にする
 

@@ -122,7 +122,7 @@ Azure DevOps の PR コメントには `allow` の例外が届かない。書き
 | `.config/herdr/plugins` | gitignore されていて `git status` に出ず、設定もコマンドを持ちうる |
 | `.wt`（hw の worktree） | gitignore されていて、中の hook は人がそこで Claude を起動したときに sandbox の外で動く |
 
-塞いだパスを変える git の操作は sandbox 内で途中まで進んで失敗し、作業ツリーが新旧混在になる。そのため、`block-prompting-shapes.sh` がこの操作を実行前に止める。見るのは、作業中のリポジトリが `.claude/settings.json` に宣言した `denyWrite` だけにする。判定できない形は実行させ、sandbox の失敗に任せる。
+塞いだパスを変える git の操作は sandbox 内で途中まで進んで失敗し、作業ツリーが新旧混在になる。そのため、`block-prompting-shapes.sh` が `git switch` / `checkout` / `merge` / `restore` を実行前に止める。見るのは、作業中のリポジトリが `.claude/settings.json` に宣言した `denyWrite` だけにする。判定できない形は実行させ、sandbox の失敗に任せる。
 
 ### キャッシュ
 
