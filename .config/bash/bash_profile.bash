@@ -40,7 +40,8 @@ export PLAYWRIGHT_BROWSERS_PATH="$XDG_CACHE_HOME/ms-playwright"
 export PWTEST_DAEMON_SESSION_DIR="$PLAYWRIGHT_BROWSERS_PATH/daemon"
 export PWTEST_SERVER_REGISTRY="$PLAYWRIGHT_BROWSERS_PATH/b"
 export PWTEST_SOCKETS_DIR="$PLAYWRIGHT_BROWSERS_PATH/s"
-# Not PLAYWRIGHT_MCP_CONFIG (docs/claude-code.md).
+
+# Launch settings for playwright-cli.
 export PWTEST_CLI_GLOBAL_CONFIG="$XDG_CONFIG_HOME/playwright"
 
 export LESS='-g -i -M -R -S -W -z-4 -x4'

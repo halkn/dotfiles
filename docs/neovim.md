@@ -12,7 +12,6 @@
 ## 構成
 
 - エディタ全体の設定は `lua/config/<関心>.lua`、plugin ごとの設定は `lua/plugins/<name>.lua` に置く。広く使われている starter の配置に合わせ、個人の名前空間を挟まない
-- 起動時の設定を `plugin/` に置かない。`plugin/` のファイルは読まれる順序がファイル名で決まり、その順序を `init.lua` に書けなくなるため
 
 ## plugin
 
@@ -42,8 +41,5 @@
 
 ## 決定と理由
 
-- option の値は `vim.o` / `vim.bo` / `vim.wo` で代入し、`vim.opt` は `:append` などの list・map の操作だけに使う。`vim.opt` への代入は型注釈と合わず、`emmylua_check` が落ちる
-- `.emmyrc.json` では `lua/` を `workspace.library` ではなく `workspaceRoots` に置く。`library` に入れると自分の設定が外部ライブラリとして扱われ、型エラーを見逃す
-- `.emmyrc.json` では `strict.requirePath` と `moduleMap` で、require の解決を `lua/` からのパスに限る。既定ではパスの末尾が一致すれば解決されるので、`require('atlas')` が `lua/plugins/atlas.lua` に当たる
 - テストの実行には mini.test を使う。busted は luarocks と Lua の環境を別に要し、plenary.nvim は保守が終わっている。mini.test はエディタでは使わないので、`lua/plugins/` ではなく `tests/run.lua` で入れる
 - テストは child process に分けず、設定を読んだ Neovim の中で動かす。確かめるのは組み合わせた状態なので、case ごとに起動し直しても得るものが無い

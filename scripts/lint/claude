@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks the Claude Code guards, that every hook exists with its bit, and that no CLAUDE.md
-# shadows AGENTS.md.
+# Checks the Claude Code guards, that every hook exists with its bit, and that no file Claude Code
+# picks up on its own shadows AGENTS.md or widens what an agent sees.
 set -uo pipefail
 
 rc=0
@@ -37,6 +37,11 @@ done <<<"$names"
 # does not repeat it. One message per line; an empty output means the file holds.
 user_rules='
 def hookcmds: [.hooks // {} | .[] | .[]];
+# Whether the path is the other one or lies under it.
+def within($p): . == $p or $p == "/" or startswith($p + "/");
+def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
+(.sandbox.filesystem.allowRead | paths) as $reads |
+(.sandbox.filesystem.allowWrite | paths) as $writes |
 (.permissions.deny // []) as $d0 |
 [
   (hookcmds[] | select(has("if")) | "hook の \(.matcher) に if フィルタがある。matcher は tool 名だけにし、コマンドの分解は hook のスクリプトで行う"),
@@ -50,34 +55,68 @@ def hookcmds: [.hooks // {} | .[] | .[]];
   (select(.permissions.disableBypassPermissionsMode != "disable") | "permissions.disableBypassPermissionsMode を disable にする。ask を飛ばすモードを閉じる"),
   (select(.permissions.blockReadsOutsideWorkingDirectories != true) | "permissions.blockReadsOutsideWorkingDirectories を true にする。読取の既定を閉じる前提で allowRead を列挙している"),
   (select(.disableSkillShellExecution != true) | "disableSkillShellExecution を true にする。プラグインの自動更新で中身が変わった skill の inline shell が、人の目を通らずに実行される"),
-  (select(.env.CLAUDE_CODE_SUBPROCESS_ENV_SCRUB) | "env.CLAUDE_CODE_SUBPROCESS_ENV_SCRUB を置かない。defaultMode: auto が効かず manual mode で始まる"),
-  (select(.env.CLAUDE_CODE_SUBAGENT_MODEL_FORCE) | "env.CLAUDE_CODE_SUBAGENT_MODEL_FORCE を置かない。既定で軽い model に下げている subagent まで引き上げる"),
   (select(has("attribution") and (.attribution | type) != "object") | "attribution はオブジェクト形式で書く。スキーマが拒む値を含む設定ファイルは、古い CLI の端末で丸ごと使われない"),
   (.permissions.allow // [] | .[] | select(startswith("WebFetch")) | "permissions.allow に \(.) を書かない。auto モードでは allow が無くても通り、sandbox の送信先に暗黙に合流する。docs は network.allowedDomains で開ける"),
-  (.permissions.deny // [] | .[] | select(startswith("Read(//")) | "\(.): Read deny は ~/**/ を起点に書く。Linux / WSL の sandbox は最初のディレクトリ名より前の wildcard を扱わず、//**/ は何も塞がない"),
+  (.sandbox.credentials.files // [] | .[].path | sub("^~/\\.config/gh$"; "~/repos/github.com/halkn/dotfiles/.config/gh") | select(any("Read(\(.))", "Read(\(.)/**)"; IN($d0[])) | not) | "sandbox.credentials に対応する Read(\(.)) か Read(\(.)/**) が permissions.deny に無い（symlink は実体のパスで書く）。credentials は Bash にしか効かず、Read tool で読める"),
   (.permissions.deny // [] | . as $d | .[] | capture("^Read\\(~/\\*\\*/(?<n>[A-Za-z][^/*]*)/\\*\\*\\)$")? | .n as $n | select(($d | index("Read(~/**/\($n))")) | not) | "Read(~/**/\($n)) が無い。\($n)/** は Read tool ではディレクトリの中身にしか一致せず、同じ名前のファイルを通す"),
   (select(.permissions.deny // [] | index("Bash(git push *--no-veri*)") | not) | "permissions.deny に Bash(git push *--no-veri*) が無い。pre-push を飛ばす口になる"),
   ("Bash(rpo setup*)", "Bash(rpo create*)" | . as $r | select($d0 | index($r) | not) | "permissions.deny に \($r) が無い。rpo を sandbox の外に出したときに、Claude が ruleset を変えたりリポジトリを作ったりできる"),
-  (.sandbox.excludedCommands // [] | .[] | select(test("^rpo([ *]|$)")) | "sandbox.excludedCommands に \(.) を置かない。rpo が GitHub API に届き、setup / create を止めるのが deny の素直な形だけになる"),
+  ($writes[] | . as $w | select(any($reads[]; . as $r | $w | within($r)) | not) | "sandbox.filesystem.allowWrite の \($w) が allowRead に無い。読取は既定で閉じているので、書いたものを読めない"),
+  ($writes[] | select(IN(
+    "~/.azure", "~/.cache/uv", "~/.cache/pnpm", "~/.cache/go/build", "~/.cache/gopls", "~/.cache/staticcheck",
+    "~/.cache/golangci-lint", ("~/.cache/ms-playwright/" + ("daemon", "b", "s"))
+  ) | not) | "sandbox.filesystem.allowWrite の \(.) は確かめた書込先の一覧に無い。sandbox の外のプロセスが後で読み込んで実行するもの（設定・PATH に載るバイナリ・mise の trust・GOMODCACHE の Go の toolchain・ブラウザの実体）を差し替えられる場所には開けず、インストール・依存の取得・mise trust はユーザーに ! で頼む。ツールが自分の状態だけを書く場所なら、この検査の一覧に足す"),
+  (select($writes | index("~/.azure")) | (.sandbox.filesystem.denyWrite | paths) as $dw | ("~/.azure/cliextensions", "~/.azure/config", "~/.azure/clouds.config") | select(IN($dw[]) | not) | "sandbox.filesystem.denyWrite に \(.) が無い。sandbox の外の az が後で読み込んで実行する"),
+  ($reads[] | . as $r | select(("~/.claude/projects" | within($r)) or ($r | within("~/.claude/projects")) or ($r | test("^/(Users|home|root)(/|$)"))) | "sandbox.filesystem.allowRead の \($r) がセッションの transcript（~/.claude/projects）を開ける。Bash に要るものだけを、ホームの下は ~/ の形で足す"),
+  (.permissions.additionalDirectories // [] | .[] | select(test("^(/private)?(/var)?/tmp(/claude[^/]*)?/?$|^\\$\\{?TMPDIR\\}?/?$|^(/private)?/var/folders(/|$)")) | "permissions.additionalDirectories に temp のルートの \(.) を足さない。全セッションの temp をファイルツールに開く"),
+  (select(.syncClaudeAiSkills != false) | "syncClaudeAiSkills を false にする。claude.ai から同期される skill が、このリポジトリの管理の外からセッションに指示できる"),
+  (select(.disableRemoteControl != true) | "disableRemoteControl を true にする。端末の外からセッションに指示できる入口になる"),
+  (select(.env.CLAUDE_CODE_ARTIFACT_COMMENTS != "0") | "env.CLAUDE_CODE_ARTIFACT_COMMENTS を \"0\" にする。Artifact へのコメントが、外からセッションに指示できる入口になる"),
+  (select(.disableClaudeAiConnectors != true) | "disableClaudeAiConnectors を true にする。claude.ai の connector が、セッションの内容を外へ出す経路になる"),
+  (select(.isolatePeerMachines != true) | "isolatePeerMachines を true にする。他のマシンや cloud のセッションへの SendMessage に、人の承認を挟む"),
+  (select(.permissions.ask // [] | index("Artifact*") | not) | "permissions.ask に Artifact* が無い。Artifact は頼まれなくても公開され、auto モードで確認を出せるのは ask だけになる"),
+  (select(.env.CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS != "0") | "env.CLAUDE_CODE_ARTIFACT_PUBLISH_EDITS を \"0\" にする。Artifact の one-step update は Edit tool を使わずにファイルを書き換え、Edit の ask を迂回する"),
+  (select([.env // {} | . as $e | range($e.GIT_CONFIG_COUNT // "0" | tonumber) | select($e["GIT_CONFIG_KEY_\(.)"] == "core.hooksPath") | $e["GIT_CONFIG_VALUE_\(.)"]] != ["~/.config/git/hooks"]) | "env の GIT_CONFIG_* で core.hooksPath を ~/.config/git/hooks に固定する。リポジトリ側の hook は sandbox 内から書き換えられ、sandbox の外の git push で実行されうる"),
   (.autoMode // {} | to_entries[] | select((.value | type) == "array" and (.value | index("$defaults") | not)) | "autoMode.\(.key) に \"$defaults\" が無い。既定ルールが消え、書いた差分だけになる"),
   ([.. | strings | select(test("repos/github\\.com/halkn/dotfiles"))] | .[] | select(test("/\\.config(/gh/\\*\\*\\))?$") | not) | "clone 先の絶対パスを書いている: \(.)。このリポジトリのファイルの rule は .claude/settings.json に相対パスで書く（例外は .config/gh と allowRead の .config）")
 ] | .[]'
+# What neither settings file may open.
+common_rules='
+[
+  (.permissions.deny // [] | .[] | select(test("^Read\\((?!~/)")) | "\(.): Read deny は ~/ を起点に書く。相対パスと **/ は /add-dir で足したディレクトリと allowRead の下を覆わない。/ 1 つは設定ファイルの場所が起点になる。//**/ は、Linux / WSL の sandbox が最初のディレクトリ名より前の wildcard を扱わないので何も塞がず、// でホームの外を足すと WSL では /mnt の走査が Windows のドライブ全体に及ぶ"),
+  (.sandbox.excludedCommands // [] | .[] | select(test("^(gh \\*|git (push|fetch|clone|ls-remote|remote (update|prune))( ?\\*)?)$") | not) | "sandbox.excludedCommands に \(.) を置かない。除外したコマンドには読取・送信先の制限も credentials も効かないので、sandbox 内で動かない gh と、git のネットワークや認証を使うサブコマンドだけにする。git を丸ごと除外すると -c・alias・hook で任意のコマンドが外で動き、git pull・submodule は作業ツリーを書き換える。az は送信先の制限を迂回し、mise は task を外で動かす。rpo は GitHub API に届き、setup / create を止めるのが deny の素直な形だけになる。条件に当てはまるものを足すなら、この検査の一覧と block-piped-excluded.sh の列挙も直す"),
+  (.sandbox.network.allowedDomains // [] | .[] | select(test("(^|\\.)github\\.com$|^\\*(\\.com)?$")) | "sandbox.network.allowedDomains に \(.) を置かない。rpo が GitHub API に届き、setup / create を止めるのが deny の素直な形だけになる"),
+  (select(.sandbox.network.allowLocalBinding == true) | "sandbox.network.allowLocalBinding を true にしない。localhost の全ポートに届き、認証の無いサービスを通して sandbox の外で動ける"),
+  (.env // {} | keys[] as $k | {
+    "__MISE_REQUIRE_EXPLICIT_TRUST": "内部向けで予告なく変わる",
+    "CI": "mise が全ての設定を trust する",
+    "MISE_SAFE": "task を実行できない",
+    "MISE_STATE_DIR": "sandbox の中から mise の trust を作れる",
+    "PLAYWRIGHT_MCP_CONFIG": "プロジェクトの設定に丸ごと置き換えられ、MCP にも効く。PWTEST_CLI_GLOBAL_CONFIG で渡す",
+    "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "defaultMode: auto が効かず manual mode で始まる",
+    "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "呼び出し側や agent 定義の model の指定も無視し、既定で軽い model に下げている subagent まで引き上げる"
+  }[$k] | values | "env.\($k) を置かない。\(.)")
+] | .[]'
 repo_rules='
 [
+  (.env // {} | keys[] | select(startswith("GIT_CONFIG_")) | "env.\(.) を置かない。claude/settings.json の GIT_CONFIG_* を上書きすると、core.hooksPath の固定が外れる"),
   (select(has("autoMode")) | "autoMode は claude/settings.json に置く。classifier はプロジェクト設定の autoMode を読まない"),
+  (.sandbox.filesystem // {} | ("allowRead", "allowWrite") as $k | select(has($k)) | "sandbox.filesystem.\($k) は claude/settings.json に置く。リポジトリ側に書いても効かない"),
+  (select(.permissions // {} | has("additionalDirectories")) | "permissions.additionalDirectories は claude/settings.json に置く。リポジトリ側に書いても効かない"),
   (.sandbox.filesystem.denyWrite // [] | .[] | ltrimstr("./") as $p | "Edit(/\($p)/**)" as $e | select(($e | IN($ask[])) | not) | "denyWrite の ./\($p) に対応する permissions.ask の \($e) が無い。sandbox は Bash しか塞がず、Edit / Write tool からは書ける"),
   ($ask[] | capture("^Edit\\(/(?<p>.*)/\\*\\*\\)$")? | "./\(.p)" as $w | select(($w | IN($deny[])) | not) | "permissions.ask の Edit(/\(.p)/**) に対応する denyWrite の \($w) が無い。Bash から書ける")
 ] | .[]'
-out="$(jq -r "$user_rules" claude/settings.json)" || exit 1
-if [[ -n $out ]]; then
-  printf 'claude/settings.json: %s\n' "${out//$'\n'/$'\n'claude/settings.json: }" >&2
+report_rules() {
+  local f=$1 out
+  out="$(jq -r "$2" "$f")" || exit 1
+  [[ -n $out ]] || return 0
+  printf '%s: %s\n' "$f" "${out//$'\n'/$'\n'$f: }" >&2
   rc=1
-fi
-out="$(jq -r '(.permissions.ask // []) as $ask | (.sandbox.filesystem.denyWrite // []) as $deny | '"$repo_rules" .claude/settings.json)" || exit 1
-if [[ -n $out ]]; then
-  printf '.claude/settings.json: %s\n' "${out//$'\n'/$'\n'.claude/settings.json: }" >&2
-  rc=1
-fi
+}
+report_rules claude/settings.json "$user_rules"
+report_rules claude/settings.json "$common_rules"
+report_rules .claude/settings.json "$common_rules"
+report_rules .claude/settings.json '(.permissions.ask // []) as $ask | (.sandbox.filesystem.denyWrite // []) as $deny | '"$repo_rules"
 
 # Plugins synced from the claude.ai account run without review, so this machine's list is the
 # boundary (docs/claude-code.md). The layout under synced/ is undocumented: a bucket that no longer
@@ -130,11 +169,17 @@ for b in "$HOME"/.claude/plugins/synced/*/; do
   done
 done
 
-# Claude Code reads any of these even when untracked, and then skips AGENTS.md.
+# These take effect even when untracked.
+forbid() {
+  [[ -e $1 ]] || return 0
+  printf '%s: 置かない。%s\n' "$1" "$2" >&2
+  rc=1
+}
 for f in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do
-  if [[ -e $f ]]; then
-    printf '%s: あると Claude Code が AGENTS.md を読まなくなる。削除する\n' "$f" >&2
-    rc=1
-  fi
+  forbid "$f" 'あると Claude Code が AGENTS.md を読まなくなる'
 done
+for f in .claude/rules claude/rules; do
+  forbid "$f" 'path-scoped rule は読まれなくてもエラーが出ない。リポジトリの方針は docs/ に、複数のリポジトリで繰り返す手順は skill に置く'
+done
+forbid .worktreeinclude 'gitignore されたファイルが worktree に複製され、agent に見える範囲が広がる'
 exit $rc

@@ -51,6 +51,14 @@ expect_secret 2 'cat .npmrc'
 expect_secret 2 'cat ~/.config/pnpm/auth.ini'
 expect_secret 2 'echo $NPM_TOKEN'
 expect_secret 2 'echo ${NODE_AUTH_TOKEN}'
+# The credentials of the sandbox do not reach excludedCommands, so each path is refused here too.
+settings="$hooks/../settings.json"
+entries=0
+while IFS= read -r path; do
+  entries=$((entries + 1))
+  expect_secret 2 "gh api x --input $path"
+done < <(jq -r '.sandbox.credentials.files[].path' "$settings")
+[ "$entries" -gt 0 ] || fail credentials.files '>0 entries' 0 "$settings"
 # Long enough to overflow a pipe buffer after an early match.
 expect_secret 2 "cat ~/.azure/x${nl}${pad}"
 expect_secret 2 "echo \$AZURE_X${nl}${pad}"
