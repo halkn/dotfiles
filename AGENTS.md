@@ -4,7 +4,7 @@
 
 ## Design docs
 
-編集する前に、触る対象の doc の「原則」と、変える設定に関わる節を読む。設定ファイルだけでは、意図して外した選択肢が分からないため。
+編集する前に、触る対象の doc の原則の節と、変える設定に関わる節を読む。設定ファイルだけでは、意図して外した選択肢が分からないため。
 
 | 触る対象 | doc |
 | --- | --- |
@@ -13,7 +13,7 @@
 | `.config/nvim/` | [docs/neovim.md](docs/neovim.md) |
 | `claude/`・`.claude/` | [docs/claude-code.md](docs/claude-code.md) |
 | `.config/git/` と `pre-push` hook | [git / gh の基準](docs/claude-code.md#git--gh-の基準) と [sandbox の基準](docs/claude-code.md#sandbox-の基準) |
-| その他の `.config/*`・`.github/` | 専用の doc は無い |
+| その他の `.config/*`・`.github/` | 専用の doc は無い。理由を残すときは、該当する doc の節に足すか doc を作る |
 
 設計判断を足したり変えたりしたら、同じ変更で `docs/` を直す。何をどこに書くかは [docs/README.md](docs/README.md) に従う。
 

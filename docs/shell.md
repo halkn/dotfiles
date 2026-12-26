@@ -6,7 +6,7 @@
 
 - shell の設定は、どのツールが欠けたマシンでもエラーなく起動する形に保つ。tool の初期化と plugin の読込は、それぞれの存在を確かめてから行う
 - 使い心地より、設定の単純さを優先する。bash の設定は、bash の既定と各ツールの標準の初期化だけで組み、zsh の補完・履歴・widget を再現しない
-- login shell は bash にする。zsh には、zsh の組込み機能だけで書いた最小の対話用の設定だけを残す。script は zsh で書かない
+- login shell は bash にする。zsh には、zsh の組込み機能だけで書いた最小の対話用の設定だけを残す。zsh を対話で起動したときも、history の置き場所と基本の alias を変えないため。script は zsh で書かない
 - 環境変数と PATH は `.config/bash/bash_profile.bash` の 1 か所に置き、他のプロセスは親から受け継ぐ。マシン固有の上書きファイル（`*.local`）は bash に置かない
 - herdr は手で起動する。自動で起動してよい端末の判定（端末の種類・`:terminal`・入れ子）は端末ごとに外れ、外れた端末で挙動が変わるため
 - 独自の機能は、別のリポジトリの Go の CLI として作り、mise の `github:` backend で入れる。dotfiles にはコマンドを置かない
@@ -30,7 +30,7 @@
 新しい操作をどこに置くかは、次の順に決める。
 
 1. 既存の外部ツール（git の操作なら git のコマンドとその補完）で足りるなら、何も作らない
-1. 選んで 1 つのコマンドを打つだけなら、関数を作らず、ツールが出力する補完に寄せる
+1. 選んで 1 つのコマンドを打つだけなら、関数を作らず、ツールが出力する補完に寄せる。`hw` は補完を出さず、引数は picker で選ぶ
 1. clone の置き場所・一覧・作成と GitHub 側の設定なら、[rpo](https://github.com/halkn/rpo) に足す
 1. herdr の workspace と worktree なら、picker も含めて [hw](https://github.com/halkn/hw) に足す。dotfiles には `config.toml` のキーだけを足す
 1. それ以外で stdout と終了コードで表せるか、全画面の picker が要るなら、Go の CLI として別のリポジトリに作る
@@ -84,7 +84,7 @@ hook の判定を足したり振る舞いを変えたりしたら、bash のテ�
 ### worktree と herdr
 
 - worktree の操作は hw に置く。作成から herdr で開くまでを 1 キーで済ませ、入れるツールを 1 つに保つため
-  - git-wt を入れて hw をつなぎだけにする形は採らない。ツールが 2 つになり、ファイルのコピー・symlink・hook は今の使い方では要らない。git の管理外のファイル（`.env` など）を worktree に複製する必要が出たら見直す
+  - hw は k1LoW/git-wt の考え方を取り込むが、依存はしない。git-wt を入れて hw をつなぎだけにする形は採らない。ツールが 2 つになり、ファイルのコピー・symlink・hook は今の使い方では要らない。git の管理外のファイル（`.env` など）を worktree に複製する必要が出たら見直す
   - herdr の組込みのキーと shell の操作に分ける形は採らない。2 段階になり、pane が実行中なら拒否するガードが無くなる
 - worktree の置き場所は `<clone>/.wt/<branch>` にする。owner と repo は clone の位置で決まり、clone を消せば worktree も消えるため。git-wt の既定と同じなので、移るときも動かさずに済む。`$WT_ROOT/<owner>/<repo>/<branch>` は、clone を消しても残るので採らない
   - 代わりに、Claude Code と mise が親を辿ってメイン checkout の AGENTS.md・設定・task も読むことを受け入れる
@@ -98,7 +98,7 @@ hook の判定を足したり振る舞いを変えたりしたら、bash のテ�
 - flyline で readline を置き換え、履歴は flyline の JSONL に置く。キーは、readline の emacs の既定（`bind -p`）と同じ操作にするものだけを足し、対応する action が無い操作は割り当てない
 - fzf の init は、flyline を読み込めなかった bash でだけ行う。fzf のキーと補完を flyline に付け替えると、keybind と独自の関数を持ち込むことになるので、flyline の履歴検索と Tab の補完で代える
 - flyline の出力で端末の表示が崩れるときは、その端末の中でだけ該当する出力を flyline の設定で止める。flyline か端末の側で直ったら外す
-- flyline は mise の installs の下にある `latest` のリンクを直接読む。`mise where` を起動のたびに呼ぶと、offline と未 trust の設定への回避が要るため。mise の更新で読み込まれなくなったら、まずインストール先のディレクトリ名とリンクを確かめる。Homebrew は WSL で入れ方が分かれ、上流の `install.sh` は `~/.bashrc` に追記するので採らない
+- flyline は mise の installs の下にある `latest` のリンクを直接読む。`mise where` を起動のたびに呼ぶと、offline と未 trust の設定への回避が要るため。mise の更新で読み込まれなくなったら（fzf の init に落ちる）、まずインストール先のディレクトリ名とリンクを確かめる。Homebrew は WSL で入れ方が分かれ、上流の `install.sh` は `~/.bashrc` に追記するので採らない
 - 補完は bash-completion の遅延読込に任せる。起動時に何も実行せず、読むたびに今の版の補完が出る。起動のたびに `eval` する形と、補完をキャッシュへ書き出す形は採らない
 
 ### 環境変数と PATH
