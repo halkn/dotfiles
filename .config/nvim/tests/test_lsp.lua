@@ -36,8 +36,6 @@ T['gopls leaves formatting to others'] = function()
   assert(not client.server_capabilities.documentRangeFormattingProvider, 'gopls range-formats')
 end
 
--- An in-process server stands in for a real one, recording which code action
--- kinds the format path asks for.
 T['lsp format applies the server-declared code actions'] = function()
   local requested = {}
   scratch({ 'alpha' })
@@ -90,23 +88,17 @@ local completion_results = {
   },
 }
 
-local completion_stubs = 0
-
--- Attaches a stub completion server to a new buffer of `filetype`.
 ---@param filetype string
 ---@return integer client_id
 local function start_completion_stub(filetype)
-  -- A fresh name each time: the stub's is_closing() never turns true, so
-  -- vim.lsp.start() would reuse a stopped stub of the same name.
-  completion_stubs = completion_stubs + 1
   scratch({ '' })
   vim.api.nvim_buf_set_name(0, vim.fn.tempname())
-  -- Without autocmds, so the configured servers for the filetype stay out.
   vim.cmd('noautocmd setlocal filetype=' .. filetype)
   local client_id = assert(
     vim.lsp.start({
-      name = ('smoke-completion-%d'):format(completion_stubs),
-      cmd = function()
+      name = 'smoke-completion',
+      cmd = function(dispatchers)
+        local closing = false
         return {
           request = function(method, _, callback)
             -- A real server answers later; a synchronous answer reaches complete()
@@ -120,9 +112,12 @@ local function start_completion_stub(filetype)
             return true
           end,
           is_closing = function()
-            return false
+            return closing
           end,
-          terminate = function() end,
+          terminate = function()
+            closing = true
+            dispatchers.on_exit(0, 15)
+          end,
         } --[[@as vim.lsp.rpc.Client]]
       end,
     }),
@@ -137,18 +132,20 @@ local function start_completion_stub(filetype)
   return client_id
 end
 
--- The stub's terminate() never reports an exit, so stopping alone would not
--- fire LspDetach.
 ---@param client_id integer
 local function stop_completion_stub(client_id)
-  vim.lsp.buf_detach_client(0, client_id)
   assert(vim.lsp.get_client_by_id(client_id)):stop(true)
+  assert(
+    vim.wait(1000, function()
+      return vim.lsp.get_client_by_id(client_id) == nil
+    end),
+    'stub server did not stop'
+  )
 end
 
 T["lsp completion replaces 'autocomplete' outside markdown"] = function()
   for filetype, want in pairs({ lua = false, markdown = true }) do
     local client_id = start_completion_stub(filetype)
-    -- Read the effective value each time; LspDetach can change it via an autocmd.
     local attached = vim.api.nvim_get_option_value('autocomplete', {})
     stop_completion_stub(client_id)
     local detached = vim.api.nvim_get_option_value('autocomplete', {})
@@ -172,8 +169,6 @@ T['lsp completion accepted with <Tab> expands the snippet'] = function()
     end)
     shown = vim.api.nvim_get_current_line()
   end)
-  -- The server declares no trigger characters, so the menu has to come from
-  -- the identifier characters added on attach.
   feed('Asmo<Plug>(smoke-wait-pum)<Tab><Esc>')
   vim.keymap.del('i', '<Plug>(smoke-wait-pum)')
   stop_completion_stub(client_id)
