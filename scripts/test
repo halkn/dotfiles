@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-rc=0
-shopt -s nullglob
-for f in test/*/*_test.sh; do
-  bash "$f" || rc=1
-done
-exit $rc
+printf '%s\0' test/*/*_test.sh | xargs -0 -n 1 -P 4 bash

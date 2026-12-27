@@ -3,12 +3,26 @@ set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
-failed=()
+# Every step runs at once and only reads the repository; the output is printed in the order below.
+out="$(mktemp -d "${TMPDIR:-/tmp}/check.XXXXXX")" || exit 1
+# Without job control a background job ignores Ctrl-C and shares this process group, so its children
+# could not be stopped.
+set -m
+cleanup() {
+  local pid
+  for pid in $(jobs -pr); do kill -- "-$pid" 2>/dev/null; done
+  rm -rf -- "$out"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+names=() pids=()
 step() {
   local name=$1
   shift
-  printf '== %s\n' "$name"
-  "$@" || failed+=("$name")
+  "$@" >"$out/${#names[@]}" 2>&1 </dev/null &
+  names+=("$name") pids+=("$!")
 }
 
 step fmt scripts/fmt --check
@@ -22,6 +36,13 @@ step yaml ryl check .
 step actions arbitre --shellcheck=
 step test scripts/test
 step 'git diff --check' git diff --check
+
+failed=()
+for i in "${!names[@]}"; do
+  wait "${pids[i]}" || failed+=("${names[i]}")
+  printf '== %s\n' "${names[i]}"
+  cat "$out/$i"
+done
 
 if ((${#failed[@]} > 0)); then
   printf '失敗した検査: %s\n' "${failed[*]}" >&2
