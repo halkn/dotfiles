@@ -3,12 +3,47 @@ set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
-failed=()
+# Every step runs at once and only reads the repository; the output is printed in the order below.
+out="$(mktemp -d "${TMPDIR:-/tmp}/check.XXXXXX")" || exit 1
+# Without job control a background job ignores Ctrl-C and shares this process group, so its children
+# could not be stopped.
+set -m
+# A step has its own process group, so a prompt on /dev/tty would stop it.
+export GIT_TERMINAL_PROMPT=0
+
+names=() pids=() failed=() titled=-1 next=0
+cleanup() {
+  local pid
+  for pid in $(jobs -pr); do kill -- "-$pid" 2>/dev/null; done
+  rm -rf -- "$out"
+}
+# Prints what the loop at the end has not shown yet and names the steps still running.
+interrupted() {
+  local i running=''
+  for ((i = next; i < ${#pids[@]}; i++)); do
+    if kill -0 "${pids[i]}" 2>/dev/null; then
+      running+=" ${names[i]}"
+    else
+      wait "${pids[i]}" || failed+=("${names[i]}")
+    fi
+    ((i == titled)) || printf '== %s\n' "${names[i]}"
+    cat "$out/$i"
+  done
+  printf '中断したときに実行中だった検査:%s\n' "$running" >&2
+  report_failed
+}
+report_failed() {
+  ((${#failed[@]} == 0)) || printf '失敗した検査: %s\n' "${failed[*]}" >&2
+}
+trap cleanup EXIT
+trap 'interrupted; exit 130' INT
+trap 'interrupted; exit 143' TERM
+
 step() {
   local name=$1
   shift
-  printf '== %s\n' "$name"
-  "$@" || failed+=("$name")
+  "$@" >"$out/${#names[@]}" 2>&1 </dev/null &
+  names+=("$name") pids+=("$!")
 }
 
 step fmt scripts/fmt --check
@@ -23,7 +58,13 @@ step actions arbitre --shellcheck=
 step test scripts/test
 step 'git diff --check' git diff --check
 
-if ((${#failed[@]} > 0)); then
-  printf '失敗した検査: %s\n' "${failed[*]}" >&2
-  exit 1
-fi
+for i in "${!names[@]}"; do
+  titled=$i
+  printf '== %s\n' "${names[i]}"
+  wait "${pids[i]}" || failed+=("${names[i]}")
+  next=$((i + 1))
+  cat "$out/$i"
+done
+
+report_failed
+((${#failed[@]} == 0))
