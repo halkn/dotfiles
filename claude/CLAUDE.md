@@ -13,7 +13,7 @@
 
 macOS / WSL の端末で、この dotfiles の sandbox・hook・ツールが効くセッションだけに適用する。クラウドのセッションには適用しない。
 
-- 検索は `rg`。値の確認は `jq` / `yq`、YAML 構文は `ryl`
+- 検索は `rg`。JSON / YAML の値と構文の確認は `jq` / `yq`
 - `allowedDomains` にある docs は `curl` で取得して `rg` で原文を確かめる。それ以外は WebFetch
   - Bash に `allowed_domains` を付けない（`strictAllowlist` で拒否される）
 - Bash は作業ディレクトリと scratchpad の中で動かす。それ以外の場所のパスを書いた Bash は、auto モードの classifier に拒否されることがある

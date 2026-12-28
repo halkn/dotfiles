@@ -122,8 +122,6 @@ grep -q '^\[worktrees\]' "$herdr" &&
 grep -qF 'WT_ROOT' .config/bash/bash_profile.bash &&
   report .config/bash/bash_profile.bash 'WT_ROOT を置かない。worktree の置き場所は hw が決める（<clone>/.wt）'
 
-grep -Eq '^\[tools[].]' mise.toml && report mise.toml '[tools] を置かない。ツールは全て .config/mise/config.toml に宣言する'
-
 global=.config/mise/config.toml
 grep -Eq '^lockfile[[:space:]]*=[[:space:]]*false' "$global" &&
   report "$global" 'lockfile = false を置かない。全てのリポジトリに効き、他のリポジトリが commit した lockfile を mise が読まなくなる'

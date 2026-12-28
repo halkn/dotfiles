@@ -2,7 +2,8 @@
 
 My personal dotfiles for macOS and WSL Ubuntu: bash, Neovim, Claude Code, and
 the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
-`mise.toml` declares the machine and `.config/mise/config.toml` the tools.
+`mise.toml` declares the machine and the tools that check this repository, and
+`.config/mise/config.toml` the tools used everywhere.
 
 ## Layout
 
@@ -12,7 +13,7 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
 | `.zshenv` | Points zsh at `.config/zsh` | `~/.zshenv` |
 | `claude/` | Claude Code user settings, hooks and global instructions | `~/.claude/*` |
 | `.claude/` | Claude Code settings for working on this repository | — |
-| `mise.toml`, `mise-tasks/` | What a machine gets besides tools (links, OS packages, login shell), and the tasks below | — |
+| `mise.toml`, `mise-tasks/` | Links, OS packages, login shell and this repository's own tools, and the tasks below | — |
 | `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository, as CI does | — |
 | `test/` | Tests for the Claude Code hooks, the git `pre-push` hook and the lint rules | — |
 | `docs/` | [Design notes](docs/README.md) for changing this repository | — |
@@ -74,7 +75,7 @@ These files are gitignored and hold what differs per machine:
 | File | Holds |
 | --- | --- |
 | `.config/mise/config.local.toml` | mise tools and settings for this machine only |
-| `mise.local.toml` | Overrides for this repository's mise config, except tools: `mise run update` only upgrades the global config |
+| `mise.local.toml` | Overrides for this repository's mise config |
 | `.config/git/config.local` | `user.name` / `user.email` |
 | `.config/nvim/lua/local.lua` | Neovim settings |
 

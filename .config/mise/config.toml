@@ -30,19 +30,7 @@ delta = "latest"
 "aqua:neovim/neovim" = "latest"
 tree-sitter = "latest"
 
-"aqua:owenlamont/ryl" = "latest"
-"github:ewhauser/shuck" = "latest"
-rumdl = "latest"
 "go:golang.org/x/tools/gopls" = "latest"
-golangci-lint = "latest"
-stylua = "latest"
-arbitre = "latest"
-emmylua_ls = { version = "latest", matching = "emmylua_ls", rename_exe = "emmylua_ls" }
-emmylua_check = { version = "latest", matching = "emmylua_check", rename_exe = "emmylua_check" }
-
-[tool_alias]
-emmylua_ls = "github:EmmyLuaLs/emmylua-analyzer-rust"
-emmylua_check = "github:EmmyLuaLs/emmylua-analyzer-rust"
 
 [tools."npm:@playwright/cli"]
 version = "latest"

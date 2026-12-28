@@ -7,55 +7,60 @@ report() {
   rc=1
 }
 
+global=.config/mise/config.toml
+tools=
 # `mise config explain` exits 0 even when it marks a key, so its JSON decides the result.
-for f in mise.toml .config/mise/config.toml; do
-  if ! out="$(mise config explain --file "$f" --json | jq -r --arg f "$f" '
+for f in mise.toml "$global"; do
+  json="$(mise config explain --file "$f" --json)" || exit 1
+  out="$(jq -r --arg f "$f" '
     .[] | select((.known | not) or .deprecated)
     | "\($f):\(.line): \(.key)" + (
       if .deprecated then " は非推奨" + (if .description then ": \(.description | sub("^\\[deprecated\\] "; ""))" else "" end)
       elif .suggestion then " は未知のキー（\(.suggestion) の誤りか）"
       else " は未知のキー" end
     )
-  ')"; then
-    rc=1
-  elif [[ -n $out ]]; then
+  ' <<<"$json")" || exit 1
+  if [[ -n $out ]]; then
     printf '%s\n' "$out" >&2
     rc=1
   fi
+  rows="$(jq -r --arg f "$f" '
+    [.[].path | select(.[0] == "tools" and length > 1)] | group_by(.[1])[] |
+    [.[0][1], $f, any(.[]; .[2] == "node"), any(.[]; length > 2)] | @tsv' <<<"$json")" || exit 1
+  [[ -n $rows ]] || {
+    report "$f" '[tools] を読めない'
+    exit 1
+  }
+  tools+=${tools:+$'\n'}$rows
 done
-
-global=.config/mise/config.toml
-tools="$(mise config explain --file "$global" --json | jq -r '
-  [.[].path | select(.[0] == "tools" and length > 1)] | group_by(.[1])[] |
-  [.[0][1], any(.[]; .[2] == "node"), any(.[]; length > 2)] | @tsv')" || exit 1
-[[ -n $tools ]] || {
-  report "$global" '[tools] を読めない'
-  exit 1
-}
-while IFS=$'\t' read -r key node table; do
+while IFS=$'\t' read -r key f node table; do
   path="tools.\"$key\""
   [[ $table == true ]] && path+=.version
-  version="$(mise config get -f "$global" "$path")" || rc=1
+  version="$(mise config get -f "$f" "$path")" || rc=1
   case $key in
     npm:@playwright/cli)
       [[ $node == true ]] ||
-        report "$global" "$key: node オプションで専用の Node を付ける。無いと PATH の node が要る"
+        report "$f" "$key: node オプションで専用の Node を付ける。無いと PATH の node が要る"
       ;;
     npm:* | pipx:* | pypi:*)
-      report "$global" "$key: node や python に依存する配布（npm・pipx・pypi）で入れない"
+      report "$f" "$key: node や python に依存する配布（npm・pipx・pypi）で入れない"
       ;;
     node | bun)
-      report "$global" "$key を入れない。JavaScript は pnpm だけにし、node はプロジェクトの devEngines.runtime から pnpm が入れ、npm の配布物は pnpm exec で起動する"
+      report "$f" "$key を入れない。JavaScript は pnpm だけにし、node はプロジェクトの devEngines.runtime から pnpm が入れ、npm の配布物は pnpm exec で起動する"
       ;;
     python | pyright | ruff | tsc | typescript | oxlint | oxfmt)
-      report "$global" "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境から起動する）"
+      report "$f" "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境から起動する）"
       ;;
   esac
-  [[ $version == latest ]] || report "$global" "$key: 版を固定しない（\"latest\"）。版を動かす入口は mise run update だけにする"
+  [[ $version == latest ]] || report "$f" "$key: 版を固定しない（\"latest\"）。版を動かす入口は mise run update だけにする"
 done <<<"$tools"
 
+while IFS= read -r key; do
+  report mise.toml "$key: $global と二重に宣言しない。どのディレクトリでも使うものは $global に、このリポジトリの検査と編集だけに使うものは mise.toml に置く"
+done < <(cut -f1 <<<"$tools" | sort | uniq -d)
+
 # mise names an install dir after the tool id: github:HalFrgrd/flyline -> github-hal-frgrd-flyline.
-ids="$(cut -f1 <<<"$tools" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g; s|[:/]|-|g' | tr '[:upper:]' '[:lower:]')"
+ids="$(awk -F '\t' -v f="$global" '$2 == f { print $1 }' <<<"$tools" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g; s|[:/]|-|g' | tr '[:upper:]' '[:lower:]')"
 while IFS= read -r dir; do
   grep -qxF "$dir" <<<"$ids" ||
     report .config/bash/bashrc.bash "mise の installs/$dir に当たるツールが $global に無い。ツールの id と読むパスを揃える"
