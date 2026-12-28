@@ -8,7 +8,7 @@
 - インストールの入口は `mise bootstrap` だけにする。開発リポジトリ（この dotfiles 以外）が宣言するツールだけは、そのリポジトリで `mise install` を実行して入れる
 - バージョンを動かす入口は `mise run update` だけにする。`mise run sync` は、マシンを pull した宣言に収束させるだけにする
 - OS 固有の処理は必要な箇所に閉じ込め、macOS / WSL の分岐を設定全体に持ち込まない
-- mise の役目は、マシンを同じ状態に揃えることと、言語の標準（uv・pnpm・go）で入れられないツールをリポジトリごとに入れることの 2 つにする
+- mise の役目は、マシンを同じ状態に揃えることと、言語の標準（uv・pnpm・go）で入れられないツールをリポジトリごとに入れて検査に使うことの 2 つにする
 - mise の新しい機能はマシンを宣言に収束させるのに使うものだけを採る。日々の操作を mise に依存させる機能（自動更新・`[doctor.checks]`・dotfiles の履歴の追跡・lockfile）は採らない。宣言の検査と補完（`mise config explain`・`mise lsp`）は、作用する対象が mise の設定ファイルだけなので採る
 
 ## ツールの宣言先
@@ -29,7 +29,7 @@
   1. 言語の標準で入れられるなら従う。Python は `pyproject.toml`、TypeScript は `package.json`、Go は `tools.mod`
   1. 言語の標準で入れられないものは `mise.toml` に、版を固定して置く
 - 開発リポジトリの `mise.toml` は、できるだけ版の文字列だけで書く。オプションを書くと trust が要り、trust した `mise.toml` に sandbox の中から足された hook は、次に `cd` したときに sandbox の外で動く
-- 開発リポジトリの検査のコマンドは PATH のツールを呼び、mise を呼ばない。mise を使わない貢献者も同じコマンドで検査できる
+- `mise.toml` でツールを宣言する開発リポジトリは、検査も mise の task にしてよい。PATH のツールを直接呼ぶと、mise を activate していないシェルで宣言と違う版が動くため。mise を使わない貢献者が同じコマンドで検査できないことは受け入れる
 - shell の alias・関数と環境変数は bash の設定に置く。mise の `[env]` に置くのは、このリポジトリの task が使うものだけにする
 - マシン固有のツールは `mise run update` の対象に入るよう `.config/mise/config.local.toml` に置く
 - 新しい CLI が設定ディレクトリや認証情報を読むなら、Claude Code の [sandbox](claude-code.md#sandbox-の基準) の設定も足す
