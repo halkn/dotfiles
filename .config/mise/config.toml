@@ -23,8 +23,6 @@ jq = "latest"
 yq = "latest"
 "github:halkn/mdvu" = { version = "latest", minimum_release_age = "0s" }
 
-"npm:likec4" = { version = "latest", node = "lts", postinstall = { when = "always", run = 'rm -rf ~/.claude/skills/likec4-dsl && mkdir -p ~/.claude/skills && cp -R "$MISE_TOOL_INSTALL_PATH/node_modules/likec4/skills/likec4-dsl" ~/.claude/skills/' } }
-
 gh = "latest"
 delta = "latest"
 "github:halkn/rpo" = { version = "latest", minimum_release_age = "0s" }

@@ -17,9 +17,8 @@
   - `scripts/check` が使うツールのバージョンがマシン間・CI と手元の間でずれ、検査の結果が変わる
   - lockfile の checksum が無いので、既存のリリースの asset が差し替えられると、差し替え後の asset が `minimum_release_age` を通り抜けて入る
 - ツールは、できるだけ他の依存が無い形で入れる。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
-- npm の配布物は、次の 2 つだけを例外として入れる
-  - `npm:likec4`: npm でしか配布されず、node を使わないプロジェクトの図にも使う。`pnpm add -g` はグローバルな node が要り、宣言も残らないので採らない。`pnpm dlx` は実行時に取得するので採らない
-  - `npm:@playwright/cli`: 同梱の skill が案内する CLI が npm でしか配布されない。ブラウザも `postinstall` で取得し、CLI とバージョンを揃える。macOS に限る理由は [playwright-cli](claude-code.md#playwright-cli) にある
+- npm の配布物は、`npm:@playwright/cli` だけを例外として入れる。同梱の skill が案内する CLI が npm でしか配布されない。ブラウザも `postinstall` で取得し、CLI とバージョンを揃える。macOS に限る理由は [playwright-cli](claude-code.md#playwright-cli) にある
+  - `pnpm add -g` はグローバルな node が要り、宣言も残らないので採らない。`pnpm dlx` は実行時に取得するので採らない
 - LSP・formatter・linter はその言語の toolchain と同じ場所に置く。Go の toolchain はグローバルなので、`gopls`・`golangci-lint` も mise に置く
 - shell の alias・関数と環境変数は bash の設定に置く。mise の `[env]` に置くのは、このリポジトリの task が使うものだけにする
 - マシン固有のツールは `mise run update` の対象に入るよう `.config/mise/config.local.toml` に置く

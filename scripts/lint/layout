@@ -129,7 +129,7 @@ tools="$(yq -p toml -o json '.tools' .config/mise/config.toml | jq -r '
   [.key, ($tool | has("node")), ($tool.version | tostring)] | @tsv')" || exit 1
 while IFS=$'\t' read -r key node version; do
   case $key in
-    npm:likec4 | npm:@playwright/cli)
+    npm:@playwright/cli)
       [[ $node == true ]] ||
         report .config/mise/config.toml "$key: node オプションで専用の Node を付ける。無いと PATH の node が要る"
       ;;
