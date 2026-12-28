@@ -2,6 +2,11 @@
 set -uo pipefail
 
 rc=0
+report() {
+  printf '%s: %s\n' "$1" "$2" >&2
+  rc=1
+}
+
 # `mise config explain` exits 0 even when it marks a key, so its JSON decides the result.
 for f in mise.toml .config/mise/config.toml; do
   if ! out="$(mise config explain --file "$f" --json | jq -r --arg f "$f" '
@@ -18,4 +23,38 @@ for f in mise.toml .config/mise/config.toml; do
     rc=1
   fi
 done
+
+global=.config/mise/config.toml
+tools="$(mise config explain --file "$global" --json | jq -r '
+  [.[].path | select(.[0] == "tools" and length > 1)] | group_by(.[1])[] |
+  [.[0][1], any(.[]; .[2] == "node"), any(.[]; length > 2)] | @tsv')" || exit 1
+[[ -n $tools ]] || report "$global" '[tools] を読めない'
+while IFS=$'\t' read -r key node table; do
+  path="tools.\"$key\""
+  [[ $table == true ]] && path+=.version
+  version="$(mise config get -f "$global" "$path")" || rc=1
+  case $key in
+    npm:@playwright/cli)
+      [[ $node == true ]] ||
+        report "$global" "$key: node オプションで専用の Node を付ける。無いと PATH の node が要る"
+      ;;
+    npm:* | pipx:* | pypi:*)
+      report "$global" "$key: node や python に依存する配布（npm・pipx・pypi）で入れない"
+      ;;
+    node | bun)
+      report "$global" "$key を入れない。JavaScript は pnpm だけにし、node はプロジェクトの devEngines.runtime から pnpm が入れ、npm の配布物は pnpm exec で起動する"
+      ;;
+    python | pyright | ruff | tsc | typescript | oxlint | oxfmt)
+      report "$global" "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境から起動する）"
+      ;;
+  esac
+  [[ $version == latest ]] || report "$global" "$key: 版を固定しない（\"latest\"）。版を動かす入口は mise run update だけにする"
+done <<<"$tools"
+
+# mise names an install dir after the tool id: github:HalFrgrd/flyline -> github-hal-frgrd-flyline.
+ids="$(cut -f1 <<<"$tools" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g; s|[:/]|-|g' | tr '[:upper:]' '[:lower:]')"
+while IFS= read -r dir; do
+  grep -qxF "$dir" <<<"$ids" ||
+    report .config/bash/bashrc.bash "mise の installs/$dir に当たるツールが $global に無い。ツールの id と読むパスを揃える"
+done < <(grep -oE 'installs\}"/[^/]+/' .config/bash/bashrc.bash | sed -E 's|^installs\}"/||; s|/$||')
 exit $rc

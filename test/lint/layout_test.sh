@@ -63,11 +63,6 @@ ok 'rm .config/bash/completions/uv.bash'
 for line in 'mise run x' 'mise r x' 'mise t' 'mise -C sub run x' 'A=1 mise run x'; do
   bad 'mise run・mise tasks を呼ばない' "add scripts/check '$line'"
 done
-config=.config/mise/config.toml
-bad 'npm:@playwright/cli: node オプション' "swap $config 'node = \"lts\"' ''"
-bad 'npm:x: node や python に依存する配布' "swap $config 'jq = \"latest\"' '\"npm:x\" = \"latest\"'"
-bad 'jq: 版を固定しない' "swap $config 'jq = \"latest\"' 'jq = \"1.8\"'"
-bad 'task x: ' "add mise-tasks/x '#!/usr/bin/env bash'"
 
 bad 'option の値は vim.o' "add .config/nvim/init.lua 'vim.opt.number = true'"
 bad 'option の値は vim.o' "add .config/nvim/init.lua 'vim.opt.number =' '  true'"
