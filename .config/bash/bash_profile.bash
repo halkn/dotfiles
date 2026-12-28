@@ -30,6 +30,8 @@ export GOPLSCACHE="$XDG_CACHE_HOME"
 export STATICCHECK_CACHE="$XDG_CACHE_HOME/staticcheck"
 export GOLANGCI_LINT_CACHE="$XDG_CACHE_HOME/golangci-lint"
 
+export BUN_INSTALL_CACHE_DIR="$XDG_CACHE_HOME/bun/install/cache"
+
 # PWTEST_* are upstream test hooks; nothing else moves these out of ~/Library.
 export PLAYWRIGHT_BROWSERS_PATH="$XDG_CACHE_HOME/ms-playwright"
 export PWTEST_DAEMON_SESSION_DIR="$PLAYWRIGHT_BROWSERS_PATH/daemon"

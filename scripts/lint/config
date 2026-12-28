@@ -45,8 +45,8 @@ while IFS=$'\t' read -r key f node table; do
     npm:* | pipx:* | pypi:*)
       report "$f" "$key: node や python に依存する配布（npm・pipx・pypi）で入れない"
       ;;
-    node | bun)
-      report "$f" "$key を入れない。JavaScript は pnpm だけにし、node はプロジェクトの devEngines.runtime から pnpm が入れ、npm の配布物は pnpm exec で起動する"
+    node)
+      report "$f" "node を入れない。グローバルな JavaScript の runtime は bun だけにし、node はプロジェクトの devEngines.runtime から pnpm が入れる"
       ;;
     python | pyright | ruff | tsc | typescript | oxlint | oxfmt)
       report "$f" "$key: 言語の標準で版を固定する toolchain とその LSP・formatter・linter は mise で宣言しない（プロジェクトの環境から起動する）"
