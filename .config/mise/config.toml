@@ -8,6 +8,7 @@ credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 [tools]
 uv = "latest"
 pnpm = "latest"
+bun = "latest"
 
 starship = "latest"
 herdr = "latest"
