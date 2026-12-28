@@ -67,6 +67,21 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
 
 1. Reopen the terminal and run `herdr` to start [herdr](https://herdr.dev).
 
+## Claude Code cloud environment
+
+Paste this into the environment's **Setup script** on
+[claude.ai/code](https://claude.ai/code). It installs the format and lint tools
+the image lacks, without mise. The default **Limited** network access is enough
+when **Allow package managers** is checked.
+
+```sh
+#!/bin/bash
+curl -fsSL https://raw.githubusercontent.com/halkn/dotfiles/main/scripts/cloud-setup | bash || true
+```
+
+The environment is cached for about two days. To pick up a change to
+`scripts/cloud-setup` sooner, edit the setup script, for example by adding a comment.
+
 ## Machine-local settings
 
 These files are gitignored and hold what differs per machine:
