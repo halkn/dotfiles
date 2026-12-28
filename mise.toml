@@ -1,3 +1,16 @@
+[tools]
+rumdl = "latest"
+"aqua:owenlamont/ryl" = "latest"
+"github:ewhauser/shuck" = "latest"
+arbitre = "latest"
+stylua = "latest"
+emmylua_ls = { version = "latest", matching = "emmylua_ls", rename_exe = "emmylua_ls" }
+emmylua_check = { version = "latest", matching = "emmylua_check", rename_exe = "emmylua_check" }
+
+[tool_alias]
+emmylua_ls = "github:EmmyLuaLs/emmylua-analyzer-rust"
+emmylua_check = "github:EmmyLuaLs/emmylua-analyzer-rust"
+
 # `~/.claude` cannot be linked as a whole directory because Claude Code writes its own state
 # there, so the glob links each entry of `claude/` instead. `claude/**/*` cannot replace it:
 # it matches both `hooks` and `hooks/*` and fails with a conflicting-declaration error.

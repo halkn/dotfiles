@@ -1,8 +1,0 @@
-[lint]
-select = ["google"]
-
-[format]
-indent-style = "space"
-indent-width = 2
-binary-next-line = true
-switch-case-indent = true

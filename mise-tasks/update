@@ -21,8 +21,7 @@ optional_step() {
 }
 
 step "mise self-update" mise self-update --yes
-# Tools are declared only in the global config; `--global` keeps a mise.local.toml here out of it.
-step "mise upgrade" mise upgrade --global
+step "mise upgrade" mise upgrade
 step "bootstrap packages" mise bootstrap packages upgrade
 optional_step "claude update" claude update
 
