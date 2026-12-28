@@ -168,7 +168,11 @@
         "azure.microsoft.com",
         "docs.snowflake.com",
         "community.snowflake.com",
-        "git-scm.com"
+        "git-scm.com",
+        "bun.com",
+        "docs.astral.sh",
+        "docs.python.org",
+        "pnpm.io"
       ],
       "strictAllowlist": true,
       "allowUnixSockets": [
