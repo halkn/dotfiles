@@ -8,7 +8,6 @@ credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 [tools]
 uv = "latest"
 pnpm = "latest"
-go = "latest"
 
 starship = "latest"
 herdr = "latest"
@@ -30,7 +29,9 @@ delta = "latest"
 "aqua:neovim/neovim" = "latest"
 tree-sitter = "latest"
 
-"go:golang.org/x/tools/gopls" = "latest"
+go = { version = "latest", os = ["macos"] }
+"go:golang.org/x/tools/gopls" = { version = "latest", os = ["macos"] }
+golangci-lint = { version = "latest", os = ["macos"] }
 
 [tools."npm:@playwright/cli"]
 version = "latest"

@@ -19,13 +19,15 @@
 - ツールは、できるだけ他の依存が無い形で入れる。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
 - npm の配布物は、`npm:@playwright/cli` だけを例外として入れる。同梱の skill が案内する CLI が npm でしか配布されない。ブラウザも `postinstall` で取得し、CLI とバージョンを揃える。macOS に限る理由は [playwright-cli](claude-code.md#playwright-cli) にある
   - `pnpm add -g` はグローバルな node が要り、宣言も残らないので採らない。`pnpm dlx` は実行時に取得するので採らない
-- `.config/mise/config.toml` には、どのディレクトリでも使うものだけを置く。`gopls` は補完と定義ジャンプのためのエディタの部品で、検査の結果を決めないので、ここに置く
-- formatter・linter と、その結果を決める LSP は、検査に使うリポジトリが宣言する
+- `.config/mise/config.toml` には、どのディレクトリでも使うものと、Go の開発セット（`go`・`gopls`・`golangci-lint`）を置く
+  - Go の開発ツールは tool ディレクティブ（`tools.mod`）で管理するのを基本にする。`gopls` と `golangci-lint` は公式が別途インストールするよう勧めているので、`go` 本体とセットで扱う
+  - Go の開発セットは macOS に限る。Go の開発を macOS でだけ行うため
+- それ以外の formatter・linter と、その結果を決める LSP は、検査に使うリポジトリが宣言する
   - 宣言の無いリポジトリや単独のファイルを開いたときと、リポジトリの外で起動したエディタで開いたときに、診断と整形が効かないことは受け入れる。グローバルに置くと、整形の基準を持たないリポジトリのファイルまで保存時に書き換えるため
   - `rumdl`・`ryl` の設定だけは `.config/` に置く。端末ごとに個別に入れた場合の既定になり、このリポジトリの検査も同じ設定を読むので、直下に複製しない
 - 開発リポジトリ（この dotfiles 以外）のツールは次の順に宣言先を選ぶ
   1. 言語の標準で入れられるなら従う。Python は `pyproject.toml`、TypeScript は `package.json`、Go は `tools.mod`
-  1. 言語の標準で入れられないものは mise に、版を固定して置く。CI の action も読めるなら `.tool-versions`、読めないなら `mise.toml` にする
+  1. 言語の標準で入れられないものは `mise.toml` に、版を固定して置く
 - 開発リポジトリの `mise.toml` は、できるだけ版の文字列だけで書く。オプションを書くと trust が要り、trust した `mise.toml` に sandbox の中から足された hook は、次に `cd` したときに sandbox の外で動く
 - 開発リポジトリの検査のコマンドは PATH のツールを呼び、mise を呼ばない。mise を使わない貢献者も同じコマンドで検査できる
 - shell の alias・関数と環境変数は bash の設定に置く。mise の `[env]` に置くのは、このリポジトリの task が使うものだけにする
