@@ -28,7 +28,10 @@ global=.config/mise/config.toml
 tools="$(mise config explain --file "$global" --json | jq -r '
   [.[].path | select(.[0] == "tools" and length > 1)] | group_by(.[1])[] |
   [.[0][1], any(.[]; .[2] == "node"), any(.[]; length > 2)] | @tsv')" || exit 1
-[[ -n $tools ]] || report "$global" '[tools] を読めない'
+[[ -n $tools ]] || {
+  report "$global" '[tools] を読めない'
+  exit 1
+}
 while IFS=$'\t' read -r key node table; do
   path="tools.\"$key\""
   [[ $table == true ]] && path+=.version

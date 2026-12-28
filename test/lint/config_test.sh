@@ -52,6 +52,15 @@ ok "swap $config 'jq = \"latest\"' 'jq = { version = \"latest\" }'"
 bad 'github-hal-frgrd-flyline に当たるツールが' "swap $config '\"github:HalFrgrd/flyline\" = \"latest\"' ''"
 bad '未知のキー' "swap $config 'auto_install' 'auto_instal'"
 
+empty=$tmp/empty
+cp -Rp "$clean" "$empty"
+printf '[settings]\nauto_install = false\n' >"$empty/$config"
+out="$(cd "$empty" && "$repo/scripts/lint/config" 2>&1)"
+[[ $? -eq 1 && $out == "$config: [tools] を読めない" ]] || {
+  printf 'FAIL lint/config: [tools] が無いときの出力が違う: %s\n' "$out" >&2
+  : >"$tmp/failed"
+}
+
 wait
 [[ ! -e $tmp/failed ]] || exit 1
 echo 'lint/config_test: ok'
