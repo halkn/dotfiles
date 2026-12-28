@@ -1,7 +1,7 @@
 {
   "plugins": {
     "atlas.nvim": {
-      "rev": "225e9de526cbdc95ad4351e6fe0e3a2307febf4a",
+      "rev": "4996e016baa9aca0581632fbc6f80bf378ce99d4",
       "src": "https://github.com/emrearmagan/atlas.nvim"
     },
     "dial.nvim": {
@@ -13,7 +13,7 @@
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
     "kago.nvim": {
-      "rev": "ca188154e0c14a3b9612a3ccba9cc2a1a5c8c04c",
+      "rev": "3a1e0d8fe4d1e822e7d276b8fd7f086d38580c77",
       "src": "https://github.com/halkn/kago.nvim"
     },
     "kanagawa.nvim": {
@@ -29,7 +29,7 @@
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-web-devicons": {
-      "rev": "a4ae0b8c865d28e45eb364168ec0548cc54ab82b",
+      "rev": "ec81712045b1c2b112aadba2ed265d440b629c4a",
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
     }
   }
