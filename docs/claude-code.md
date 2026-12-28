@@ -131,7 +131,7 @@ Azure DevOps の PR コメントには `allow` の例外が届かない。書き
 
 ### mise
 
-Claude が mise を使うのはこのリポジトリだけ、という前提に立ち、mise の `env` は `.claude/settings.json` に置く。他のリポジトリで `mise run` が失敗することは受け入れる。他のリポジトリでも Claude に mise を使わせるようになったら、`env` ごと `claude/settings.json` に移すかを見直す。
+mise の `env` は `.claude/settings.json` に置き、このリポジトリのセッションだけに効かせる。他のリポジトリでは、人が端末で trust した `mise.toml` の task だけを Claude に動かさせる。`claude/settings.json` で trust のパスを広げると、人が中身を見ていない clone まで trust されるため。
 
 - 暗黙の trust の記録を `MISE_PARANOID=config` で止め、メイン checkout のパスを `MISE_TRUSTED_CONFIG_PATHS` で trust する。新しい worktree で mise が trust を記録しようとして失敗するのを避けるため。メイン checkout の下の `.wt/` と `.claude/worktrees/` も trust に含まれる
 - PATH に直接効くキャッシュ（`bin_paths`）は、`MISE_CACHE_DIR` で作業ディレクトリの中に分ける。共通のディレクトリに置くと、他のリポジトリのセッションから差し替えられる。`MISE_CACHE_DIR` は相対パスなので、mise はルートから実行する
