@@ -71,7 +71,8 @@ bad 'excludedCommands に git * を置かない' "user '.sandbox.excludedCommand
 bad 'allowedDomains に api.github.com を置かない' "user '.sandbox.network.allowedDomains += [\"api.github.com\"]'"
 ok "user '.sandbox.network.allowedDomains += [\"docs.pytest.org\"]'"
 for d in registry.npmjs.org npmjs.com registry.yarnpkg.com npm.jsr.io pypi.org files.pythonhosted.org \
-  proxy.golang.org '*.org' '*.io' '*.golang.org' raw.githubusercontent.com '*.githubusercontent.com'; do
+  proxy.golang.org '*.org' '*.io' '*.golang.org' raw.githubusercontent.com '*.githubusercontent.com' \
+  api.github.com:443 registry.npmjs.org:443 raw.githubusercontent.com:443 pypi.org. PyPI.org; do
   bad "allowedDomains に $d を置かない" "user '.sandbox.network.allowedDomains += [\"$d\"]'"
 done
 
