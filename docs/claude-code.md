@@ -201,7 +201,7 @@ mise の `env` は `.claude/settings.json` に置き、このリポジトリの�
 
 ## worktree の基準
 
-git・herdr との分担は [shell.md](shell.md#worktree-と-workspace-の境界) にある。人が `.claude/worktrees/` の外に作った worktree を、メイン checkout の Claude に編集させない。
+git・herdr との分担は [shell.md](shell.md#worktree-と-workspace-の境界) にある。人が `.claude/worktrees/` の外に作った worktree は、`open-worktree.sh` が開くのを断る。書込は塞がない。置き場所が決まっておらず、`denyWrite` に書けないため。
 
 - 実装と PR のレビューは、`claude/open-worktree.sh` で作った worktree で行わせる。例外はこのリポジトリで、`~` からのリンクがメイン checkout を指すので、そこで直接作業する
 - Claude に herdr を直接操作させない。ソケットか `herdr` コマンドを開けると、`herdr pane run` で任意のコマンドが sandbox の外で動く。開けるのは、ブランチ名しか受け取らず、呼び出し元の pane しか動かさないスクリプト 1 つだけにする

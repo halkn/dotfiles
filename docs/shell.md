@@ -73,6 +73,7 @@ hook の判定を足したり振る舞いを変えたりしたら、bash のテ�
 - worktree の置き場所は clone の下にする。clone を消せば worktree も消えるため。`.claude/worktrees/` を選ぶ理由は [worktree の基準](claude-code.md#worktree-の基準) にある
   - 代わりに、Claude Code と mise が親を辿ってメイン checkout の AGENTS.md・設定・task も読むことを受け入れる
 - herdr の `worktree create` は使わない。origin にしか無いブランチを選ぶと、同じ名前の別のブランチが、気づかないうちに HEAD から作られる
+- worktree の削除は herdr の確認画面に任せ、pane で何か実行中なら断る仕組みは持たない。そのためだけに herdr の状態を読む CLI を保守することになるので、Claude を終了してから消す運用にする
 - squash merge したブランチの削除は自動にしない。forge に問い合わせる判定や tree の比較を持つと、dotfiles がマージの判断を持つことになる
 - PR のレビューも PR を作る前の差分も Neovim の Atlas で見る。レビュー用の herdr プラグインは入れない。キーと配色を Neovim と二重に設定することになり、herdr のプラグインは宣言で導入できないため
 - herdr の Claude Code integration は入れない。書込先の `~/.claude/` は `claude/` へのリンクなので、追跡している設定が書き換えられる
