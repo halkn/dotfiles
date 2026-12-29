@@ -8,6 +8,7 @@ return {
     local picker = require('kago.picker')
     local explorer = require('kago.explorer')
     local replace = require('kago.replace')
+    local statusline = require('kago.statusline')
     local surround = require('kago.surround')
     local terminal = require('kago.terminal')
     local yankring = require('kago.yankring')
@@ -15,6 +16,7 @@ return {
     vim.ui.input = input.input
     vim.ui.select = picker.ui_select
     vim.notify = notify.notify
+    vim.o.statusline = "%!v:lua.require'kago.statusline'.render()"
 
     notify.setup()
     pairs_module.setup({
@@ -32,6 +34,7 @@ return {
     picker.setup()
     explorer.setup()
     replace.setup({ mappings = { replace = 'R' } })
+    statusline.setup()
     surround.setup({ mappings = { add = 'sa', delete = 'sd', replace = 'sr' } })
     terminal.setup()
     yankring.setup({
