@@ -46,6 +46,7 @@ sandbox.excludedCommands は、行頭に裸で置いた単体のコマンドに�
 作業ディレクトリで裸のまま実行してください（`2>&1` は使えます）。他のリポジトリの GitHub 操作は
 `gh -R <owner>/<repo>` で行えます。上流のソースを読むための clone は、作業ディレクトリの中に作らず、
 `! git clone --no-checkout <url> ~/repos/<host>/<path>` をユーザーに頼んでください。
+ファイルの展開が要る clone は、`--no-checkout` を外して同じように頼んでください。
 出力を絞るときは `--json` / `--jq` などツール自身のオプションを使うか、まず裸で実行してから結果を読んでください。複数行の本文は `$(cat <<EOF ...)` やリダイレクトではなく、Write tool で
 scratchpad に書いたファイルを絶対パスで `--body-file` / `-F` に渡してください（scratchpad の無いセッションでは
 作業ディレクトリの `.scratch/<テーマ>/` に書いて相対パスで渡します）。
