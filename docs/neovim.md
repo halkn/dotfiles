@@ -1,42 +1,15 @@
 # Neovim の設計
 
-対象は `.config/nvim/`。
-
-## 原則
-
-- 標準機能を軸にし、足りない部分だけを小さく補う
-- 書く設定は Neovim と plugin の既定値から変えたものだけにする。既定値と同じでも、起動する環境で値が変わるもの（TUI が端末に問い合わせる `background` など）は明示する
-- 初期化の順序が読んで分かることを、起動の速さより優先する
-
-## 構成
-
-- エディタ全体の設定は `lua/config/<関心>.lua`、plugin ごとの設定は `lua/plugins/<name>.lua` に置く。広く使われている starter の配置に合わせ、個人の名前空間を挟まない
+対象は `.config/nvim/`。エディタの機能は [kago.nvim](https://github.com/halkn/kago.nvim) の `kago.distro` に置き、ここには好みの設定、環境の設定、その起動だけを置く。どちらに置くかの基準と、LSP・plugin・テストの方針は [kago.distro の設計](https://github.com/halkn/kago.nvim/blob/main/docs/distro.md)、設定を上書きする方法は [kago.nvim の README](https://github.com/halkn/kago.nvim#distribution) に従う。
 
 ## plugin
 
-- plugin manager は標準の `vim.pack` を使い、lazy load はしない
 - 標準の plugin・provider は使わないものを無効にする
-- treesitter の parser は、同梱のものと標準の syntax では足りない言語と、markdown のコードフェンスに書く言語だけを足す。フェンスの中のコードは、parser が無いと標準の syntax に戻らず素のテキストになる
 - plugin と parser は Neovim 自身が導入・更新し、`nvim-pack-lock.json` で固定する。これは「インストールの入口は `mise bootstrap` だけ」（[mise.md](mise.md#原則)）の例外になる
-- どの plugin を使うか、何を自作するか（[kago.nvim](https://github.com/halkn/kago.nvim)）は好みで決め、この doc の対象外にする
-
-## keymap
-
-- `<Leader>` にはエディタ全体の操作を、`<LocalLeader>` には今のバッファの言語に関わる操作（LSP・diagnostic）を置く
-
-## LSP
-
-- server の設定（`lsp/<name>.lua`）どうしの数行の重複は共通化しない。server 本体の導入先は [mise.md](mise.md#ツールの宣言先) に従う
-- lint と format の基準が CLI（プロジェクトの設定を読み、CI でも走るもの）にある言語では、LSP の診断と整形をその代わりにしない。Go の基準は golangci-lint なので、gopls は補完と定義ジャンプのために使い、gopls の staticcheck と保存時の整形を切る
 
 ## 検査とテスト
 
 - エディタ上の診断・整形が `scripts/check` の結果と食い違ったら、`scripts/check` に合わせる
 - `.emmyrc.json` で規則ごと外すのは、Neovim の設定の書き方と構造的に合わない規則だけにする
 - 既定で hint になる規則のうち、残すと害があるもの（未使用・非推奨など）は warning に上げる。hint のままでは検査が落ちない
-- テストで確かめるのは、設定のつなぎ込みと、組み合わせた状態での代表的な操作だけにする。モジュール単体の回帰テストは `kago.nvim` 側に置く
-
-## 決定と理由
-
-- テストの実行には mini.test を使う。busted は luarocks と Lua の環境を別に要し、plenary.nvim は保守が終わっている。mini.test はエディタでは使わないので、`lua/plugins/` ではなく `tests/run.lua` で入れる
-- テストは child process に分けず、設定を読んだ Neovim の中で動かす。確かめるのは組み合わせた状態なので、case ごとに起動し直しても得るものが無い
+- テストコードはここに置かず、導入済みの kago.nvim のテストをこの設定で走らせる。lock の版の組み合わせと好みの設定が起こす不具合は、kago.nvim の CI では分からないため
