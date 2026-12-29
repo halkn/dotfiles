@@ -49,6 +49,7 @@ def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
   (select(has("attribution") and (.attribution | type) != "object") | "attribution はオブジェクト形式で書く。スキーマが拒む値を含む設定ファイルは、古い CLI の端末で丸ごと使われない"),
   (.permissions.allow // [] | .[] | select(startswith("WebFetch")) | "permissions.allow に \(.) を書かない。auto モードでは allow が無くても通り、sandbox の送信先に暗黙に合流する。docs は network.allowedDomains で開ける"),
   (.sandbox.credentials.files // [] | .[].path | sub("^~/\\.config/gh$"; "~/repos/github.com/halkn/dotfiles/.config/gh") | select(any("Read(\(.))", "Read(\(.)/**)"; IN($d0[])) | not) | "sandbox.credentials に対応する Read(\(.)) か Read(\(.)/**) が permissions.deny に無い（symlink は実体のパスで書く）。credentials は Bash にしか効かず、Read tool で読める"),
+  ("~/.local/state/mise/dotfiles-backups" | . as $b | select(any($reads[]; . as $r | $b | within($r)) and ($d0 | index("Read(\($b)/**)") | not)) | "permissions.deny に Read(\($b)/**) が無い。mise bootstrap --force-dotfiles が置き換えた元のファイルの退避先で、認証情報を含みうるのに、allowRead が親ごと開けている"),
   (.permissions.deny // [] | . as $d | .[] | capture("^Read\\(~/\\*\\*/(?<n>[A-Za-z][^/*]*)/\\*\\*\\)$")? | .n as $n | select(($d | index("Read(~/**/\($n))")) | not) | "Read(~/**/\($n)) が無い。\($n)/** は Read tool ではディレクトリの中身にしか一致せず、同じ名前のファイルを通す"),
   (select(.permissions.deny // [] | index("Bash(git push *--no-veri*)") | not) | "permissions.deny に Bash(git push *--no-veri*) が無い。pre-push を飛ばす口になる"),
   ("Bash(rpo setup*)", "Bash(rpo create*)" | . as $r | select($d0 | index($r) | not) | "permissions.deny に \($r) が無い。rpo を sandbox の外に出したときに、Claude が ruleset を変えたりリポジトリを作ったりできる"),

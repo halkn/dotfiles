@@ -52,6 +52,7 @@
       "Read(~/repos/github.com/halkn/dotfiles/.config/gh/**)",
       "Read(~/.npmrc)",
       "Read(~/.config/pnpm/auth.ini)",
+      "Read(~/.local/state/mise/dotfiles-backups/**)",
       "Edit(~/.ssh/**)",
       "Edit(~/.gnupg/**)",
       "Edit(~/repos/github.com/halkn/dotfiles/.config/gh/**)",

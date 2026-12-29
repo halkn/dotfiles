@@ -60,6 +60,9 @@ done
 for p in '~/.claude' '~/.claude/projects/x' '/Users/x/.claude' '/home/x'; do
   bad 'セッションの transcript' "user '.sandbox.filesystem.allowRead += [\"$p\"]'"
 done
+backups='.permissions.deny -= ["Read(~/.local/state/mise/dotfiles-backups/**)"]'
+bad 'dotfiles-backups/**) が無い' "user '$backups'"
+ok "user '$backups | .sandbox.filesystem.allowRead -= [\"~/.local/state/mise\"]'"
 bad '確かめた書込先の一覧に無い' "user '.sandbox.filesystem.allowWrite += [\"~/.local/bin\"]'"
 bad 'temp のルート' "user '.permissions.additionalDirectories = [\"/private/tmp/claude-501\"]'"
 ok "user '.permissions.additionalDirectories = [\"/tmp/claude-501/x/scratchpad\"]'"
