@@ -2,11 +2,18 @@
 set -uo pipefail
 
 export NVIM_LOG_FILE=/dev/null
+# Test the installed kago.nvim, not a local clone.
+unset KAGO_DEV
 rc=0
 
 # The tests go first: starting the config installs the plugins, which emmylua_check
 # resolves `require` against, so a machine that has not fetched them yet still passes.
-nvim --headless -i NONE -c 'luafile .config/nvim/tests/run.lua' || rc=1
+# :runtime succeeds without a match, so a missing file has to fail first.
+# The tests save temporary files, whose undo files would go to the user's state directory.
+nvim --headless -i NONE \
+  -c 'set noundofile' \
+  -c 'lua if #vim.api.nvim_get_runtime_file("distro/tests/run.lua", false) == 0 then vim.cmd("1cquit") end' \
+  -c 'runtime distro/tests/run.lua' || rc=1
 vimruntime="$(nvim --clean --headless -c 'lua io.write(vim.env.VIMRUNTIME)' +q 2>/dev/null)" || exit 1
 VIMRUNTIME="$vimruntime" emmylua_check --warnings-as-errors .config/nvim || rc=1
 

@@ -67,8 +67,6 @@ done
 
 bad 'option の値は vim.o' "add .config/nvim/init.lua 'vim.opt.number = true'"
 bad 'option の値は vim.o' "add .config/nvim/init.lua 'vim.opt.number =' '  true'"
-bad 'names に無いファイルは置かない' "add .config/nvim/lua/plugins/x.lua 'return {}'"
-bad 'テストは test_<領域>.lua にする' "add .config/nvim/tests/x.lua 'return {}'"
 
 bad 'コードコメントは英語で書く' "add scripts/fmt '# 日本語'"
 bad '表示する文字列は日本語で書く' "add scripts/fmt 'echo \"not in japanese\"'"

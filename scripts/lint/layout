@@ -151,43 +151,12 @@ if rg -n '^\s*(vim\.)?opt(_local|_global)?\.\w+\s*=([^=]|$)' .config/nvim -g '*.
   report .config/nvim 'option の値は vim.o / vim.bo / vim.wo で代入し、vim.opt は :append などの list・map の操作だけに使う。vim.opt への代入は型注釈と合わない'
 fi
 grep -q '^\.config/nvim/plugin/' <<<"$files" &&
-  report .config/nvim/plugin '起動時の設定を置かない。読まれる順序がファイル名で決まり、init.lua に書けなくなる。lua/config/ か lua/plugins/ に置く'
-while IFS= read -r f; do
-  case ${f##*/} in
-    test_*.lua | helpers.lua | run.lua) ;;
-    *) report "$f" 'テストは test_<領域>.lua にする。tests/run.lua はこの名前だけを走らせる' ;;
-  esac
-done < <(grep '^\.config/nvim/tests/' <<<"$files")
-if rg -n '\bclient\.name\s*[=~]=|\[client\.name\]' .config/nvim/lua/config/lsp.lua >&2; then
-  report .config/nvim/lua/config/lsp.lua 'server 名で分岐しない。その server だけの設定は lsp/<name>.lua に置く'
-fi
-if rg -n --pcre2 '^(?!\s*--).*\b(on_attach|LspAttach)\b' .config/nvim/lsp >&2 ||
-  rg -n 'server_capabilities[\w.]*\s*=([^=]|$)' .config/nvim/lua >&2; then
-  report .config/nvim 'capability の変更は lsp/<name>.lua の on_init に置く。attach で変えると、どの client が先に attach するかで結果が変わる'
-fi
-if rg -n "^\s*'(javascript|typescript|tsx|jsx|jsdoc|ts_ls|tsgo|vtsls|denols|eslint|biome|oxlint)'" \
-  .config/nvim/lua/plugins/treesitter.lua .config/nvim/lua/config/lsp.lua >&2; then
-  report .config/nvim 'JavaScript の LSP と treesitter の parser を置かない。JavaScript はほとんど書かない'
-fi
+  report .config/nvim/plugin '起動時の設定を置かない。読まれる順序がファイル名で決まり、init.lua に書けなくなる。init.lua か kago.distro に置く'
 emmyrc=.config/nvim/.emmyrc.json
 jq -e '.workspace | (.workspaceRoots // [] | index("${workspaceFolder}/lua")) and (.library // [] | any(startswith("${workspaceFolder}")) | not)' "$emmyrc" >/dev/null ||
   report "$emmyrc" 'lua/ は workspace.library ではなく workspaceRoots に置く。library に入れると自分の設定が外部ライブラリとして扱われ、型エラーを見逃す'
 jq -e '.strict.requirePath == true and (.workspace.moduleMap // [] | length > 0)' "$emmyrc" >/dev/null ||
-  report "$emmyrc" "strict.requirePath と workspace.moduleMap で require の解決を lua/ からのパスに限る。既定ではパスの末尾が一致すれば解決され、require('atlas') が lua/plugins/atlas.lua に当たる"
-nvim_names() {
-  local list=$1 var=$2 dir=$3 names present name
-  names="$(awk -v start="local $var = {" '$0 == start { s = 1; next } s && /^\}/ { exit } s' ".config/nvim/$list" | grep -oE "'[^']+'" | tr -d "'" | sort)"
-  present="$(grep -E "^\.config/nvim/$dir/[^/]+\.lua$" <<<"$files" | sed -E 's|.*/([^/]+)\.lua$|\1|' | sort)"
-  [[ -n $names ]] || report ".config/nvim/$list" "$var の一覧を読み取れない（\`local $var = {\` の下に 1 行 1 つで並べる）"
-  while IFS= read -r name; do
-    [[ -n $name ]] && report ".config/nvim/$dir/$name.lua" "$list の $var に無いファイルは置かない（要るときは git の履歴から戻す）"
-  done < <(comm -13 <(printf '%s\n' "$names") <(printf '%s\n' "$present"))
-  while IFS= read -r name; do
-    [[ -n $name ]] && report ".config/nvim/$list" "$var の $name に $dir/$name.lua が無い。設定は 1 つにつき 1 ファイルで完結させる"
-  done < <(comm -23 <(printf '%s\n' "$names") <(printf '%s\n' "$present"))
-}
-nvim_names lua/config/lsp.lua servers lsp
-nvim_names lua/config/pack.lua names lua/plugins
+  report "$emmyrc" "strict.requirePath と workspace.moduleMap で require の解決を lua/ からのパスに限る。既定ではパスの末尾が一致すれば解決され、require('atlas') が kago.nvim の plugins/atlas.lua に当たる"
 
 code="$(grep -E '\.(sh|zsh|bash|lua|toml|ya?ml)$|^scripts/|^mise-tasks/|^\.config/git/hooks/' <<<"$files")"
 if [[ -n $code ]] && printf '%s\n' "$code" | xargs rg -n --pcre2 '^\s*(#(?!MISE)|--)\s?.*[\p{Hiragana}\p{Katakana}\p{Han}]' >&2; then

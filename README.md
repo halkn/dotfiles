@@ -91,15 +91,18 @@ Only `update` moves versions, and it does not pull, so run `sync` first.
 
 ### Neovim plugins
 
-Plugins are pinned in `.config/nvim/nvim-pack-lock.json`; commit it with every
-plugin change.
+Most of the setup, including the choice of plugins, comes from
+[kago.nvim](https://github.com/halkn/kago.nvim#distribution). Plugins are pinned
+in `.config/nvim/nvim-pack-lock.json`; commit it with every plugin change.
 
 | To | Run |
 | --- | --- |
 | update plugins | `:packupdate` |
 | follow a pulled lockfile | `:restart`, then `:packupdate ++lockfile` |
-| remove a plugin | delete its spec, `:restart`, then `:packdel ++all` |
+| remove a plugin | delete its spec in kago.nvim and update it, `:restart`, then `:packdel {name}` |
 | reinstall a plugin | `:packdel! {name}`, then `:restart` |
+| try a local kago.nvim | `KAGO_DEV=<clone> nvim` |
+| recover from a failed first install | `git restore .config/nvim/nvim-pack-lock.json`, then start Neovim again |
 
 For Azure DevOps reviews in Atlas, set `AZURE_DEVOPS_ORG_URL` to
 `https://dev.azure.com/<organization>` and sign in with `az login` before
