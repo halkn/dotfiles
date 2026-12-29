@@ -58,9 +58,10 @@ herdr には worktree を作らせず、消させない。squash merge したブ
 
 | | hw | Claude Code |
 | --- | --- | --- |
-| 用途 | 人が戻ってくる作業場（herdr の workspace） | セッションや subagent の一時的な隔離 |
+| 用途 | 人が自分で開く作業場（herdr の workspace） | Claude に頼んだ実装・PR のレビュー（`claude/open-worktree.sh` が herdr の workspace で開く）と、subagent の一時的な隔離 |
 | 場所 | `<clone>/.wt/<branch>` | `<clone>/.claude/worktrees/` |
-| 作る・消すのは | 人 | Claude Code |
+| 作るのは | 人 | Claude Code |
+| 消すのは | 人 | スクリプトで開いたものは人、それ以外は Claude Code |
 
 ## テスト
 

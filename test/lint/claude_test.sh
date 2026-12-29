@@ -68,6 +68,10 @@ bad 'temp のルート' "user '.permissions.additionalDirectories = [\"/private/
 ok "user '.permissions.additionalDirectories = [\"/tmp/claude-501/x/scratchpad\"]'"
 
 bad 'excludedCommands に git * を置かない' "user '.sandbox.excludedCommands += [\"git *\"]'"
+bad 'permissions.ask に Bash(~/.claude/open-worktree.sh --existing*) が無い' "user '.permissions.ask -= [\"Bash(~/.claude/open-worktree.sh --existing*)\"]'"
+bad 'excludedCommands に herdr * を置かない' "user '.sandbox.excludedCommands += [\"herdr *\"]'"
+bad 'allowUnixSockets に ~/.config/herdr/herdr.sock を置かない' "user '.sandbox.network.allowUnixSockets += [\"~/.config/herdr/herdr.sock\"]'"
+bad 'allowAllUnixSockets を true にしない' "user '.sandbox.network.allowAllUnixSockets = true'"
 bad 'allowedDomains に api.github.com を置かない' "user '.sandbox.network.allowedDomains += [\"api.github.com\"]'"
 ok "user '.sandbox.network.allowedDomains += [\"docs.pytest.org\"]'"
 for d in registry.npmjs.org npmjs.com registry.yarnpkg.com npm.jsr.io pypi.org files.pythonhosted.org \

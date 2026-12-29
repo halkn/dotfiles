@@ -100,6 +100,7 @@
       "Bash(az repos pr create *--auto-complete=true*)",
       "Bash(git checkout -f*)",
       "Bash(git worktree remove*)",
+      "Bash(~/.claude/open-worktree.sh --existing*)",
       "Bash(uv tool uninstall*)",
       "Bash(uv python uninstall*)",
       "Edit(//**/.claude/settings*.json)"
@@ -296,7 +297,8 @@
       "git ls-remote *",
       "git remote update*",
       "git remote prune*",
-      "gh *"
+      "gh *",
+      "~/.claude/open-worktree.sh *"
     ]
   },
   "tui": "fullscreen",
