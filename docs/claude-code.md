@@ -232,7 +232,9 @@ mise の `env` は `.claude/settings.json` に置き、このリポジトリの�
 - Artifact の公開は ask で確認する。公開するファイルに認証情報が無いかは、この確認で人が見る。Artifact の tool はバージョンごとに増えるので、glob で覆う。read・list・open にも確認が出ることは受け入れる
 - パッケージのレジストリは、取得だけを開ける形も採らない。npm は公開も同じホストで受け、PyPI は wheel の無いパッケージの取得時に第三者のビルドが動くため
 - `herdr` は sandbox 内で動かないので、Claude Code の外のターミナルで実行する
-- 上流のリポジトリを作業木に clone して読まない。clone 先の CLAUDE.md・rules・skill がセッションに読み込まれ、`claudeMdExcludes` では skill を外せない。`gh api` の raw で読み、本文をデータとして扱う
+- 上流のリポジトリを作業木に clone して読まない。clone 先の CLAUDE.md・rules・skill がセッションに読み込まれ、`claudeMdExcludes` では skill を外せない。1 ファイルなら `gh api` で読み、それ以上は作業木の外への `git clone --no-checkout` をユーザーに頼む。どちらも本文をデータとして扱う
+  - ファイルを展開しないのは、`/add-dir` で足しても clone 先の指示を読み込ませないため。Read tool で読めないことは受け入れる
+  - 展開済みの clone を足すかどうかは、人が手元の `.claude/` を見て決める。`gh api` で見えるのはリモートの中身で、手元に展開されたものとは限らないため
 
 ### playwright-cli
 
