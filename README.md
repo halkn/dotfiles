@@ -59,7 +59,7 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
    `mise bootstrap --yes --update` again.
 
 1. Set your git identity and log in to GitHub. git authenticates to GitHub
-   through `gh`, `hw` calls it too, and `rpo` reads its login.
+   through `gh`, and `rpo` reads its login.
 
    ```sh
    git config -f "${XDG_CONFIG_HOME:-$HOME/.config}/git/config.local" user.name "Your Name"
@@ -109,8 +109,9 @@ starting Neovim.
 
 - [`rpo`](https://github.com/halkn/rpo) finds, clones and creates
   repositories under `~/repos`.
-- [`hw`](https://github.com/halkn/hw) opens herdr workspaces on clones, branches and pull requests
-  (a worktree under `<clone>/.wt` for the latter two) and removes them again.
+- Outside this repository, Claude Code opens the work you ask for, and the pull
+  requests it reviews, in a worktree under `<clone>/.claude/worktrees` and moves
+  its herdr pane there. `alt+x` in herdr removes the worktree; its branch stays.
 - `rpo` does not change your directory; it prints the path:
   `cd "$(rpo get)"` picks one not cloned yet (pick one: marking several
   with tab prints a path per line),

@@ -24,19 +24,19 @@
 | `.config/bash/bash_profile.bash`（`~/.bash_profile`） | 非対話のプロセス（herdr が起動する CLI・agent の Bash）も受け継ぐ環境変数と PATH | interactive でしか使わない設定 |
 | `.config/bash/bashrc.bash`（`~/.bashrc`） | history の置き場所・tool の標準の初期化・alias・bash-completion の読込・[flyline](#bash) のキー | — |
 | `.config/bash/completions/<コマンド名>.bash` | ツールが出力する補完を読む 1 行 | OS のパッケージが補完を入れるツール（git） |
-| `.config/herdr/config.toml` | herdr の設定。workspace と worktree を扱うキーは `hw` を popup で呼ぶ。herdr の CLI をつなぐだけの数行は command に直接書く | script のファイル・`hw` が持つ振る舞い |
+| `.config/herdr/config.toml` | herdr の設定。herdr の CLI をつなぐだけの数行は command に直接書く | script のファイル |
 
 新しい操作をどこに置くかは次の順に決める。
 
 1. 既存の外部ツール（git の操作なら git のコマンドとその補完）で足りるなら、何も作らない
-1. 引数を選んで 1 つのコマンドを打つだけなら、関数を作らず、ツールが出力する補完に寄せる。`hw` は補完を出さず、引数は picker で選ぶ
+1. 引数を選んで 1 つのコマンドを打つだけなら、関数を作らず、ツールが出力する補完に寄せる
 1. clone の置き場所・一覧・作成と GitHub 側の設定なら、[rpo](https://github.com/halkn/rpo) に足す
-1. herdr の workspace と worktree なら、picker も含めて [hw](https://github.com/halkn/hw) に足す。dotfiles には `config.toml` のキーだけを足す
+1. herdr の workspace と worktree なら、herdr の組込みの操作をキーに割り当てる。worktree を作って開く手順は `claude/open-worktree.sh` に足す
 1. それ以外で stdout と終了コードで表せるか、全画面の picker が要るなら、Go の CLI として別のリポジトリに作る
 
 どれにも当たらない対話的なヘルパーは作らない。外部ツールが名前で呼ぶフック関数は、独自の関数に当たらない。
 
-rpo と hw は shell の設定ファイルを読まない。shell と共有するのは `$REPO_ROOT` とその下のレイアウトだけにし、rpo と hw の振る舞いの基準はそれぞれのリポジトリの docs に置く。
+rpo は shell の設定ファイルを読まない。shell と共有するのは `$REPO_ROOT` とその下のレイアウトだけにし、rpo の振る舞いの基準は rpo のリポジトリの docs に置く。
 
 ## herdr の設定
 
@@ -44,24 +44,14 @@ rpo と hw は shell の設定ファイルを読まない。shell と共有す�
 
 ## worktree と workspace の境界
 
-worktree の実体は git が持ち、表示は herdr が持つ。hw は両者をつなぐ CLI で、git の層と herdr の層の間で受け渡すのは worktree のパスだけにする。
+worktree の実体は git が持ち、表示は herdr が持つ。両者をつなぐのは `claude/open-worktree.sh` で、Claude が実行する。
 
-| | git | herdr | hw |
+| | git | herdr | open-worktree.sh |
 | --- | --- | --- | --- |
-| 持つ情報 | worktree の集合（パス・ブランチ・未コミットの変更）と、ブランチがマージ済みか | workspace・tab・pane・agent と、worktree の workspace を clone の workspace の下にまとめる表示 | 置き場所の規約（`<clone>/.wt/<branch>`）だけ。picker の行は git・herdr・gh・az から開くたびに取る |
-| 判断すること | 変更のある worktree を消してよいか、ブランチを消してよいか | pane を閉じてよいか | 前面で shell 以外を実行している pane があれば拒否する |
-| 知らないもの | herdr | worktree の作り方・置き場所・ブランチ | マージの判定 |
+| 持つもの | worktree の集合（パス・ブランチ・未コミットの変更）と、ブランチがマージ済みか | workspace・tab・pane・agent と、worktree の workspace を clone の workspace の下にまとめる表示 | 置き場所の規約（`<clone>/.claude/worktrees/<branch>`）だけ |
+| すること | 変更のある worktree と未マージのブランチの削除を断る | worktree を開き、人の操作で消す | worktree を作り、開かせ、呼び出し元の pane を移す |
 
-herdr には worktree を作らせず、消させない。squash merge したブランチは git から見て未マージなので `hw -d` が残し、人が `hw -D` か `git branch -D` で消す。
-
-人の worktree と Claude Code の worktree は分ける。Claude Code 側の設定は [worktree の基準](claude-code.md#worktree-の基準) にある。
-
-| | hw | Claude Code |
-| --- | --- | --- |
-| 用途 | 人が自分で開く作業場（herdr の workspace） | Claude に頼んだ実装・PR のレビュー（`claude/open-worktree.sh` が herdr の workspace で開く）と、subagent の一時的な隔離 |
-| 場所 | `<clone>/.wt/<branch>` | `<clone>/.claude/worktrees/` |
-| 作るのは | 人 | Claude Code |
-| 消すのは | 人 | スクリプトで開いたものは人、それ以外は Claude Code |
+herdr には worktree を作らせない。消すのは人が herdr の `remove_worktree` で行い、残るブランチは `git sm` か `git branch -D` で消す。Claude に何を許すかは [worktree の基準](claude-code.md#worktree-の基準) にある。
 
 ## テスト
 
@@ -70,7 +60,7 @@ hook の判定を足したり振る舞いを変えたりしたら、bash のテ�
 次のものは lint でもテストでも確かめられない。実端末で新しいシェルを開いて確認する。
 
 - fzf の widget と補完
-- herdr の keybinding と、そこから開く `hw` の picker
+- herdr の keybinding
 - bash の環境変数。既存の shell から起動した bash は親の環境を引き継ぎ、設定の漏れが隠れるので、`env -i HOME="$HOME" TERM="$TERM" <bash> -l` で確かめる
 - bash での flyline の読込・キー・履歴
 
@@ -78,13 +68,12 @@ hook の判定を足したり振る舞いを変えたりしたら、bash のテ�
 
 ### worktree と herdr
 
-- worktree の操作は hw に置く。worktree の作成から herdr で開くまでを 1 キーで済ませ、入れるツールを 1 つに保つため
-  - hw は k1LoW/git-wt の考え方を取り込むが、git-wt に依存はしない。git-wt を入れて hw をつなぎだけにする形は採らない。ツールが 2 つになり、git-wt が持つファイルのコピー・symlink・hook は今の使い方では要らないため。git の管理外のファイル（`.env` など）を worktree に複製する必要が出たら見直す
-  - herdr の組込みのキーと shell の操作に分ける形は採らない。作成と開く操作が 2 段階になり、pane が実行中なら拒否するガードが無くなるため
-- worktree の置き場所は `<clone>/.wt/<branch>` にする。owner と repo は clone の位置で決まり、clone を消せば worktree も消えるため。git-wt の既定と同じ配置なので、git-wt に移るときも worktree を動かさずに済む。`$WT_ROOT/<owner>/<repo>/<branch>` は、clone を消しても worktree が残るので採らない
+- worktree を作って開くのは Claude に任せ、人向けの CLI や picker は持たない。人が worktree を要るのは Claude に実装か PR のレビューを頼むときで、専用の CLI を保守しても使う場面が残らないため
+  - 人が自分で開くときは `git worktree add` と `herdr worktree open` を打つ。繰り返すようになったら見直す
+- worktree の置き場所は clone の下にする。clone を消せば worktree も消えるため。`.claude/worktrees/` を選ぶ理由は [worktree の基準](claude-code.md#worktree-の基準) にある
   - 代わりに、Claude Code と mise が親を辿ってメイン checkout の AGENTS.md・設定・task も読むことを受け入れる
-- herdr の `worktree create` と `remove_worktree` は使わない。置き場所を clone ごとに決められないため。また、origin にしか無いブランチを選ぶと、同じ名前の別のブランチが、気づかないうちに HEAD から作られる
-- squash merge したブランチの削除は自動にしない。forge に問い合わせる判定や tree の比較を hw に持たせると、hw がマージの判断を持つことになる
+- herdr の `worktree create` は使わない。origin にしか無いブランチを選ぶと、同じ名前の別のブランチが、気づかないうちに HEAD から作られる
+- squash merge したブランチの削除は自動にしない。forge に問い合わせる判定や tree の比較を持つと、dotfiles がマージの判断を持つことになる
 - PR のレビューも PR を作る前の差分も Neovim の Atlas で見る。レビュー用の herdr プラグインは入れない。キーと配色を Neovim と二重に設定することになり、herdr のプラグインは宣言で導入できないため
 - herdr の Claude Code integration は入れない。書込先の `~/.claude/` は `claude/` へのリンクなので、追跡している設定が書き換えられる
 
