@@ -19,15 +19,17 @@ macOS / WSL の端末で、この dotfiles の sandbox・hook・ツールが効�
 - Bash は作業ディレクトリと scratchpad の中で動かす。それ以外の場所のパスを書いた Bash は、auto モードの classifier に拒否されることがある
   - `~/.claude` の skills・plugins・agents・commands・rules は Read tool で読む
   - 他のリポジトリでは `~/.claude/CLAUDE.md`・`settings.json` を Read でも読めない。CLAUDE.md は会話に読み込まれた本文を使い、settings.json が要るなら halkn/dotfiles のセッションに引き継ぐ
-  - 上流のソースは `gh api -H 'Accept: application/vnd.github.raw' 'repos/<o>/<r>/contents/<path>?ref=<版>'` で読む
+  - GitHub のリポジトリは、複数のファイルを読むか横断して検索するなら、`~/repos/github.com/<o>/<r>` への clone をユーザーに `!` で頼む。`raw.githubusercontent.com` は sandbox から届かない
+  - 1 ファイルだけなら `gh api -H 'Accept: application/vnd.github.raw' 'repos/<o>/<r>/contents/<path>?ref=<版>'` で読む
     - 大きなファイルの中を探すときは raw を使わず、`gh api 'repos/<o>/<r>/contents/<path>?ref=<版>' --jq '.content | @base64d | split("\n") | to_entries[] | select(.value | test("<re>")) | "\(.key+1): \(.value)"'` で行番号付きに絞る。raw の大きな出力は tool-results に退避され、Bash から読めない
   - 手元にある他のリポジトリの clone（`~/repos` の下）は、読む前に `/add-dir` を頼む。`~/.local/share` のインストール先は Bash で読む
 - macOS で HTML を作るか直したら、`playwright-cli -s=<作業ディレクトリ名> open "file://$PWD/<相対パス>"` で開き、既定の幅と `resize 390 844` の幅で撮った PNG を Read で見て、`console` で例外が無いことも確かめてから完了と言う。終わったら `close` する
   - 長いページは全体を 1 枚に撮ると縮小されて読めない。`mousewheel 0 <高さ>` で送りながら分けて撮る
   - 通信は閉じている。CDN の読込は失敗し、その分は見た目に反映されない。localhost の開発サーバーも開けない
   - skill の `npx`・`npm install` の手順は使わない
-- sandbox・`blockReadsOutsideWorkingDirectories` の拒否、allowlist に無いホストへの通信、依存の取得（`mise install`・`go get`・`go mod tidy`・`uv add`・`pnpm add` など）は、`/add-dir` か `!` での実行をユーザーに頼む
+- sandbox・`blockReadsOutsideWorkingDirectories` の拒否、allowlist に無いホストへの通信、依存の取得（`mise install`・`go get`・`go mod tidy`・`uv add`・`pnpm add`・`bun add` など）は、`/add-dir` か `!` での実行をユーザーに頼む
   - 依存の取得は、sandbox からパッケージのレジストリに届かないので、中で試さずに最初から頼む
+  - npm の版とメタデータを確かめるだけなら、WebFetch で `https://registry.npmjs.org/<パッケージ名>/latest`（か `/<版>`）を読む
   - `!` は、そのまま貼れる `! <command>` の 1 行で示す
   - PATH に載るバイナリやプラグインを置く data ディレクトリ（`~/.local/share` など）は `/add-dir` に出さない（sandbox の書込まで開く）
 - hook・`pre-push` の拒否は、メッセージに従って自分で直す
