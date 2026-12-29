@@ -19,7 +19,7 @@ macOS / WSL の端末で、この dotfiles の sandbox・hook・ツールが効�
 - Bash は作業ディレクトリと scratchpad の中で動かす。それ以外の場所のパスを書いた Bash は、auto モードの classifier に拒否されることがある
   - `~/.claude` の skills・plugins・agents・commands・rules は Read tool で読む
   - 他のリポジトリでは `~/.claude/CLAUDE.md`・`settings.json` を Read でも読めない。CLAUDE.md は会話に読み込まれた本文を使い、settings.json が要るなら halkn/dotfiles のセッションに引き継ぐ
-  - GitHub のリポジトリは、複数のファイルを読むか横断して検索するなら、`! git clone --no-checkout https://github.com/<o>/<r>.git ~/repos/github.com/<o>/<r>` と、その clone の `/add-dir` をまとめてユーザーに頼む。`raw.githubusercontent.com` は sandbox から届かない
+  - GitHub のリポジトリは、複数のファイルを読むか横断して検索するなら、`! git clone --no-checkout https://github.com/<o>/<r>.git ~/repos/github.com/<o>/<r>` と、その clone の `/add-dir` をまとめてユーザーに頼む。clone 先が既にあって失敗したら、`/add-dir` の前に知らせてもらう。`raw.githubusercontent.com` は sandbox から届かない
     - 調べる対象の版をタグか SHA で指定し、`git -C <clone> grep -n <re> <版>` と `git -C <clone> show <版>:<path>` で読む。版が無ければ `! git -C <clone> fetch --tags` を頼む。ブランチの最新を読むなら、fetch を頼んでから `origin/<branch>` を指定する。ローカルのブランチは clone した時点のまま進まない
     - 展開済みの clone を `/add-dir` で足すと、その中の skill・command・agent がセッションに読み込まれる。頼むときに必ずそう伝え、手元の `.claude/`（サブディレクトリも含む）を見てから足してもらう
   - 1 ファイルだけなら `gh api -H 'Accept: application/vnd.github.raw' 'repos/<o>/<r>/contents/<path>?ref=<版>'` で読む
@@ -31,7 +31,7 @@ macOS / WSL の端末で、この dotfiles の sandbox・hook・ツールが効�
   - skill の `npx`・`npm install` の手順は使わない
 - sandbox・`blockReadsOutsideWorkingDirectories` の拒否、allowlist に無いホストへの通信、依存の取得（`mise install`・`go get`・`go mod tidy`・`uv add`・`pnpm add`・`bun add` など）は、`/add-dir` か `!` での実行をユーザーに頼む
   - 依存の取得は、sandbox からパッケージのレジストリに届かないので、中で試さずに最初から頼む
-  - npm パッケージの版とメタデータを確かめるだけなら、WebFetch で `https://registry.npmjs.org/<パッケージ名>/latest`（か `/<版>`）を読む。社内 feed のパッケージだと内部の名前が外に出るので、広く知られた公開パッケージか、lockfile などで公開レジストリから入れていると確かめたものに限る
+  - npm パッケージの版とメタデータを確かめるだけなら、WebFetch で `https://registry.npmjs.org/<パッケージ名>/latest`（か `/<版>`）を読む。社内 feed のパッケージだと内部の名前が外に出るので、広く知られた公開パッケージに限る
   - `!` は、そのまま貼れる `! <command>` の 1 行で示す
   - PATH に載るバイナリやプラグインを置く data ディレクトリ（`~/.local/share` など）は `/add-dir` に出さない（sandbox の書込まで開く）
 - hook・`pre-push` の拒否は、メッセージに従って自分で直す
