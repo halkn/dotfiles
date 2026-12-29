@@ -12,7 +12,7 @@ deny() {
 }
 
 deny_path() {
-  deny "Azure/Snowflake/GitHub/npm の認証情報（~/.azure・~/.snowflake・~/.snowsql・~/.config/gh・~/.config/snowflake・.npmrc・~/.config/pnpm/auth.ini）への参照は禁止です。認証は az / snowflake / gh CLI 経由で行い、レジストリの認証が要る pnpm の操作はユーザーに ! で頼んでください。"
+  deny "Azure/Snowflake/GitHub/npm の認証情報（~/.azure・~/.snowflake・~/.snowsql・~/.config/gh・~/.config/snowflake・.npmrc・~/.config/pnpm/auth.ini）と、それを含みうる mise の退避先（~/.local/state/mise/dotfiles-backups）への参照は禁止です。認証は az / snowflake / gh CLI 経由で行い、レジストリの認証が要る pnpm の操作はユーザーに ! で頼んでください。"
 }
 
 # Matched in-process: `printf | grep -q` under pipefail reads an early match on a long
@@ -23,7 +23,7 @@ env_re='\$\{?(AZURE|SNOWFLAKE|SNOWSQL|GH|GITHUB|NPM|NODE_AUTH)_'
 dot_re='/\./'
 lead_dot_re='^((.*[[:space:]<>|;&=(])?)\./(.*)$'
 word_start='(^|[^[:alnum:]_])'
-path_re="$word_start"'(\.(azure|snowflake|snowsql|npmrc)|\.config/(gh|snowflake|pnpm/auth\.ini))(/|[[:space:];|&<>)]|$)'
+path_re="$word_start"'(\.(azure|snowflake|snowsql|npmrc)|\.config/(gh|snowflake|pnpm/auth\.ini)|mise/dotfiles-backups)(/|[[:space:];|&<>)]|$)'
 cd_config_re="$word_start"'(cd|pushd)[[:space:]]+([^;&|]*/)?\.config/?[[:space:];&|)].*[^[:alnum:]_.-](gh|snowflake|pnpm/auth\.ini)(/|[[:space:];|&<>)]|$)'
 
 # sandbox.credentials.envVars `mode: "deny"` is the primary guard, but excludedCommands

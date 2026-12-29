@@ -49,8 +49,9 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
    If a target like `~/.config/git` or Ubuntu's stock `~/.bashrc` already exists
    as a real file or directory, it stops and lists them. Add
    `--force-dotfiles` to link over them; the originals move to
-   `~/.local/state/mise/dotfiles-backups/`. Claude Code's sandbox can read that
-   directory, so check them for credentials and delete them or move them out.
+   `~/.local/state/mise/dotfiles-backups/`. Check them for credentials and
+   delete them or move them out: Claude Code is denied from reading that
+   directory, but other programs are not.
 
    Until `gh auth login` below, mise calls the GitHub API anonymously, and one
    bootstrap uses about half of the hourly limit. If a rerun hits the limit,
