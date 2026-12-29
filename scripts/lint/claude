@@ -75,10 +75,13 @@ def paths: . // [] | map(if . == "/" then . else rtrimstr("/") end);
   ([.. | strings | select(test("repos/github\\.com/halkn/dotfiles"))] | .[] | select(test("/\\.config(/gh/\\*\\*\\))?$") | not) | "clone 先の絶対パスを書いている: \(.)。このリポジトリのファイルの rule は .claude/settings.json に相対パスで書く（例外は .config/gh と allowRead の .config）")
 ] | .[]'
 common_rules='
+def host: sub(":[0-9*]+$"; "") | sub("\\.$"; "") | ascii_downcase;
 [
   (.permissions.deny // [] | .[] | select(test("^Read\\((?!~/)")) | "\(.): Read deny は ~/ を起点に書く。相対パスと **/ は /add-dir で足したディレクトリと allowRead の下を覆わない。/ 1 つは設定ファイルの場所が起点になる。//**/ は、Linux / WSL の sandbox が最初のディレクトリ名より前の wildcard を扱わないので何も塞がず、// でホームの外を足すと WSL では /mnt の走査が Windows のドライブ全体に及ぶ"),
   (.sandbox.excludedCommands // [] | .[] | select(test("^(gh \\*|git (push|fetch|clone|ls-remote|remote (update|prune))( ?\\*)?)$") | not) | "sandbox.excludedCommands に \(.) を置かない。除外したコマンドには読取・送信先の制限も credentials も効かないので、sandbox 内で動かない gh と、git のネットワークや認証を使うサブコマンドだけにする。git を丸ごと除外すると -c・alias・hook で任意のコマンドが外で動き、git pull・submodule は作業ツリーを書き換える。az は送信先の制限を迂回し、mise は task を外で動かす。rpo は GitHub API に届き、setup / create を止めるのが deny の素直な形だけになる。条件に当てはまるものを足すなら、この検査の一覧と block-piped-excluded.sh の列挙も直す"),
-  (.sandbox.network.allowedDomains // [] | .[] | select(test("(^|\\.)github\\.com$|^\\*(\\.com)?$")) | "sandbox.network.allowedDomains に \(.) を置かない。rpo が GitHub API に届き、setup / create を止めるのが deny の素直な形だけになる"),
+  (.sandbox.network.allowedDomains // [] | .[] | select(host | test("(^|\\.)github\\.com$|^\\*(\\.com)?$")) | "sandbox.network.allowedDomains に \(.) を置かない。rpo が GitHub API に届き、setup / create を止めるのが deny の素直な形だけになる"),
+  (.sandbox.network.allowedDomains // [] | .[] | select(host | test("(^|\\.)(npmjs\\.(org|com)|yarnpkg\\.com|jsr\\.io|pypi\\.org|pythonhosted\\.org|proxy\\.golang\\.org)$|^\\*\\.(org|io|golang\\.org)$")) | "sandbox.network.allowedDomains に \(.) を置かない。sandbox から ~/.azure を読めるので、第三者のパッケージは人が見てから取得する。依存の取得はユーザーに ! で頼む"),
+  (.sandbox.network.allowedDomains // [] | .[] | select(host | test("(^|\\.)githubusercontent\\.com$")) | "sandbox.network.allowedDomains に \(.) を置かない。誰のリポジトリのコードでも、取得と実行を 1 コマンドでつなげられ、sandbox から ~/.azure を読める。リポジトリは gh api で読むか、clone をユーザーに ! で頼む"),
   (select(.sandbox.network.allowLocalBinding == true) | "sandbox.network.allowLocalBinding を true にしない。localhost の全ポートに届き、認証の無いサービスを通して sandbox の外で動ける"),
   (.env // {} | keys[] as $k | {
     "__MISE_REQUIRE_EXPLICIT_TRUST": "内部向けで予告なく変わる",

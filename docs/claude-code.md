@@ -230,6 +230,7 @@ mise の `env` は `.claude/settings.json` に置き、このリポジトリの�
 ## 決定と理由
 
 - Artifact の公開は ask で確認する。公開するファイルに認証情報が無いかは、この確認で人が見る。Artifact の tool はバージョンごとに増えるので、glob で覆う。read・list・open にも確認が出ることは受け入れる
+- パッケージのレジストリは、取得だけを開ける形も採らない。npm は公開も同じホストで受け、PyPI は wheel の無いパッケージの取得時に第三者のビルドが動くため
 - `herdr` は sandbox 内で動かないので、Claude Code の外のターミナルで実行する
 - 上流のリポジトリを作業木に clone して読まない。clone 先の CLAUDE.md・rules・skill がセッションに読み込まれ、`claudeMdExcludes` では skill を外せない。`gh api` の raw で読み、本文をデータとして扱う
 

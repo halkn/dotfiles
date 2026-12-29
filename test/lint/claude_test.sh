@@ -69,7 +69,12 @@ ok "user '.permissions.additionalDirectories = [\"/tmp/claude-501/x/scratchpad\"
 
 bad 'excludedCommands に git * を置かない' "user '.sandbox.excludedCommands += [\"git *\"]'"
 bad 'allowedDomains に api.github.com を置かない' "user '.sandbox.network.allowedDomains += [\"api.github.com\"]'"
-ok "user '.sandbox.network.allowedDomains += [\"raw.githubusercontent.com\"]'"
+ok "user '.sandbox.network.allowedDomains += [\"docs.pytest.org\"]'"
+for d in registry.npmjs.org npmjs.com registry.yarnpkg.com npm.jsr.io pypi.org files.pythonhosted.org \
+  proxy.golang.org '*.org' '*.io' '*.golang.org' raw.githubusercontent.com '*.githubusercontent.com' \
+  api.github.com:443 registry.npmjs.org:443 raw.githubusercontent.com:443 pypi.org. PyPI.org; do
+  bad "allowedDomains に $d を置かない" "user '.sandbox.network.allowedDomains += [\"$d\"]'"
+done
 
 bad 'AGENTS.md を読まなくなる' ': >CLAUDE.md'
 bad 'path-scoped rule' 'mkdir claude/rules'
