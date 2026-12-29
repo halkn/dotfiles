@@ -101,7 +101,7 @@ if grep -nE '^[[:space:]]*(function[[:space:]]|[A-Za-z0-9_:-]+[[:space:]]*\(\)|(
 fi
 bash_files="$(grep -E '^\.config/bash/[^/]+\.bash$' <<<"$files")"
 if xargs grep -nE '^[[:space:]]*(function[[:space:]]|[A-Za-z0-9_:-]+[[:space:]]*\(\))|^([^#]*[;&|])?[[:space:]]*(complete|bind)[[:space:]]' <<<"$bash_files" >&2; then
-  report .config/bash '独自の関数・補完の定義・readline の keybind を置かない。補完はツールが出力するものを completions/ で読み、操作が要るなら別のリポジトリの CLI（hw・rpo など）に作る'
+  report .config/bash '独自の関数・補完の定義・readline の keybind を置かない。補完はツールが出力するものを completions/ で読み、操作が要るなら別のリポジトリの CLI（rpo など）に作る'
 fi
 if xargs grep -nE '^[^#]*\.local(["'\''[:space:];)]|$)' <<<"$bash_files" >&2; then
   report .config/bash 'マシン固有の上書きファイル（*.local）を読まない。環境変数と PATH を置く場所は bash_profile.bash だけにする'
@@ -121,9 +121,7 @@ while IFS= read -r f; do
 done < <(grep '^\.config/bash/completions/' <<<"$files")
 
 grep -q '^\[worktrees\]' "$herdr" &&
-  report "$herdr" '[worktrees] を置かない。worktree は hw が <clone>/.wt に作り、herdr は開くだけにする'
-grep -qF 'WT_ROOT' .config/bash/bash_profile.bash &&
-  report .config/bash/bash_profile.bash 'WT_ROOT を置かない。worktree の置き場所は hw が決める（<clone>/.wt）'
+  report "$herdr" '[worktrees] を置かない。worktree は claude/open-worktree.sh が <clone>/.claude/worktrees に作り、herdr は開くのと消すのだけにする'
 
 global=.config/mise/config.toml
 grep -Eq '^lockfile[[:space:]]*=[[:space:]]*false' "$global" &&

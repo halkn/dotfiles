@@ -119,7 +119,6 @@ Azure DevOps の PR コメントには `allow` の例外が届かない。書き
 | `claude/` | Claude Code が読み込む・実行する。自己改変には人の確認を挟む。`.claude/settings*.json` も同じ理由で ask に置く |
 | `.config/git` | 書き換えた直後の `git push` で hook が sandbox の外で動き、人がレビューする間が無い |
 | `.config/herdr/plugins` | gitignore されていて `git status` に出ず、設定もコマンドを持ちうる |
-| `.wt`（hw の worktree） | gitignore されていて、中の hook は人がそこで Claude を起動したときに sandbox の外で動く |
 
 塞いだパスを変える git の操作は sandbox 内で途中まで進んで失敗し、作業ツリーが新旧混在になる。そのため、`block-prompting-shapes.sh` が `git switch` / `checkout` / `merge` / `restore` を実行前に止める。見るのは、作業中のリポジトリが `.claude/settings.json` に宣言した `denyWrite` だけにする。判定できない形は実行させ、sandbox の失敗に任せる。
 
@@ -133,7 +132,7 @@ Azure DevOps の PR コメントには `allow` の例外が届かない。書き
 
 mise の `env` は `.claude/settings.json` に置き、このリポジトリのセッションだけに効かせる。他のリポジトリでは、人が端末で trust した `mise.toml` の task だけを Claude に動かさせる。`claude/settings.json` で trust のパスを広げると、人が中身を見ていない clone まで trust されるため。
 
-- 暗黙の trust の記録を `MISE_PARANOID=config` で止め、メイン checkout のパスを `MISE_TRUSTED_CONFIG_PATHS` で trust する。新しい worktree で mise が trust を記録しようとして失敗するのを避けるため。メイン checkout の下の `.wt/` と `.claude/worktrees/` も trust に含まれる
+- 暗黙の trust の記録を `MISE_PARANOID=config` で止め、メイン checkout のパスを `MISE_TRUSTED_CONFIG_PATHS` で trust する。新しい worktree で mise が trust を記録しようとして失敗するのを避けるため。メイン checkout の下の `.claude/worktrees/` も trust に含まれる
 - PATH に直接効くキャッシュ（`bin_paths`）は、`MISE_CACHE_DIR` で作業ディレクトリの中に分ける。共通のディレクトリに置くと、他のリポジトリのセッションから差し替えられる。`MISE_CACHE_DIR` は相対パスなので、mise はルートから実行する
 - `mise mcp` は採らない。task が sandbox の外で動くため
 
@@ -202,7 +201,7 @@ mise の `env` は `.claude/settings.json` に置き、このリポジトリの�
 
 ## worktree の基準
 
-人の worktree（hw の `.wt/`）との分担は [shell.md](shell.md#worktree-と-workspace-の境界) にある。メイン checkout の Claude に人の worktree を編集させない。
+git・herdr との分担は [shell.md](shell.md#worktree-と-workspace-の境界) にある。人が `.claude/worktrees/` の外に作った worktree は、`open-worktree.sh` が開くのを断る。書込は塞がない。置き場所が決まっておらず、`denyWrite` に書けないため。
 
 - 実装と PR のレビューは、`claude/open-worktree.sh` で作った worktree で行わせる。例外はこのリポジトリで、`~` からのリンクがメイン checkout を指すので、そこで直接作業する
 - Claude に herdr を直接操作させない。ソケットか `herdr` コマンドを開けると、`herdr pane run` で任意のコマンドが sandbox の外で動く。開けるのは、ブランチ名しか受け取らず、呼び出し元の pane しか動かさないスクリプト 1 つだけにする

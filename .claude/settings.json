@@ -37,8 +37,7 @@
       "Bash(mise bootstrap * --force-dotfiles*)",
       "Edit(/claude/**)",
       "Edit(/.config/git/**)",
-      "Edit(/.config/herdr/plugins/**)",
-      "Edit(/.wt/**)"
+      "Edit(/.config/herdr/plugins/**)"
     ]
   },
   "sandbox": {
@@ -46,8 +45,7 @@
       "denyWrite": [
         "./claude",
         "./.config/git",
-        "./.config/herdr/plugins",
-        "./.wt"
+        "./.config/herdr/plugins"
       ]
     }
   }

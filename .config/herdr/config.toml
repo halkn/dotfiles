@@ -41,6 +41,7 @@ previous_agent = "prefix+comma"
 next_agent = "prefix+period"
 clear_pane = "prefix+shift+k"
 new_worktree = ""
+remove_worktree = "alt+x"
 # j/k move the sidebar cursor here, and navigate mode does not tell shift+j from j (herdr 0.9.5), so
 # panes stay on alt+j / alt+k.
 navigate_workspace_up = ["k", "up"]
@@ -52,38 +53,6 @@ navigate_pane_down = ""
 key = "alt+plus"
 type = "shell"
 command = "herdr pane split --direction right --ratio 0.3 --focus"
-
-[[keys.command]]
-key = "alt+x"
-type = "popup"
-command = "hw -d"
-description = "remove worktrees / close workspaces"
-width = "90%"
-height = "90%"
-
-[[keys.command]]
-key = "alt+n"
-type = "popup"
-command = "hw --repo"
-description = "open a workspace on a repository"
-width = "90%"
-height = "90%"
-
-[[keys.command]]
-key = "alt+g"
-type = "popup"
-command = "hw"
-description = "open the worktree of a branch"
-width = "90%"
-height = "90%"
-
-[[keys.command]]
-key = "alt+p"
-type = "popup"
-command = "hw --pr"
-description = "open the worktree of a pull request"
-width = "90%"
-height = "90%"
 
 [[keys.command]]
 key = "alt+t"
