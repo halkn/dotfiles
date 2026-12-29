@@ -119,6 +119,26 @@ expect 0 'git status | head'
 expect 0 'git log --oneline | head -5'
 expect 0 'echo high | cat'
 
+own='~/.claude/open-worktree.sh'
+expect 0 "$own feat/x"
+expect 0 "$own --existing feat/x-1.2"
+expect 0 "$own feat/x 2>&1"
+expect 0 "rg '$own' docs"
+# An assignment in front reaches the script, and it runs outside the sandbox.
+expect 2 "PATH=/repo/bin:\$PATH $own feat/x"
+expect 2 "env HERDR_ENV=1 $own feat/x"
+expect 2 "cd /x && $own feat/x"
+expect 2 "$own feat/x; true"
+expect 2 "$own feat/x > out"
+expect 2 "$own \$(cat name)"
+expect 2 "$own \$BRANCH"
+expect 2 "bash $own feat/x"
+# The ask rule for --existing sees only this spelling.
+expect 2 "$own \"--existing\" feat/x"
+expect 2 "$own --exist''ing feat/x"
+expect 2 "$own \\--existing feat/x"
+expect 2 "$own  --existing feat/x"
+
 settings="$hooks/../settings.json"
 entries=0
 while IFS= read -r entry; do

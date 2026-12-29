@@ -204,9 +204,14 @@ mise の `env` は `.claude/settings.json` に置き、このリポジトリの�
 
 人の worktree（hw の `.wt/`）との分担は [shell.md](shell.md#worktree-と-workspace-の境界) にある。メイン checkout の Claude に人の worktree を編集させない。
 
+- 実装と PR のレビューは、`claude/open-worktree.sh` で作った worktree で行わせる。例外はこのリポジトリで、`~` からのリンクがメイン checkout を指すので、そこで直接作業する
+- Claude に herdr を直接操作させない。ソケットか `herdr` コマンドを開けると、`herdr pane run` で任意のコマンドが sandbox の外で動く。開けるのは、ブランチ名しか受け取らず、呼び出し元の pane しか動かさないスクリプト 1 つだけにする
+- 確認なしで開くのは、リモートの既定ブランチから作る新しいブランチだけにする。未マージの内容を開く `--existing` は ask に置き、ブランチ名を人に見せる
+- 置き場所は `.claude/worktrees/` にする。それ以外の場所には、`EnterWorktree` が入るたびに確認を出す
+- worktree へ移すのを hook で強制しない。調査や、人がメイン checkout での作業を指示した場合と区別できないため
 - gitignore されたファイルを複製する `.worktreeinclude` は、他のリポジトリでも使わない
 - worktree で走る agent に settings・hook を変える作業を任せない。`denyWrite` が指すのは本体の `claude/` だけで、worktree 内の複製は守られない
-- worktree は Claude Code 自身の機能で作る。sandbox は作業ディレクトリの下の `.zshrc` への書込を拒否するので、Bash から worktree を作ると checkout で失敗する
+- 上のスクリプトを使わない場面（subagent など）の worktree は、Claude Code 自身の機能で作る。sandbox は作業ディレクトリの下の `.zshrc` への書込を拒否するので、Bash から worktree を作ると checkout で失敗する
 
 ## 一時ファイルと確認
 

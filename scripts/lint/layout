@@ -60,7 +60,10 @@ while IFS= read -r f; do
   }
   area=${BASH_REMATCH[1]} name=${BASH_REMATCH[2]}
   case $area in
-    claude) target="claude/hooks/$name.sh" ;;
+    claude)
+      target="claude/hooks/$name.sh"
+      [[ $name != open-worktree ]] || target=claude/open-worktree.sh
+      ;;
     git) target=".config/git/hooks/$name" ;;
     lint) target="scripts/lint/$name" ;;
     *) target= ;;
@@ -73,7 +76,7 @@ while IFS= read -r f; do
 done <<<"$files"
 while IFS= read -r f; do
   case $f in
-    claude/hooks/*.sh) want="test/claude/$(basename "$f" .sh)_test.sh" ;;
+    claude/hooks/*.sh | claude/open-worktree.sh) want="test/claude/$(basename "$f" .sh)_test.sh" ;;
     .config/git/hooks/*) want="test/git/$(basename "$f")_test.sh" ;;
     scripts/lint/claude | scripts/lint/config | scripts/lint/layout) want="test/lint/${f##*/}_test.sh" ;;
     *) continue ;;

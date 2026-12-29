@@ -29,6 +29,25 @@ git_opts="(^|[^[:alnum:]_-])git(${s}-[^[:space:]]+(${s}[^-[:space:]][^[:space:]]
 compound=$'\n|\\||&|;|\\$\\(|`|[<>]'
 clone_path="(^|[^[:alnum:]_-])git${s}clone(${s}[^[:space:]]+)*${s}(/|~|([^[:space:]]*/)?[.][.](/|[[:space:]]|$))"
 
+# Unlike git and gh, the script has a closed set of arguments, so only its exact form passes. The
+# filter above turns `2>&1` into `2`.
+own='~/\.claude/open-worktree\.sh'
+own_bare="^ *${own}( --existing)? [[:alnum:]_][[:alnum:]._/@+#-]*( 2)? *$"
+if [[ "$command" =~ $own ]] && ! [[ "$command" =~ $own_bare ]]; then
+  cat >&2 <<'MSG'
+~/.claude/open-worktree.sh を、決まった形以外で実行しようとしています。
+
+sandbox の外で動くので、前置き（`VAR=…`・`cd`・`bash` など）・連結・リダイレクト・引用符・変数を付けず、
+次のどちらかの形で単体で実行してください（`2>&1` は使えます）。
+
+  ~/.claude/open-worktree.sh <新しいブランチ名>
+  ~/.claude/open-worktree.sh --existing <今あるブランチ名>
+
+実行せず引数として書いただけなら、パスを引用符で囲めば通ります。
+MSG
+  exit 2
+fi
+
 # Matched in-process: `printf | grep -q` under pipefail reads an early match on a long
 # command as no match, since grep exits and printf dies of SIGPIPE.
 if [[ "$command" =~ $git_opts ]] || [[ "$command" =~ $clone_path ]] ||

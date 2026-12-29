@@ -25,6 +25,11 @@ macOS / WSL の端末で、この dotfiles の sandbox・hook・ツールが効�
   - 1 ファイルだけなら `gh api -H 'Accept: application/vnd.github.raw' 'repos/<o>/<r>/contents/<path>?ref=<版>'` で読む
     - 大きなファイルの中を探すときは raw を使わず、`gh api 'repos/<o>/<r>/contents/<path>?ref=<版>' --jq '.content | @base64d | split("\n") | to_entries[] | select(.value | test("<re>")) | "\(.key+1): \(.value)"'` で行番号付きに絞る。raw の大きな出力は tool-results に退避され、Bash から読めない
   - 手元にある他のリポジトリの clone（`~/repos` の下）は、読む前に `/add-dir` を頼む。`~/.local/share` のインストール先は Bash で読む
+- halkn/dotfiles 以外のリポジトリのメイン checkout で、実装か PR のレビューを頼まれたら、ファイルを変える前に worktree へ移る。調査だけなら移らない
+  - 新しい作業は `~/.claude/open-worktree.sh <ブランチ名>`、今あるブランチと PR は `~/.claude/open-worktree.sh --existing <ブランチ名>` を単体で実行し、出力の最後の行のパスに `EnterWorktree` の `path` で入る。herdr の中なら、この pane も worktree の workspace に移る
+  - PR のブランチ名は `gh pr view <番号> --json headRefName,isCrossRepository` か `az repos pr show --id <番号> --query '[sourceRefName, forkSource]'` で調べ、`refs/heads/` を外して渡す。fork からの PR（`isCrossRepository`・`forkSource`）は origin の別のブランチを指すので渡さず、差分だけをレビューする
+  - メイン checkout の未コミットの変更は worktree に入らない。作業に要るなら、移る前にユーザーに確かめる
+  - `herdr` は sandbox から届かないので直接打たない。worktree の削除はユーザーに任せる
 - macOS で HTML を作るか直したら、`playwright-cli -s=<作業ディレクトリ名> open "file://$PWD/<相対パス>"` で開き、既定の幅と `resize 390 844` の幅で撮った PNG を Read で見て、`console` で例外が無いことも確かめてから完了と言う。終わったら `close` する
   - 長いページは全体を 1 枚に撮ると縮小されて読めない。`mousewheel 0 <高さ>` で送りながら分けて撮る
   - 通信は閉じている。CDN の読込は失敗し、その分は見た目に反映されない。localhost の開発サーバーも開けない
