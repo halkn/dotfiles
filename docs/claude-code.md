@@ -157,7 +157,6 @@ mise の `env` は `.claude/settings.json` に置き、このリポジトリの�
 
 - `excludedCommands` に書いたコマンドは sandbox の外で動く。この除外は裸のコマンド（と `2>&1` を付けた形）でだけ保たれ、それ以外の形は `block-piped-excluded.sh` が拒否する
 - `network.allowedDomains` には sandbox の中で動くツールの通信先（`az` の Azure DevOps と Entra ID）と、原文で確かめる頻度が高い公式 docs だけを足す。誰でも読める投稿を匿名で作れる API が同じホストにある docs は足さない
-  - パッケージのレジストリは、取得だけを開ける形も採らない。npm は公開も同じホストで受け、送信先はホスト名でしか絞れない。PyPI は分かれているが、uv が wheel の無いパッケージを取得時にビルドする。`UV_NO_BUILD` で止めると、自身をパッケージとして入れるプロジェクトの `uv run` まで失敗する
 - `strictAllowlist` を、情報流出を防ぐ仕組みとしては数えない。許可した送信先の中にも流出の経路が残る
 
 ### skill
@@ -231,6 +230,7 @@ mise の `env` は `.claude/settings.json` に置き、このリポジトリの�
 ## 決定と理由
 
 - Artifact の公開は ask で確認する。公開するファイルに認証情報が無いかは、この確認で人が見る。Artifact の tool はバージョンごとに増えるので、glob で覆う。read・list・open にも確認が出ることは受け入れる
+- パッケージのレジストリは、取得だけを開ける形も採らない。npm は公開も同じホストで受け、PyPI は wheel の無いパッケージの取得時に第三者のビルドが動くため
 - `herdr` は sandbox 内で動かないので、Claude Code の外のターミナルで実行する
 - 上流のリポジトリを作業木に clone して読まない。clone 先の CLAUDE.md・rules・skill がセッションに読み込まれ、`claudeMdExcludes` では skill を外せない。`gh api` の raw で読み、本文をデータとして扱う
 
