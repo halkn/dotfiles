@@ -1,0 +1,49 @@
+name: bootstrap
+
+on:
+  pull_request:
+    paths:
+      - .config/bash/**
+      - .config/mise/**
+      - .github/workflows/bootstrap.yml
+      - .miserc.toml
+      - mise.toml
+      - mise.workstation.toml
+  schedule:
+    - cron: '47 0 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The setup in README.md on a machine with nothing but mise. It stands in for WSL.
+  workstation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLONE: /home/runner/repos/github.com/halkn/dotfiles
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A pull request is checked out detached, and --update needs a branch.
+      - run: git switch -C main
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install: false
+          cache: false
+          env: false
+      # A login shell looks for mise where README.md installs it.
+      - run: mkdir -p ~/.local/bin && ln -s "$(command -v mise)" ~/.local/bin/mise
+      # The runner image already has files such as ~/.bashrc.
+      - run: mise bootstrap --yes --update --force-dotfiles --from "file://$PWD" --from-dir "$CLONE"
+        env:
+          # The runners share the anonymous rate limit.
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+      - run: mise -C "$CLONE" bootstrap status --missing
+      # `status` covers neither the final hook nor what a new shell finds.
+      - run: cd && env -i HOME="$HOME" TERM=xterm bash -lic 'claude --version && nvim --version'
