@@ -32,4 +32,6 @@ jobs:
           # The cache key hashes the config, which says `latest` and so never changes; a cache hit
           # keeps the cached versions. Rebuilding weekly lets the scheduled run meet new releases.
           cache_max_age_days: 7
+          mise_env: headless
+          bootstrap: true
       - run: scripts/check
