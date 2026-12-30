@@ -28,8 +28,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        env:
-          MISE_IGNORED_CONFIG_PATHS: ${{ github.workspace }}/.config/mise/conf.d/workstation.toml
         with:
           # The cache key hashes the config, which says `latest` and so never changes; a cache hit
           # keeps the cached versions. Rebuilding weekly lets the scheduled run meet new releases.

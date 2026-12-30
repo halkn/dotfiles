@@ -6,8 +6,44 @@ auto_install = false
 credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 
 [tools]
+uv = "latest"
+pnpm = "latest"
+bun = "latest"
+
+starship = "latest"
 herdr = "latest"
+"github:HalFrgrd/flyline" = "latest"
+
 ripgrep = "latest"
+fd = "latest"
+fzf = "latest"
+eza = "latest"
 jq = "latest"
+yq = "latest"
+"github:halkn/mdvu" = { version = "latest", minimum_release_age = "0s" }
+
+gh = "latest"
+delta = "latest"
+"github:halkn/rpo" = { version = "latest", minimum_release_age = "0s" }
+
 "aqua:neovim/neovim" = "latest"
 tree-sitter = "latest"
+
+go = { version = "latest", os = ["macos"] }
+"go:golang.org/x/tools/gopls" = { version = "latest", os = ["macos"] }
+golangci-lint = { version = "latest", os = ["macos"] }
+
+[tools."npm:@playwright/cli"]
+version = "latest"
+os = ["macos"]
+node = "lts"
+
+[tools."npm:@playwright/cli".postinstall]
+when = "always"
+run = '''
+rm -rf ~/.claude/skills/playwright-cli &&
+  mkdir -p ~/.claude/skills &&
+  cp -R "$MISE_TOOL_INSTALL_PATH/node_modules/@playwright/cli/skills/playwright-cli" ~/.claude/skills/ &&
+  PLAYWRIGHT_BROWSERS_PATH=~/.cache/ms-playwright \
+    "$MISE_TOOL_INSTALL_PATH/node_modules/.bin/playwright-cli" install-browser chromium --only-shell
+'''

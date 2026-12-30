@@ -7,9 +7,10 @@ report() {
   rc=1
 }
 
+global=.config/mise/config.toml
 tools=
 # `mise config explain` exits 0 even when it marks a key, so its JSON decides the result.
-for f in mise.toml .config/mise/config.toml .config/mise/conf.d/*.toml; do
+for f in mise.toml "$global"; do
   json="$(mise config explain --file "$f" --json)" || exit 1
   out="$(jq -r --arg f "$f" '
     .[] | select((.known | not) or .deprecated)
@@ -55,14 +56,13 @@ while IFS=$'\t' read -r key f node table; do
 done <<<"$tools"
 
 while IFS= read -r key; do
-  files="$(awk -F '\t' -v k="$key" '$1 == k { printf "%s%s", sep, $2; sep = "・" }' <<<"$tools")"
-  report "$files" "$key: 二重に宣言しない。宣言先は docs/mise.md の「ツールの宣言先」で選ぶ"
+  report mise.toml "$key: $global と二重に宣言しない。どのディレクトリでも使うものは $global に、このリポジトリの検査と編集だけに使うものは mise.toml に置く"
 done < <(cut -f1 <<<"$tools" | sort | uniq -d)
 
 # mise names an install dir after the tool id: github:HalFrgrd/flyline -> github-hal-frgrd-flyline.
-ids="$(awk -F '\t' '$2 != "mise.toml" { print $1 }' <<<"$tools" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g; s|[:/]|-|g' | tr '[:upper:]' '[:lower:]')"
+ids="$(awk -F '\t' -v f="$global" '$2 == f { print $1 }' <<<"$tools" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g; s|[:/]|-|g' | tr '[:upper:]' '[:lower:]')"
 while IFS= read -r dir; do
   grep -qxF "$dir" <<<"$ids" ||
-    report .config/bash/bashrc.bash "mise の installs/$dir に当たるツールが .config/mise/ に無い。ツールの id と読むパスを揃える"
+    report .config/bash/bashrc.bash "mise の installs/$dir に当たるツールが $global に無い。ツールの id と読むパスを揃える"
 done < <(grep -oE 'installs\}"/[^/]+/' .config/bash/bashrc.bash | sed -E 's|^installs\}"/||; s|/$||')
 exit $rc

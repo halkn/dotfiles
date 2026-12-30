@@ -65,10 +65,6 @@ for line in 'mise run x' 'mise r x' 'mise t' 'mise -C sub run x' 'A=1 mise run x
   bad 'mise run・mise tasks を呼ばない' "add scripts/check '$line'"
 done
 
-for f in config.toml conf.d/workstation.toml; do
-  bad 'lockfile = false を置かない' "add .config/mise/$f '[settings]' 'lockfile = false'"
-done
-
 bad 'option の値は vim.o' "add .config/nvim/init.lua 'vim.opt.number = true'"
 bad 'option の値は vim.o' "add .config/nvim/init.lua 'vim.opt.number =' '  true'"
 
