@@ -110,7 +110,7 @@ Azure DevOps の PR コメントには `allow` の例外が届かない。書き
 
 ### 書込を塞ぐもの
 
-設定を守る主な境界は他のリポジトリのセッションから書けないこと。このリポジトリでの編集は `git status` に出るので、`.config/`・`.zshenv`・`mise.toml`・`mise-tasks/` は確認なしで書かせる。認証情報を持つ `.config/gh` は作業ディレクトリの中にあるので、`Read` / `Edit` deny で閉じる。
+設定を守る主な境界は他のリポジトリのセッションから書けないこと。このリポジトリでの編集は `git status` に出るので、`.config/`・`.zshenv`・`mise.toml`・`mise.workstation.toml`・`mise-tasks/` は確認なしで書かせる。認証情報を持つ `.config/gh` は作業ディレクトリの中にあるので、`Read` / `Edit` deny で閉じる。
 
 例外として、次のものは `denyWrite` と `Edit` の ask で塞ぐ。後から足されたファイルも覆うよう、ディレクトリ単位で書く。組込みの保護には頼らない。覆う範囲がバージョンで変わり、symlink の先まで届くとは限らないため。
 

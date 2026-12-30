@@ -1,6 +1,6 @@
 # mise の設計
 
-対象は `mise.toml`・`.config/mise/`・`mise-tasks/`・`scripts/`。
+対象は `mise.toml`・`mise.workstation.toml`・`.miserc.toml`・`.config/mise/`・`mise-tasks/`・`scripts/`。
 
 ## 原則
 
@@ -10,6 +10,14 @@
 - OS 固有の処理は必要な箇所に閉じ込め、macOS / WSL の分岐を設定全体に持ち込まない
 - mise の役目は、マシンを同じ状態に揃えることと、言語の標準（uv・pnpm・go）で入れられないツールをリポジトリごとに入れて検査に使うことの 2 つにする
 - mise の新しい機能はマシンを宣言に収束させるのに使うものだけを採る。日々の操作を mise に依存させる機能（自動更新・`[doctor.checks]`・dotfiles の履歴の追跡・lockfile）は採らない。宣言の検査と補完（`mise config explain`・`mise lsp`）は、作用する対象が mise の設定ファイルだけなので採る
+
+## 環境
+
+- 環境の違いは、マシンの状態（リンク・OS パッケージ・ログインシェル・Claude Code 本体）まで管理するかの 1 点だけにする
+- 環境ごとに変えるのは `MISE_ENV` の値だけにし、入口のコマンドは揃える。環境の名前で分岐するスクリプトを書かない
+- 既定は `workstation` にし、マシンの状態を変えない環境（CI・クラウドのセッションなど）では `MISE_ENV=headless` で外す。逆にすると、手元のマシンで指定を忘れたときに、リンクやパッケージがエラーも出ずに古いまま残る
+- 既定の環境はリポジトリ直下の `.miserc.toml` で選ぶ。`.config/mise/` に置くと、`~/.config/mise` のリンクが無いマシンで `mise bootstrap` が何もせずに成功し、リンクを直せない
+- macOS と WSL は別の環境にしない。違うのはパッケージの名前などの実現の仕方だけなので、項目ごとの `os` で分ける
 
 ## ツールの宣言先
 

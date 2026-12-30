@@ -2,8 +2,8 @@
 
 My personal dotfiles for macOS and WSL Ubuntu: bash, Neovim, Claude Code, and
 the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
-`mise.toml` declares the machine and the tools that check this repository, and
-`.config/mise/config.toml` the tools used everywhere.
+`mise.workstation.toml` declares the machine, `mise.toml` the tools that check
+this repository, and `.config/mise/config.toml` the tools used everywhere.
 
 ## Layout
 
@@ -13,7 +13,8 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
 | `.zshenv` | Points zsh at `.config/zsh` | `~/.zshenv` |
 | `claude/` | Claude Code user settings, hooks and global instructions | `~/.claude/*` |
 | `.claude/` | Claude Code settings for working on this repository | — |
-| `mise.toml`, `mise-tasks/` | Links, OS packages, login shell and this repository's own tools, and the tasks below | — |
+| `mise.workstation.toml` | Links, OS packages, login shell and Claude Code; `.miserc.toml` selects it by default | — |
+| `mise.toml`, `mise-tasks/` | This repository's own tools, and the tasks below | — |
 | `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository, as CI does | — |
 | `test/` | Tests for the Claude Code hooks, the git `pre-push` hook and the lint rules | — |
 | `docs/` | [Design notes](docs/README.md) for changing this repository | — |
@@ -28,22 +29,17 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
    sudo apt-get update && sudo apt-get install -y git curl
    ```
 
-1. Clone the dotfiles. All repositories live under `~/repos` as
-   `<host>/<path>`.
-
-   ```sh
-   git clone https://github.com/halkn/dotfiles.git "$HOME/repos/github.com/halkn/dotfiles"
-   cd "$HOME/repos/github.com/halkn/dotfiles"
-   ```
-
-1. Install mise and bootstrap the machine. It may prompt for sudo and for your
-   password when changing the login shell.
+1. Install mise, then clone the dotfiles and bootstrap the machine from them.
+   All repositories live under `~/repos` as `<host>/<path>`. It may prompt for
+   sudo and for your password when changing the login shell.
 
    ```sh
    curl https://mise.run | sh
    export PATH="$HOME/.local/bin:$PATH"
-   mise trust
-   mise bootstrap --yes --update
+   mise bootstrap --yes --update \
+     --from https://github.com/halkn/dotfiles.git \
+     --from-dir "$HOME/repos/github.com/halkn/dotfiles"
+   mise trust "$HOME/repos/github.com/halkn/dotfiles/mise.toml"
    ```
 
    If a target like `~/.config/git` or Ubuntu's stock `~/.bashrc` already exists
@@ -56,7 +52,7 @@ the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
    Until `gh auth login` below, mise calls the GitHub API anonymously, and one
    bootstrap uses about half of the hourly limit. If a rerun hits the limit,
    wait an hour, or run `gh auth login` if `gh` is already installed, then run
-   `mise bootstrap --yes --update` again.
+   the same command again.
 
 1. Set your git identity and log in to GitHub. git authenticates to GitHub
    through `gh`, and `rpo` reads its login.
