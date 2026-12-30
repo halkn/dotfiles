@@ -57,6 +57,12 @@ bad 'mise.toml: jq: .config/mise/config.toml と二重に宣言しない' "swap 
 
 miserc=.miserc.toml
 bad 'miserc.toml: 環境 workstatoin の mise.workstatoin.toml が無い' "swap $miserc workstation workstatoin"
+bad 'lint.yml: 環境 headles の mise.headles.toml が無い' "swap .github/workflows/lint.yml headless headles"
+bad 'lint.yml: 環境 headles の mise.headles.toml が無い' "echo '# MISE_ENV=\"headles\"' >>.github/workflows/lint.yml"
+ok "swap .github/workflows/lint.yml headless workstation"
+ok "swap .github/workflows/lint.yml headless '\${{ matrix.env }}'"
+ok "echo '# MISE_ENV=headless, as here' >>.github/workflows/lint.yml"
+bad 'miserc.toml: 環境 headless の mise.headless.toml が無い' "swap $miserc workstation headless"
 bad 'miserc.toml: env を読めない' "swap $miserc 'env =' 'envs ='"
 bad 'mise.workstation.toml: [tools] を置かない' "printf '[tools]\nnode = \"latest\"\n' >>mise.workstation.toml"
 for f in mise.toml $config; do
