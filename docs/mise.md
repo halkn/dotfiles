@@ -17,6 +17,7 @@
   - `scripts/check` が使うツールのバージョンがマシン間・CI と手元の間でずれ、検査の結果が変わる
   - lockfile の checksum が無いので、既存のリリースの asset が差し替えられると、差し替え後の asset が `minimum_release_age` を通り抜けて入る
 - ツールは、できるだけ他の依存が無い形で入れる。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
+- CI は宣言したツールを全て入れる。検査で使うものだけに絞ると、workflow に一覧を書くか、用途と関係の無い基準でファイルを分けることになるため。検査で使わないツールの取得の失敗でも CI が落ちることは受け入れる
 - npm の配布物は、`npm:@playwright/cli` だけを例外として入れる。同梱の skill が案内する CLI が npm でしか配布されない。ブラウザも `postinstall` で取得し、CLI とバージョンを揃える。macOS に限る理由は [playwright-cli](claude-code.md#playwright-cli) にある
   - `pnpm add -g` はグローバルな node が要り、宣言も残らないので採らない。`pnpm dlx` は実行時に取得するので採らない
 - `.config/mise/config.toml` には、どのディレクトリでも使うものと、Go の開発セット（`go`・`gopls`・`golangci-lint`）を置く
