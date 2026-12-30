@@ -8,7 +8,7 @@
 
 | 触る対象 | doc |
 | --- | --- |
-| `mise.toml`・`mise-tasks/`・`scripts/`・`.config/mise/`、ツールの追加 | [docs/mise.md](docs/mise.md) |
+| `mise.toml`・`mise.workstation.toml`・`.miserc.toml`・`mise-tasks/`・`scripts/`・`.config/mise/`、ツールの追加 | [docs/mise.md](docs/mise.md) |
 | `.zshenv`・`.config/zsh/`・`.config/bash/`・`.config/herdr/`・`test/` | [docs/shell.md](docs/shell.md) |
 | `.config/nvim/` | [docs/neovim.md](docs/neovim.md) |
 | `claude/`・`.claude/` | [docs/claude-code.md](docs/claude-code.md) |

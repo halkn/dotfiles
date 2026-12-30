@@ -26,7 +26,7 @@ while IFS= read -r f; do
       ;;
   esac
   [[ ${f##*/} =~ ^\.(bashrc|bash_profile|bash_login|bash_logout|profile)$ ]] &&
-    report "$f" 'bash が決まった名前で読む設定は .config/bash/<名前>.bash に置き、mise.toml の [dotfiles] でその名前からリンクする。拡張子が無いと shuck の検査から外れる'
+    report "$f" 'bash が決まった名前で読む設定は .config/bash/<名前>.bash に置き、mise.workstation.toml の [dotfiles] でその名前からリンクする。拡張子が無いと shuck の検査から外れる'
   if [[ -n $line ]]; then
     case $f in
       .config/git/hooks/* | claude/* | scripts/* | mise-tasks/* | test/*) ;;

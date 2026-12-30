@@ -8,9 +8,10 @@ report() {
 }
 
 global=.config/mise/config.toml
+miserc=.miserc.toml
 tools=
 # `mise config explain` exits 0 even when it marks a key, so its JSON decides the result.
-for f in mise.toml "$global"; do
+for f in mise.toml "$global" $(git ls-files 'mise.*.toml'); do
   json="$(mise config explain --file "$f" --json)" || exit 1
   out="$(jq -r --arg f "$f" '
     .[] | select((.known | not) or .deprecated)
@@ -24,6 +25,13 @@ for f in mise.toml "$global"; do
     printf '%s\n' "$out" >&2
     rc=1
   fi
+  if [[ $f == mise.*.toml ]]; then
+    jq -e 'any(.[]; .path[0] == "tools")' <<<"$json" >/dev/null &&
+      report "$f" '[tools] を置かない。ツールはどの環境でも同じものを入れるので、mise.toml か .config/mise/config.toml に置く'
+    continue
+  fi
+  jq -e 'any(.[]; .path[0] | IN("dotfiles", "bootstrap"))' <<<"$json" >/dev/null &&
+    report "$f" '[dotfiles]・[bootstrap] を置かない。MISE_ENV=headless でも適用されるので、mise.workstation.toml に置く'
   rows="$(jq -r --arg f "$f" '
     [.[].path | select(.[0] == "tools" and length > 1)] | group_by(.[1])[] |
     [.[0][1], $f, any(.[]; .[2] == "node"), any(.[]; length > 2)] | @tsv' <<<"$json")" || exit 1
@@ -33,6 +41,14 @@ for f in mise.toml "$global"; do
   }
   tools+=${tools:+$'\n'}$rows
 done
+
+# mise loads nothing for a misspelled environment and says nothing.
+envs="$(mise config get -f "$miserc" env 2>/dev/null | jq -r '.[]')"
+[[ -n $envs ]] || report "$miserc" 'env を読めない'
+for env in $envs; do
+  [[ -f mise.$env.toml ]] || report "$miserc" "環境 $env の mise.$env.toml が無い"
+done
+
 while IFS=$'\t' read -r key f node table; do
   path="tools.\"$key\""
   [[ $table == true ]] && path+=.version
