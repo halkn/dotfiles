@@ -3,7 +3,7 @@
 My personal dotfiles for macOS and WSL Ubuntu: bash, Neovim, Claude Code, and
 the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
 `mise.toml` declares the machine and the tools that check this repository, and
-`.config/mise/config.toml` the tools used everywhere.
+`.config/mise/` the tools used everywhere.
 
 ## Layout
 

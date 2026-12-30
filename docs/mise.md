@@ -19,13 +19,14 @@
 - ツールは、できるだけ他の依存が無い形で入れる。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
 - npm の配布物は、`npm:@playwright/cli` だけを例外として入れる。同梱の skill が案内する CLI が npm でしか配布されない。ブラウザも `postinstall` で取得し、CLI とバージョンを揃える。macOS に限る理由は [playwright-cli](claude-code.md#playwright-cli) にある
   - `pnpm add -g` はグローバルな node が要り、宣言も残らないので採らない。`pnpm dlx` は実行時に取得するので採らない
-- `.config/mise/config.toml` には、どのディレクトリでも使うものと、Go の開発セット（`go`・`gopls`・`golangci-lint`）を置く
+- `.config/mise/` には、どのディレクトリでも使うものと、Go の開発セット（`go`・`gopls`・`golangci-lint`）を置く
+  - このうち `scripts/check` が使うものは `config.toml` に、使わないものは `conf.d/workstation.toml` に置く。CI は `workstation.toml` を読まずにインストールするので、workflow にツールの一覧を書かずに済む
   - Go の開発ツールは tool ディレクティブ（`tools.mod`）で管理するのを基本にする。`gopls` と `golangci-lint` は公式が別途インストールするよう勧めているので、`go` 本体とセットで扱う
   - Go の開発セットは macOS に限る。Go の開発を macOS でだけ行うため
 - JavaScript の runtime は `bun` だけをグローバルに置く。どのリポジトリからも使う自作の skill が Bun で動くため。`node` は置かず、要るプロジェクトの `devEngines.runtime` から pnpm に入れさせる
   - パッケージは `bun add -g` で入れない。宣言が残らず、`mise bootstrap` で揃わないため
   - Bun の版に依存するリポジトリは、自分の `mise.toml` で版を固定する
-- それ以外の formatter・linter と、その結果を決める LSP は、検査に使うリポジトリが宣言する
+- それ以外の formatter・linter と、その結果を決める LSP は、検査に使うリポジトリが宣言する。この dotfiles では `mise.toml` に置く
   - 宣言の無いリポジトリや単独のファイルを開いたときと、リポジトリの外で起動したエディタで開いたときに、診断と整形が効かないことは受け入れる。グローバルに置くと、整形の基準を持たないリポジトリのファイルまで保存時に書き換えるため
   - `rumdl`・`ryl` の設定だけは `.config/` に置く。端末ごとに個別に入れた場合の既定になり、このリポジトリの検査も同じ設定を読むので、直下に複製しない
 - 開発リポジトリ（この dotfiles 以外）のツールは次の順に宣言先を選ぶ

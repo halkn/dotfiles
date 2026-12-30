@@ -14,11 +14,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-env:
-  LINT_TOOLS: >-
-    jq ripgrep herdr aqua:neovim/neovim tree-sitter github:ewhauser/shuck rumdl stylua arbitre
-    emmylua_check aqua:owenlamont/ryl
-
 jobs:
   # The `ci` ruleset requires this job name; rename both together.
   lint:
@@ -33,8 +28,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        env:
+          MISE_IGNORED_CONFIG_PATHS: ${{ github.workspace }}/.config/mise/conf.d/workstation.toml
         with:
-          install_args: ${{ env.LINT_TOOLS }}
           # The cache key hashes the config, which says `latest` and so never changes; a cache hit
           # keeps the cached versions. Rebuilding weekly lets the scheduled run meet new releases.
           cache_max_age_days: 7

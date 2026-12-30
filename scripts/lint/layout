@@ -124,8 +124,8 @@ grep -q '^\[worktrees\]' "$herdr" &&
   report "$herdr" '[worktrees] を置かない。worktree は claude/open-worktree.sh が <clone>/.claude/worktrees に作り、herdr は開くのと消すのだけにする'
 
 global=.config/mise/config.toml
-grep -Eq '^lockfile[[:space:]]*=[[:space:]]*false' "$global" &&
-  report "$global" 'lockfile = false を置かない。全てのリポジトリに効き、他のリポジトリが commit した lockfile を mise が読まなくなる'
+grep -Eq '^lockfile[[:space:]]*=[[:space:]]*false' "$global" .config/mise/conf.d/*.toml &&
+  report .config/mise 'lockfile = false を置かない。全てのリポジトリに効き、他のリポジトリが commit した lockfile を mise が読まなくなる'
 grep -Eq '^minimum_release_age[[:space:]]*=' "$global" ||
   report "$global" 'minimum_release_age を明示する。mise の既定が変わっても、リリースを待つ日数を動かさない'
 grep -Eq '^auto_install[[:space:]]*=[[:space:]]*false' "$global" ||
