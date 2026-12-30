@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# SessionStart hook of a Claude Code cloud session: gives Claude's Bash the tools of the clone.
+set -uo pipefail
+
+cd "$CLAUDE_PROJECT_DIR" || exit 1
+export MISE_ENV=headless MISE_TRUSTED_CONFIG_PATHS="$PWD"
+printf 'export MISE_ENV=%q MISE_TRUSTED_CONFIG_PATHS=%q\n' "$MISE_ENV" "$MISE_TRUSTED_CONFIG_PATHS" >>"$CLAUDE_ENV_FILE"
+
+# Claude reads the stdout of this hook, not its stderr.
+if mise env -s bash >>"$CLAUDE_ENV_FILE" && missing="$(mise ls --current --missing)"; then
+  [[ -z $missing ]] || printf 'setup script で入らなかったツール:\n%s\n' "$missing"
+else
+  echo 'mise を使えないので、このリポジトリのツールが PATH に無い。環境の setup script を確かめる'
+fi

@@ -3,12 +3,14 @@ name: bootstrap
 on:
   pull_request:
     paths:
+      - .claude/settings.json
       - .config/bash/**
       - .config/mise/**
       - .github/workflows/bootstrap.yml
       - .miserc.toml
       - mise.toml
       - mise.workstation.toml
+      - scripts/cloud-env
   schedule:
     - cron: '47 0 * * 1'
 
@@ -47,3 +49,30 @@ jobs:
       - run: mise -C "$CLONE" bootstrap status --missing
       # `status` covers neither the final hook nor what a new shell finds.
       - run: cd && env -i HOME="$HOME" TERM=xterm bash -lic 'claude --version && nvim --version'
+
+  # What a Claude Code cloud session does after installing mise: bootstrap, then the SessionStart hook.
+  cloud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install: false
+          cache: false
+          env: false
+          add_shims_to_path: false
+      # The GitHub proxy of a cloud session refuses both for repositories outside the session.
+      - run: echo '127.0.0.1 api.github.com codeload.github.com' | sudo tee -a /etc/hosts
+      - run: mise bootstrap --yes --from "file://$PWD" --from-dir "$RUNNER_TEMP/dotfiles"
+        env:
+          MISE_ENV: headless
+      - run: jq -r '.hooks.SessionStart[].hooks[].command' .claude/settings.json >"$RUNNER_TEMP/hook"
+      - run: CLAUDE_CODE_REMOTE=true CLAUDE_PROJECT_DIR=$PWD CLAUDE_ENV_FILE=$RUNNER_TEMP/env env -u CI sh "$RUNNER_TEMP/hook"
+        env:
+          MISE_PARANOID: config
+      - run: unset CI MISE_TRUSTED_CONFIG_PATHS && . "$RUNNER_TEMP/env" && mise bootstrap status --missing && rumdl --version && shuck --version
+        env:
+          MISE_PARANOID: config

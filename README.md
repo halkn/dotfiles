@@ -104,6 +104,21 @@ For Azure DevOps reviews in Atlas, set `AZURE_DEVOPS_ORG_URL` to
 `https://dev.azure.com/<organization>` and sign in with `az login` before
 starting Neovim.
 
+## Claude Code cloud sessions
+
+In the [cloud environment](https://code.claude.com/docs/en/cloud-environments) for
+this repository, keep network access at **Limited** with **Allow package managers**
+checked, add `mise-versions.jdx.dev` to **Allowed domains**, and paste this
+**Setup script**. It installs the tools from `main`; a hook in
+`.claude/settings.json` then puts them on Claude's `PATH`.
+
+```sh
+#!/bin/bash
+npm install -g mise
+MISE_ENV=headless mise bootstrap --yes \
+  --from https://github.com/halkn/dotfiles.git --from-dir /opt/dotfiles || true
+```
+
 ## Daily use
 
 - [`rpo`](https://github.com/halkn/rpo) finds, clones and creates

@@ -7,6 +7,18 @@
     "MISE_PARANOID": "config",
     "MISE_TRUSTED_CONFIG_PATHS": "~/repos/github.com/halkn/dotfiles"
   },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$CLAUDE_CODE_REMOTE\" != true ] || \"$CLAUDE_PROJECT_DIR\"/scripts/cloud-env"
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "allow": [
       "Bash(scripts/check)",
