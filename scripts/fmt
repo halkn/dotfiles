@@ -39,7 +39,11 @@ if ((all || !machine)); then
   fi
 fi
 if ((all)); then
-  step stylua stylua ${check:+"$check"} .config/nvim
+  if stylua="$(scripts/tools path stylua)"; then
+    step stylua "$stylua" ${check:+"$check"} .config/nvim
+  else
+    failed+=(stylua)
+  fi
 fi
 if ((machine)); then
   # `mise fmt` skips the file of an environment that is not selected, so select them all.

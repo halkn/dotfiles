@@ -11,6 +11,9 @@
 
 .mise_cache/
 
+# scripts/prepare
+.tools/
+
 .config/nvim/lua/local.lua
 
 .config/git/config.local

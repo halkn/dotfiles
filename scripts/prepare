@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# Downloads everything scripts/check --all needs, so that the checks themselves work offline.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+UV_PROJECT_ENVIRONMENT=.venv uv sync --locked || exit 1
+scripts/tools install || exit 1
+
+lock=.config/nvim/nvim-pack-lock.json
+cmp -s "$lock" .tools/plugins/lock.json && exit 0
+
+nvim="$(scripts/tools path nvim)" || exit 1
+tmp="$(mktemp -d "$PWD/.tools/tmp.XXXXXX")" || exit 1
+trap 'rm -rf -- "$tmp"' EXIT
+mkdir -p "$tmp/config" "$tmp/new" && cp -R .config/nvim "$tmp/config/" && rm -f "$tmp/config/nvim/lua/local.lua" || exit 1
+# Neovim installs the revisions in the lockfile when a plugin is missing, so it starts with none.
+# A shell inside Neovim has the runtime of that Neovim in its environment.
+unset KAGO_DEV VIM VIMRUNTIME NVIM_APPNAME
+XDG_CONFIG_HOME=$tmp/config XDG_DATA_HOME=$tmp/new/.local/share XDG_STATE_HOME=$tmp/state \
+  XDG_CACHE_HOME=$tmp/cache NVIM_LOG_FILE=/dev/null \
+  "$nvim" --headless -i NONE +qa </dev/null || exit 1
+# The progress of vim.pack ends without a newline.
+echo
+opt=$tmp/new/.local/share/nvim/site/pack/core/opt
+jq -r '.plugins | to_entries[] | "\(.key) \(.value.rev)"' "$lock" | sort >"$tmp/want"
+for d in "$opt"/*/; do echo "$(basename "$d") $(git -C "$d" rev-parse HEAD)"; done | sort >"$tmp/got"
+diff "$tmp/want" "$tmp/got" >&2 || {
+  printf 'plugin が %s のとおりに入らなかった（< が宣言、> が実際）\n' "$lock" >&2
+  exit 1
+}
+# Claude Code and mise would take these files of other authors as instructions for this repo.
+find "$opt" -name .git -prune -o \( -iname 'CLAUDE*.md' -o -iname AGENTS.md -o -name .claude \
+  -o -name 'mise*.toml' -o -name '.mise*' \) -prune -exec rm -rf -- {} + || exit 1
+cp "$lock" "$tmp/new/lock.json" && rm -rf .tools/plugins && mv "$tmp/new" .tools/plugins || exit 1
+echo 'Neovim の plugin'

@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# Installs the tools in tools.json into .tools/<name> and prints where they are.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+manifest=tools.json
+platform="$(uname -s)-$(uname -m)"
+
+sha256() {
+  if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d ' ' -f 1
+}
+
+# Sets repo, tag, asset, sum and bin.
+declared() {
+  local row
+  row="$(jq -er --arg n "$1" --arg p "$platform" '
+    .[$n] | select(.) | .assets[$p] as $a | select($a) | [.repo, .tag, $a.name, $a.sha256, $a.bin] | @tsv
+  ' "$manifest")" || {
+    printf '%s: %s に %s の宣言が無い\n' "$1" "$manifest" "$platform" >&2
+    return 1
+  }
+  IFS=$'\t' read -r repo tag asset sum bin <<<"$row"
+}
+
+installed() { [[ -f .tools/$1/.sha256 && $(<".tools/$1/.sha256") == "$sum" && -x .tools/$1/$bin ]]; }
+
+# A subshell, so that the trap removes the download on every way out.
+install_tool() (
+  name=$1
+  declared "$name" || exit 1
+  installed "$name" && exit 0
+  mkdir -p .tools && tmp="$(mktemp -d .tools/tmp.XXXXXX)" || exit 1
+  trap 'rm -rf -- "$tmp"' EXIT
+  mkdir "$tmp/new" || exit 1
+  curl -fsSL --retry 2 -o "$tmp/$asset" "https://github.com/$repo/releases/download/$tag/$asset" || {
+    printf '%s: %s を取得できない\n' "$name" "$asset" >&2
+    exit 1
+  }
+  got="$(sha256 "$tmp/$asset")"
+  [[ $got == "$sum" ]] || {
+    printf '%s: %s の SHA256 が宣言と違う（宣言 %s、取得 %s）\n' "$name" "$asset" "$sum" "$got" >&2
+    exit 1
+  }
+  case $asset in
+    *.tar.gz) tar -xzf "$tmp/$asset" -C "$tmp/new" ;;
+    *.zip) unzip -q "$tmp/$asset" -d "$tmp/new" ;;
+    *) mv "$tmp/$asset" "$tmp/new/$bin" && chmod +x "$tmp/new/$bin" ;;
+  esac || exit 1
+  [[ -x $tmp/new/$bin ]] || {
+    printf '%s: %s の中に実行できる %s が無い\n' "$name" "$asset" "$bin" >&2
+    exit 1
+  }
+  # The old version goes only once the new one is complete.
+  printf '%s\n' "$sum" >"$tmp/new/.sha256" && rm -rf -- ".tools/$name" &&
+    mv "$tmp/new" ".tools/$name" && printf '%s %s\n' "$name" "$tag"
+)
+
+# Prints the entry of a tool at its newest release. The digest comes from the API, which also has the
+# dates that the one-day wait needs (minimum_release_age in .config/mise/config.toml).
+latest() {
+  local entry releases
+  entry="$(jq -e --arg n "$1" '.[$n]' "$manifest")" || return 1
+  releases="$(gh api "repos/$(jq -r .repo <<<"$entry")/releases?per_page=50")" || return 1
+  jq -e --argjson entry "$entry" '
+    def aged: . != null and (fromdate < now - 86400);
+    [.[] | select((.draft or .prerelease | not) and (.published_at | aged) and (.tag_name | test("^v?[0-9]")))]
+    | max_by(.tag_name | [scan("[0-9]+") | tonumber]) as $release
+    | $entry
+    | .tag = $release.tag_name
+    | .assets |= map_values(
+        .name as $name
+        | ($release.assets[] | select(.name == $name and (.updated_at | aged)) | .digest // "") as $digest
+        | .sha256 = ($digest | capture("^sha256:(?<sum>[0-9a-f]{64})$").sum)
+      )
+    | select((.assets | length) == ($entry.assets | length))
+  ' <<<"$releases"
+}
+
+update() {
+  local name entry new
+  new="$(<"$manifest")"
+  for name in $names; do
+    entry="$(latest "$name")" || {
+      printf '%s: 新しい版の asset か digest を確かめられない。%s は変えていない\n' "$name" "$manifest" >&2
+      return 1
+    }
+    new="$(jq --arg n "$name" --argjson e "$entry" '.[$n] = $e' <<<"$new")" || return 1
+  done
+  printf '%s\n' "$new" >"$manifest"
+}
+
+names="$(jq -r 'keys_unsorted[]' "$manifest")" || exit 1
+case ${1-} in
+  install)
+    rc=0
+    for name in $names; do install_tool "$name" || rc=1; done
+    exit $rc
+    ;;
+  path)
+    declared "${2-}" || exit 1
+    installed "$2" || {
+      printf '%s %s が .tools に無い。scripts/prepare を実行する\n' "$2" "$tag" >&2
+      exit 1
+    }
+    printf '%s\n' "$PWD/.tools/$2/$bin"
+    ;;
+  update) update ;;
+  *)
+    echo '使い方: scripts/tools install | path <名前> | update' >&2
+    exit 2
+    ;;
+esac

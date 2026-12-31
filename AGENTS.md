@@ -8,7 +8,7 @@
 
 | 触る対象 | doc |
 | --- | --- |
-| `mise.toml`・`mise.workstation.toml`・`.miserc.toml`・`mise-tasks/`・`scripts/`・`.config/mise/`、ツールの追加 | [docs/mise.md](docs/mise.md) |
+| `mise.toml`・`mise.workstation.toml`・`.miserc.toml`・`mise-tasks/`・`scripts/`・`tools.json`・`.config/mise/`、ツールの追加 | [docs/mise.md](docs/mise.md) |
 | `.zshenv`・`.config/zsh/`・`.config/bash/`・`.config/herdr/`・`test/` | [docs/shell.md](docs/shell.md) |
 | `.config/nvim/` | [docs/neovim.md](docs/neovim.md) |
 | `claude/`・`.claude/` | [docs/claude-code.md](docs/claude-code.md) |
@@ -20,8 +20,9 @@
 ## Verification
 
 - 変更したら `scripts/fmt --all --machine`、`scripts/check --all --machine` の順に実行する
+- Neovim・StyLua・EmmyLua・herdr か plugin が `.tools/` に無いと出たら、手元の端末ではユーザーに `! scripts/prepare` を頼む。クラウドのセッションでは自分で実行する
 - `.venv` が無いか古いときは `uv sync --locked --offline` を実行する。手元の端末でキャッシュに無くて失敗したら、ユーザーに `! uv sync --locked` を頼む。クラウドのセッションでは `--offline` を外す
-- 他のツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは引数なしの `scripts/check` のうち動く検査だけを走らせ、残りは PR の CI の結果で確かめる
+- 他のツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは `--machine` を付けず、mise の宣言の検査は PR の CI の結果で確かめる
 - クラウドのセッションで直した変更は macOS で確かめていないので、PR 本文の「範囲外 / 既知の問題」にそう書く
 
 ## Conventions

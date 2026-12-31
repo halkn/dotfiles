@@ -1,26 +1,32 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
+nvim="$(scripts/tools path nvim)" || exit 1
+emmylua_check="$(scripts/tools path emmylua_check)" || exit 1
+plugins=$PWD/.tools/plugins
+cmp -s .config/nvim/nvim-pack-lock.json "$plugins/lock.json" || {
+  echo '.tools の plugin が nvim-pack-lock.json と揃っていない。scripts/prepare を実行する' >&2
+  exit 1
+}
+
 # ~/.config may not link here. nvim/ is a copy, since nvim rewrites the plugin lock.
-XDG_CONFIG_HOME="$(mktemp -d "${TMPDIR:-/tmp}/lint-nvim.XXXXXX")" || exit 1
-export XDG_CONFIG_HOME
-trap 'rm -rf -- "$XDG_CONFIG_HOME"' EXIT
-ln -s "$PWD"/.config/* "$XDG_CONFIG_HOME/" && rm "$XDG_CONFIG_HOME/nvim" &&
-  cp -R .config/nvim "$XDG_CONFIG_HOME/" || exit 1
-export NVIM_LOG_FILE=/dev/null
-# Test the installed kago.nvim, not a local clone.
-unset KAGO_DEV
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/lint-nvim.XXXXXX")" || exit 1
+trap 'rm -rf -- "$tmp"' EXIT
+mkdir "$tmp/config" && ln -s "$PWD"/.config/* "$tmp/config/" && rm "$tmp/config/nvim" &&
+  cp -R .config/nvim "$tmp/config/" && rm -f "$tmp/config/nvim/lua/local.lua" || exit 1
+export XDG_CONFIG_HOME=$tmp/config XDG_STATE_HOME=$tmp/state XDG_CACHE_HOME=$tmp/cache
+export XDG_DATA_HOME=$plugins/.local/share NVIM_LOG_FILE=/dev/null
+# Test the pinned kago.nvim and Neovim, not a local clone or the Neovim around this shell.
+unset KAGO_DEV VIM VIMRUNTIME NVIM_APPNAME
 rc=0
 
-# The tests go first: starting the config installs the plugins, which emmylua_check
-# resolves `require` against, so a machine that has not fetched them yet still passes.
 # :runtime succeeds without a match, so a missing file has to fail first.
-# The tests save temporary files, whose undo files would go to the user's state directory.
-nvim --headless -i NONE \
+"$nvim" --headless -i NONE \
   -c 'set noundofile' \
   -c 'lua if #vim.api.nvim_get_runtime_file("distro/tests/run.lua", false) == 0 then vim.cmd("1cquit") end' \
   -c 'runtime distro/tests/run.lua' || rc=1
-vimruntime="$(nvim --clean --headless -c 'lua io.write(vim.env.VIMRUNTIME)' +q 2>/dev/null)" || exit 1
-VIMRUNTIME="$vimruntime" emmylua_check --warnings-as-errors .config/nvim || rc=1
+vimruntime="$("$nvim" --clean --headless -c 'lua io.write(vim.env.VIMRUNTIME)' +q 2>/dev/null)" || exit 1
+# .emmyrc.json finds the plugins under HOME.
+HOME=$plugins VIMRUNTIME="$vimruntime" "$emmylua_check" --warnings-as-errors .config/nvim || rc=1
 
 exit $rc
