@@ -6,6 +6,10 @@ repo="$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/lint-nvim-test.XXXXXX")" || exit 1
 trap 'rm -rf -- "$tmp"' EXIT
 
+# Neovim fails to start here, as it does when another one creates the same directory at that moment.
+export XDG_STATE_HOME=$tmp/state
+mkdir -p "$XDG_STATE_HOME/nvim" && : >"$XDG_STATE_HOME/nvim/logs" || exit 1
+
 n=0
 try() {
   local w=$tmp/$n out code
