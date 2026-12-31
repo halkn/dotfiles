@@ -7,6 +7,10 @@ export XDG_CONFIG_HOME
 trap 'rm -rf -- "$XDG_CONFIG_HOME"' EXIT
 ln -s "$PWD"/.config/* "$XDG_CONFIG_HOME/" && rm "$XDG_CONFIG_HOME/nvim" &&
   cp -R .config/nvim "$XDG_CONFIG_HOME/" || exit 1
+# Neovim fails to start when another one creates the same state or data directory at that moment.
+# The data directory stays shared, since it holds the installed plugins.
+export XDG_STATE_HOME=$XDG_CONFIG_HOME/.state
+mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/nvim" || exit 1
 export NVIM_LOG_FILE=/dev/null
 # Start the installed kago.nvim, not a local clone.
 unset KAGO_DEV
