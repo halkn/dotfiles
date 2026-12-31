@@ -17,7 +17,11 @@ cat >"$tmp/bin/mise" <<'EOF'
 [[ -z ${BROKEN:-} ]] || exit 1
 case $* in
   'env -s bash') printf 'export SEEN=%q\n' "$MISE_ENV:$MISE_TRUSTED_CONFIG_PATHS:$PWD" ;;
-  'ls --current --missing') printf '%s' "${MISSING:-}" ;;
+  'bootstrap status --missing')
+    [[ ${MISE_OFFLINE:-} == 1 ]] || { echo 'the check of the tools goes online' && exit 1; }
+    echo 'tools  rumdl@latest  0.4.5  installed'
+    [[ -z ${MISSING:-} ]] || { printf '%s\n' "$MISSING" && exit 1; }
+    ;;
 esac
 EOF
 chmod +x "$tmp/bin/mise"
@@ -41,8 +45,10 @@ real="$(cd "$project" && pwd)"
 want="1|headless|$real|headless:$real:$real|"
 [[ $got == "$want" ]] || fail "want $want, got $got"
 
-out="$(run CLAUDE_CODE_REMOTE=true MISSING='shuck latest (missing)')"
-[[ $out == *'shuck latest'* ]] || fail "a missing tool goes unsaid, got $out"
+for missing in 'tools  shuck@latest  0.2.13  missing' 'tools  shuck@latest  resolve error (no versions)'; do
+  out="$(run CLAUDE_CODE_REMOTE=true MISSING="$missing")"
+  [[ $out == *'shuck@latest'* && $out != *rumdl* ]] || fail "want only shuck reported for '$missing', got $out"
+done
 out="$(run CLAUDE_CODE_REMOTE=true BROKEN=1 2>/dev/null)"
 [[ $out == *'mise を使えない'* ]] || fail "a broken mise goes unsaid, got $out"
 

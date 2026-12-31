@@ -108,9 +108,13 @@ starting Neovim.
 
 In the [cloud environment](https://code.claude.com/docs/en/cloud-environments) for
 this repository, keep network access at **Limited** with **Allow package managers**
-checked, add `mise-versions.jdx.dev` to **Allowed domains**, and paste this
-**Setup script**. It installs the tools from `main`; a hook in
-`.claude/settings.json` then puts them on Claude's `PATH`.
+checked, add these to **Allowed domains**, and paste the **Setup script** below.
+
+- `mise-versions.jdx.dev`: release lists and attestations
+- `tuf-repo-cdn.sigstore.dev` and `tuf-repo.github.com`: the trust roots that verify them
+
+The script installs the tools from `main`; a hook in `.claude/settings.json` then
+puts them on Claude's `PATH`.
 
 ```sh
 #!/bin/bash

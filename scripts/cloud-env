@@ -7,8 +7,11 @@ export MISE_ENV=headless MISE_TRUSTED_CONFIG_PATHS="$PWD"
 printf 'export MISE_ENV=%q MISE_TRUSTED_CONFIG_PATHS=%q\n' "$MISE_ENV" "$MISE_TRUSTED_CONFIG_PATHS" >>"$CLAUDE_ENV_FILE"
 
 # Claude reads the stdout of this hook, not its stderr.
-if mise env -s bash >>"$CLAUDE_ENV_FILE" && missing="$(mise ls --current --missing)"; then
-  [[ -z $missing ]] || printf 'setup script で入らなかったツール:\n%s\n' "$missing"
+if mise env -s bash >>"$CLAUDE_ENV_FILE"; then
+  # `mise ls --missing` succeeds with no output when it cannot resolve the versions. Online, this
+  # one retries a refused host for more than 20 seconds.
+  status="$(MISE_OFFLINE=1 mise bootstrap status --missing)" ||
+    printf 'setup script で入らなかったツール:\n%s\n' "$(awk '$1 == "tools" && $NF != "installed" { print $2 }' <<<"$status")"
 else
   echo 'mise を使えないので、このリポジトリのツールが PATH に無い。環境の setup script を確かめる'
 fi
