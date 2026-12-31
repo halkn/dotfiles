@@ -8,7 +8,7 @@
 
 | 触る対象 | doc |
 | --- | --- |
-| `mise.toml`・`mise.workstation.toml`・`.miserc.toml`・`mise-tasks/`・`scripts/`・`package.json`・`pyproject.toml`・`.config/mise/`、ツールの追加 | [docs/mise.md](docs/mise.md) |
+| `mise.toml`・`mise.workstation.toml`・`.miserc.toml`・`mise-tasks/`・`scripts/`・`package.json`・`.config/mise/`、ツールの追加 | [docs/mise.md](docs/mise.md) |
 | `.zshenv`・`.config/zsh/`・`.config/bash/`・`.config/herdr/`・`test/` | [docs/shell.md](docs/shell.md) |
 | `.config/nvim/` | [docs/neovim.md](docs/neovim.md) |
 | `claude/`・`.claude/` | [docs/claude-code.md](docs/claude-code.md) |
@@ -21,7 +21,6 @@
 
 - 変更したら `scripts/fmt`、`scripts/check` の順に実行する。手元の端末では、続けて `scripts/fmt --machine`、`scripts/check --machine` も実行する
 - `node_modules` が無いか古いときは、手元の端末ではユーザーに `! pnpm install --frozen-lockfile` を頼む。クラウドのセッションでは自分で実行する
-- `.venv` が無いか古いときは `uv sync --locked --offline` を実行する。手元の端末でキャッシュに無くて失敗したら、ユーザーに `! uv sync --locked` を頼む。クラウドのセッションでは `--offline` を外す
 - 他のツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは `--machine` を使わず、mise と Neovim の設定の検査は PR の CI の結果で確かめる
 - クラウドのセッションで直した変更は macOS で確かめていないので、PR 本文の「範囲外 / 既知の問題」にそう書く
 

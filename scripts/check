@@ -67,11 +67,11 @@ if [[ ${1-} == --machine ]]; then
   step test/lint/machine scripts/test --machine
 else
   lint scripts/lint/*
-  step shell .venv/bin/shuck check .
-  step yaml .venv/bin/ryl check .
+  step shell node_modules/.bin/shuck check .
+  step yaml node_modules/.bin/ryl check .
   # shellcheck is on the ubuntu runner but not on macOS, so leaving it to PATH would make CI fail
   # where it passes locally. The run: steps are one-line commands; shell-syntax still parses them.
-  step actions .venv/bin/arbitre --shellcheck=
+  step actions node_modules/.bin/arbitre --shellcheck=
   step test scripts/test
   step 'git diff --check' git diff --check
 fi

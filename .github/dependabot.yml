@@ -12,14 +12,3 @@ updates:
     commit-message:
       # Dependabot adds the colon after a prefix that ends with a letter.
       prefix: chore
-  - package-ecosystem: uv
-    directory: /
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7
-    commit-message:
-      prefix: chore
-    groups:
-      checks:
-        patterns: ['*']

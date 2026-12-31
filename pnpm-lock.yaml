@@ -8,9 +8,29 @@ importers:
 
   .:
     dependenciesMeta:
+      arbitre:
+        tool: true
+      rumdl:
+        tool: true
+      ryl:
+        tool: true
+      shuck:
+        tool: true
       stylua:
         tool: true
     devDependencies:
+      arbitre:
+        specifier: aqua:jdx/arbitre@^3.2.0
+        version: aqua:jdx/arbitre@3.2.0
+      rumdl:
+        specifier: aqua:rvben/rumdl@^0.4.5
+        version: aqua:rvben/rumdl@0.4.5
+      ryl:
+        specifier: aqua:owenlamont/ryl@^0.31.0
+        version: aqua:owenlamont/ryl@0.31.0
+      shuck:
+        specifier: aqua:ewhauser/shuck@^0.2.13
+        version: aqua:ewhauser/shuck@0.2.13
       stylua:
         specifier: aqua:JohnnyMorganz/StyLua@^2.7.0
         version: StyLua@aqua:JohnnyMorganz/StyLua@2.7.0
@@ -82,6 +102,270 @@ packages:
     version: 2.7.0
     hasBin: true
 
+  arbitre@aqua:jdx/arbitre@3.2.0:
+    resolution:
+      type: variations
+      variants:
+        - resolution:
+            archive: tarball
+            bin:
+              arbitre: arbitre
+            integrity: sha256-Z3P2qobsgNGmE/K14n6TulQQBYHjZJm9/6TfkyXQVfM=
+            type: binary
+            url: https://github.com/jdx/arbitre/releases/download/v3.2.0/arbitre_3.2.0_linux_amd64.tar.gz
+          targets:
+            - cpu: x64
+              os: linux
+            - cpu: x64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              arbitre: arbitre
+            integrity: sha256-PiZ0pYi87EcEewpyKxROBxKwT5P2Ka1u5LAjQ1bDeJQ=
+            type: binary
+            url: https://github.com/jdx/arbitre/releases/download/v3.2.0/arbitre_3.2.0_linux_arm64.tar.gz
+          targets:
+            - cpu: arm64
+              os: linux
+            - cpu: arm64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              arbitre: arbitre
+            integrity: sha256-fsx6Xd2Uq5M9mNBMD0TLwJSXdCIBcgZEViY045IjtDc=
+            type: binary
+            url: https://github.com/jdx/arbitre/releases/download/v3.2.0/arbitre_3.2.0_darwin_amd64.tar.gz
+          targets:
+            - cpu: x64
+              os: darwin
+        - resolution:
+            archive: tarball
+            bin:
+              arbitre: arbitre
+            integrity: sha256-A1CnOrTuMnaGmdzfPQ2JwJgGF2IwTMaT1a5weniildg=
+            type: binary
+            url: https://github.com/jdx/arbitre/releases/download/v3.2.0/arbitre_3.2.0_darwin_arm64.tar.gz
+          targets:
+            - cpu: arm64
+              os: darwin
+        - resolution:
+            archive: zip
+            bin:
+              arbitre: arbitre.exe
+            integrity: sha256-Gvi61yYghdJGGFwU41DUmg5HYygeCgh7WZNduskahlM=
+            type: binary
+            url: https://github.com/jdx/arbitre/releases/download/v3.2.0/arbitre_3.2.0_windows_amd64.zip
+          targets:
+            - cpu: x64
+              os: win32
+        - resolution:
+            archive: zip
+            bin:
+              arbitre: arbitre.exe
+            integrity: sha256-Qspyk/rsWsLXoQCzJ7y9kQS+etrIzSaD+PdUYvbQvtk=
+            type: binary
+            url: https://github.com/jdx/arbitre/releases/download/v3.2.0/arbitre_3.2.0_windows_arm64.zip
+          targets:
+            - cpu: arm64
+              os: win32
+    version: 3.2.0
+    hasBin: true
+
+  rumdl@aqua:rvben/rumdl@0.4.5:
+    resolution:
+      type: variations
+      variants:
+        - resolution:
+            archive: tarball
+            bin:
+              rumdl: rumdl
+            integrity: sha256-zZ7YFznqjQdjg7nXCj4Tp2Ddb/JjMuAKQphBbPGeMc8=
+            type: binary
+            url: https://github.com/rvben/rumdl/releases/download/v0.4.5/rumdl-v0.4.5-x86_64-unknown-linux-musl.tar.gz
+          targets:
+            - cpu: x64
+              os: linux
+            - cpu: x64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              rumdl: rumdl
+            integrity: sha256-wzQ0CMqnYke20E5Y4JRW2qCNNtDd3+xLhx7hhLkLxgo=
+            type: binary
+            url: https://github.com/rvben/rumdl/releases/download/v0.4.5/rumdl-v0.4.5-aarch64-unknown-linux-musl.tar.gz
+          targets:
+            - cpu: arm64
+              os: linux
+            - cpu: arm64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              rumdl: rumdl
+            integrity: sha256-Ija76f5khhBxtMfNRwBIaUboFGd2iAEVCoEMfwOSQe4=
+            type: binary
+            url: https://github.com/rvben/rumdl/releases/download/v0.4.5/rumdl-v0.4.5-x86_64-apple-darwin.tar.gz
+          targets:
+            - cpu: x64
+              os: darwin
+        - resolution:
+            archive: tarball
+            bin:
+              rumdl: rumdl
+            integrity: sha256-b6BEpIUujXwN+MFXyBB05MBvxgtmmfqg8T07qA3dNcE=
+            type: binary
+            url: https://github.com/rvben/rumdl/releases/download/v0.4.5/rumdl-v0.4.5-aarch64-apple-darwin.tar.gz
+          targets:
+            - cpu: arm64
+              os: darwin
+        - resolution:
+            archive: zip
+            bin:
+              rumdl: rumdl.exe
+            integrity: sha256-UnQfIoY+leynkrMlP+CKQ8wxcIHi4zLEFC4gRzRNknA=
+            type: binary
+            url: https://github.com/rvben/rumdl/releases/download/v0.4.5/rumdl-v0.4.5-x86_64-pc-windows-msvc.zip
+          targets:
+            - cpu: x64
+              os: win32
+            - cpu: arm64
+              os: win32
+    version: 0.4.5
+    hasBin: true
+
+  ryl@aqua:owenlamont/ryl@0.31.0:
+    resolution:
+      type: variations
+      variants:
+        - resolution:
+            archive: tarball
+            bin:
+              ryl: ryl
+            integrity: sha256-RjT+K5hrOyLznlzE9fLF4Auyr0xIYaoMClxyHaURSfA=
+            type: binary
+            url: https://github.com/owenlamont/ryl/releases/download/v0.31.0/ryl-x86_64-unknown-linux-musl.tar.gz
+          targets:
+            - cpu: x64
+              os: linux
+            - cpu: x64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              ryl: ryl
+            integrity: sha256-WDXFAh6LzQH9vCea6OG7MwYvMtT1K2mlq1jZn7DAT6M=
+            type: binary
+            url: https://github.com/owenlamont/ryl/releases/download/v0.31.0/ryl-aarch64-unknown-linux-musl.tar.gz
+          targets:
+            - cpu: arm64
+              os: linux
+            - cpu: arm64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              ryl: ryl
+            integrity: sha256-FGLaLZ6rjtALldzEFMLeqFSOaEiUbB4zV+xCDC6J1Fo=
+            type: binary
+            url: https://github.com/owenlamont/ryl/releases/download/v0.31.0/ryl-aarch64-apple-darwin.tar.gz
+          targets:
+            - cpu: arm64
+              os: darwin
+        - resolution:
+            archive: zip
+            bin:
+              ryl: ryl.exe
+            integrity: sha256-j+rR8su66hEd74PXCn4b2YeQysvpaPPPhnaJHGOC36Q=
+            type: binary
+            url: https://github.com/owenlamont/ryl/releases/download/v0.31.0/ryl-x86_64-pc-windows-msvc.zip
+          targets:
+            - cpu: x64
+              os: win32
+        - resolution:
+            archive: zip
+            bin:
+              ryl: ryl.exe
+            integrity: sha256-znrE9PNPchB4yjoF7ajkYZsLYI9YsGtEQxVzFVHlOMs=
+            type: binary
+            url: https://github.com/owenlamont/ryl/releases/download/v0.31.0/ryl-aarch64-pc-windows-msvc.zip
+          targets:
+            - cpu: arm64
+              os: win32
+    version: 0.31.0
+    hasBin: true
+
+  shuck@aqua:ewhauser/shuck@0.2.13:
+    resolution:
+      type: variations
+      variants:
+        - resolution:
+            archive: tar.xz
+            bin:
+              shuck: shuck
+            integrity: sha256-RVpLWGhwL2xBa3sfPaZSbgO2fy0rA6jtJ1Y52XY3Eq0=
+            type: binary
+            url: https://github.com/ewhauser/shuck/releases/download/v0.2.13/shuck-cli-x86_64-unknown-linux-musl.tar.xz
+          targets:
+            - cpu: x64
+              os: linux
+            - cpu: x64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tar.xz
+            bin:
+              shuck: shuck
+            integrity: sha256-SBhrKFwYQAj2hpHOiFy1+rhja8O3IQ6sUlWYWSzi9XQ=
+            type: binary
+            url: https://github.com/ewhauser/shuck/releases/download/v0.2.13/shuck-cli-aarch64-unknown-linux-musl.tar.xz
+          targets:
+            - cpu: arm64
+              os: linux
+            - cpu: arm64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tar.xz
+            bin:
+              shuck: shuck
+            integrity: sha256-/Bn6ti/ryN8Z6UPnBuBZjbCF3OabeGkwWnutFHpLQP8=
+            type: binary
+            url: https://github.com/ewhauser/shuck/releases/download/v0.2.13/shuck-cli-aarch64-apple-darwin.tar.xz
+          targets:
+            - cpu: arm64
+              os: darwin
+        - resolution:
+            archive: zip
+            bin:
+              shuck: shuck.exe
+            integrity: sha256-Vmr8VxZqv6PDCvbLOlkmC8IzaP02Q3rHyK5MPsU5ZoU=
+            type: binary
+            url: https://github.com/ewhauser/shuck/releases/download/v0.2.13/shuck-cli-x86_64-pc-windows-msvc.zip
+          targets:
+            - cpu: x64
+              os: win32
+            - cpu: arm64
+              os: win32
+    version: 0.2.13
+    hasBin: true
+
 snapshots:
 
   StyLua@aqua:JohnnyMorganz/StyLua@2.7.0: {}
+
+  arbitre@aqua:jdx/arbitre@3.2.0: {}
+
+  rumdl@aqua:rvben/rumdl@0.4.5: {}
+
+  ryl@aqua:owenlamont/ryl@0.31.0: {}
+
+  shuck@aqua:ewhauser/shuck@0.2.13: {}

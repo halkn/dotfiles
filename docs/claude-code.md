@@ -37,7 +37,7 @@
 | GitHub の ruleset | サーバーが強制する | main の最終保証 |
 
 - 確実に止めたい読取・書込は Bash とファイルツールの両方の経路を塞ぐ。`Read` deny と `Edit` deny は sandbox の制限にも合流するので、両方の経路に効くこの deny の 1 か所に書き、`denyRead` / `denyWrite` に重ねない
-- `permissions.allow` の Bash ルールは auto 以外のモードに切り替えたときの予備になる。そのため、確認なしで実行されても安全な read-only の形だけを、サブコマンドまで明示して書く。組込みの read-only コマンドは全モードで確認なしに実行されるので書かない。例外は `scripts/check`・`scripts/fmt` で、変更のたびに打つので完全一致で allow に置く。どちらも書き込むのは作業ディレクトリの中と uv のキャッシュだけだけで、sandbox の中で動く
+- `permissions.allow` の Bash ルールは auto 以外のモードに切り替えたときの予備になる。そのため、確認なしで実行されても安全な read-only の形だけを、サブコマンドまで明示して書く。組込みの read-only コマンドは全モードで確認なしに実行されるので書かない。例外は `scripts/check`・`scripts/fmt` で、変更のたびに打つので完全一致で allow に置く。どちらも書き込むのは作業ディレクトリと一時ディレクトリの中だけで、sandbox の中で動く
 
 `autoMode` には既定ルール（`claude auto-mode defaults`）との差分だけを書く。
 
