@@ -15,7 +15,7 @@
   },
   "format": {
     "externalTool": {
-      "program": "stylua",
+      "program": "../../node_modules/.bin/stylua",
       "args": ["-", "--stdin-filepath", "${file}"],
       "timeout": 5000
     }

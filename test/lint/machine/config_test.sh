@@ -51,9 +51,9 @@ bad 'jq: 版を固定しない' "swap $config 'jq = \"latest\"' 'jq = { version 
 ok "swap $config 'jq = \"latest\"' 'jq = { version = \"latest\" }'"
 bad 'github-hal-frgrd-flyline に当たるツールが' "swap $config '\"github:HalFrgrd/flyline\" = \"latest\"' ''"
 bad '未知のキー' "swap $config 'auto_install' 'auto_instal'"
-bad 'mise.toml: ruff: 言語の標準で版を固定する' "swap mise.toml 'rumdl = \"latest\"' 'ruff = \"latest\"'"
-bad 'mise.toml: rumdl: 版を固定しない' "swap mise.toml 'rumdl = \"latest\"' 'rumdl = \"0.4\"'"
-bad 'mise.toml: jq: .config/mise/config.toml と二重に宣言しない' "swap mise.toml 'rumdl = \"latest\"' 'jq = \"latest\"'"
+bad 'mise.toml: ruff: 言語の標準で版を固定する' "swap mise.toml '[tools]' \$'[tools]\nruff = \"latest\"'"
+bad 'mise.toml: rumdl: 版を固定しない' "swap mise.toml '[tools]' \$'[tools]\nrumdl = \"0.4\"'"
+bad 'mise.toml: jq: .config/mise/config.toml と二重に宣言しない' "swap mise.toml '[tools]' \$'[tools]\njq = \"latest\"'"
 
 miserc=.miserc.toml
 bad 'miserc.toml: 環境 workstatoin の mise.workstatoin.toml が無い' "swap $miserc workstation workstatoin"

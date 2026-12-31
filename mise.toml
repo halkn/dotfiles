@@ -1,10 +1,4 @@
 [tools]
-# Only for Neovim, which starts them from PATH; the checks use the versions in uv.lock and
-# pnpm-lock.yaml.
-rumdl = "latest"
-"aqua:owenlamont/ryl" = "latest"
-"github:ewhauser/shuck" = "latest"
-stylua = "latest"
 emmylua_ls = { version = "latest", matching = "emmylua_ls", rename_exe = "emmylua_ls" }
 
 [tool_alias]

@@ -143,6 +143,9 @@ pnpm install --frozen-lockfile
 scripts/check
 ```
 
+Neovim uses the same tools to lint and format the files here, so it needs the
+first two commands too, again after every change to the lockfiles.
+
 `uv sync` downloads from `pypi.org` and `files.pythonhosted.org`, and a Python
 from GitHub if there is none for uv to use. `pnpm install` downloads StyLua from
 GitHub. After that, `scripts/check` works offline. Without access to them,
