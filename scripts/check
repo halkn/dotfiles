@@ -3,6 +3,8 @@ set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
+# The headless environment links no config into ~/.config.
+export XDG_CONFIG_HOME="$PWD/.config"
 # Every step runs at once and only reads the repository; the output is printed in the order below.
 out="$(mktemp -d "${TMPDIR:-/tmp}/check.XXXXXX")" || exit 1
 # Without job control a background job ignores Ctrl-C and shares this process group, so its children
