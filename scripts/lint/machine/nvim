@@ -12,15 +12,21 @@ export NVIM_LOG_FILE=/dev/null
 unset KAGO_DEV
 
 cat >"$XDG_CONFIG_HOME/check.lua" <<'LUA'
+local function check()
+  local messages = vim.api.nvim_exec2('messages', { output = true }).output
+  local status = require('kago.distro').status
+  assert(status.done and #status.failures == 0, 'kago.distro.setup() did not succeed')
+  -- An uncaught error in a vim.schedule callback has neither a number nor 'Error '.
+  for _, pattern in ipairs({ 'E%d+:', 'Error ', 'stack traceback' }) do
+    assert(not messages:find(pattern), 'startup reported an error')
+  end
+end
 -- Deferred, so that errors from VimEnter and vim.schedule are in :messages by then.
 vim.defer_fn(function()
-  local messages = vim.api.nvim_exec2('messages', { output = true }).output
-  local loaded, distro = pcall(require, 'kago.distro')
-  local status = loaded and distro.status or {}
-  -- An uncaught error in a vim.schedule callback has neither a number nor 'Error '.
-  local failed = messages:find('E%d+:') or messages:find('Error ') or messages:find('stack traceback')
-  if failed or not status.done or #status.failures > 0 then
-    io.stderr:write('\nNeovim の起動でエラーが出たか、kago.distro の setup() が終わっていない\n')
+  -- An error here would leave Neovim waiting.
+  local ok, err = pcall(check)
+  if not ok then
+    io.stderr:write('\nNeovim の起動に失敗した: ' .. tostring(err) .. '\n')
     vim.cmd('1cquit')
   end
   vim.cmd('qall!')

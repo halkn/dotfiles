@@ -28,6 +28,7 @@ queue 0 "$good"
 queue 1 "$(stub false '')"
 queue 1 "$(stub true "'gitsigns'")"
 queue 1 'vim.o.number = true'
+queue 1 "package.loaded['kago.distro'] = { status = { done = true } }"
 queue 1 "$good error('boom')"
 queue 1 "$good local = 1"
 queue 1 "$good vim.schedule(function() error('boom') end)"
