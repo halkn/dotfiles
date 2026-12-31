@@ -119,6 +119,7 @@ Azure DevOps の PR コメントには `allow` の例外が届かない。書き
 | `claude/` | Claude Code が読み込む・実行する。自己改変には人の確認を挟む。`.claude/settings*.json` も同じ理由で ask に置く |
 | `.config/git` | 書き換えた直後の `git push` で hook が sandbox の外で動き、人がレビューする間が無い |
 | `.config/herdr/plugins` | gitignore されていて `git status` に出ず、設定もコマンドを持ちうる |
+| `.tools/` | gitignore されていて `git status` に出ず、人が端末で検査を実行すると中のバイナリが sandbox の外で動く |
 
 塞いだパスを変える git の操作は sandbox 内で途中まで進んで失敗し、作業ツリーが新旧混在になる。そのため、`block-prompting-shapes.sh` が `git switch` / `checkout` / `merge` / `restore` を実行前に止める。見るのは、作業中のリポジトリが `.claude/settings.json` に宣言した `denyWrite` だけにする。判定できない形は実行させ、sandbox の失敗に任せる。
 

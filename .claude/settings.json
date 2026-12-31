@@ -10,9 +10,11 @@
   "permissions": {
     "allow": [
       "Bash(scripts/check)",
+      "Bash(scripts/check --all)",
       "Bash(scripts/check --all --machine)",
       "Bash(scripts/fmt)",
       "Bash(scripts/fmt --check)",
+      "Bash(scripts/fmt --all)",
       "Bash(scripts/fmt --all --machine)",
       "Bash(scripts/fmt --check --all --machine)",
       "Bash(mise tasks)",
@@ -40,7 +42,8 @@
       "Bash(mise bootstrap * --force-dotfiles*)",
       "Edit(/claude/**)",
       "Edit(/.config/git/**)",
-      "Edit(/.config/herdr/plugins/**)"
+      "Edit(/.config/herdr/plugins/**)",
+      "Edit(/.tools/**)"
     ]
   },
   "sandbox": {
@@ -48,7 +51,8 @@
       "denyWrite": [
         "./claude",
         "./.config/git",
-        "./.config/herdr/plugins"
+        "./.config/herdr/plugins",
+        "./.tools"
       ]
     }
   }
