@@ -196,7 +196,9 @@ mise の `env` は `.claude/settings.json` に置き、このリポジトリの�
   - ask には置かない。ask にすると、承認で実行されてしまう。rpo は gh を使わずに GitHub API へ書くので、gh のパターンにも当たらない
   - 読取だけの `rpo setup --dry-run` も同じ deny のパターンで止まる
 - Azure DevOps の merge も gh と同じく ask に置く。plugin の規範が読み込まれないセッションでも止めるため。auto-complete も、ポリシーを満たした時点で merge されるので同じに扱う。ブランチポリシーの変更は plugin の規範だけで守り、問題が出たら ask に足す
-- 人の gh のトークンにも Claude の作業に要らない scope（`admin:public_key`・`workflow`）は付けない。git の通信は SSH で行い、gh のトークンを使わない
+- GitHub への git の通信は HTTPS で行い、gh のトークンで認証する。端末ごとに SSH 鍵を管理せず、ログインを `gh auth login` だけで済ませるため
+- 人の gh のトークンに足す scope は `workflow` だけにする。`.github/workflows/` を変える push に要るため。Claude の push も同じトークンを使うので、作業ブランチの workflow を Claude が変えられることは受け入れる
+  - `admin:public_key` は付けない。gh で SSH 鍵を登録しないため
 - 他のリポジトリの GitHub 操作は `gh -R` で行い、push はそのリポジトリで起動したセッションから行う。コマンドの打ち方は hook の拒否のメッセージに任せる
 
 ## worktree の基準
