@@ -1,0 +1,3 @@
+# In minutes; the same delay as minimum_release_age in .config/mise/config.toml. This is pnpm's
+# default too, but only a value written here makes pnpm fail when no version is old enough.
+minimumReleaseAge: 1440

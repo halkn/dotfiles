@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "devDependencies": {
+    "arbitre": "aqua:jdx/arbitre@^3.2.0",
+    "rumdl": "aqua:rvben/rumdl@^0.4.5",
+    "ryl": "aqua:owenlamont/ryl@^0.31.0",
+    "shuck": "aqua:ewhauser/shuck@^0.2.13",
+    "stylua": "aqua:JohnnyMorganz/StyLua@^2.7.0"
+  },
+  "dependenciesMeta": {
+    "arbitre": { "tool": true },
+    "rumdl": { "tool": true },
+    "ryl": { "tool": true },
+    "shuck": { "tool": true },
+    "stylua": { "tool": true }
+  }
+}

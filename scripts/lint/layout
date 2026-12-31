@@ -59,14 +59,14 @@ while IFS= read -r f; do
 done <<<"$files"
 
 while IFS= read -r f; do
-  [[ $f == scripts/lint/*/* && ! $f =~ ^scripts/lint/(extended|machine)/[^/]+$ ]] &&
-    report "$f" 'scripts/check が走らせない場所にある。基本検査は scripts/lint/ の直下に、それ以外は scripts/lint/ の extended/ か machine/ に置く'
+  [[ $f == scripts/lint/*/* && ! $f =~ ^scripts/lint/machine/[^/]+$ ]] &&
+    report "$f" 'scripts/check が走らせない場所にある。基本検査は scripts/lint/ の直下に、端末の検査は scripts/lint/machine/ に置く'
 done <<<"$files"
 
 while IFS= read -r f; do
   [[ $f == test/* ]] || continue
   [[ $f =~ ^test/(lint/machine|[^/]+)/([^/]+)_test\.sh$ ]] || {
-    report "$f" 'test/ の下のファイルは test/<領域>/<名前>_test.sh（端末構築の検査は test/lint/machine/<名前>_test.sh）にする。scripts/test はこの名前だけを走らせる'
+    report "$f" 'test/ の下のファイルは test/<領域>/<名前>_test.sh（端末の検査は test/lint/machine/<名前>_test.sh）にする。scripts/test はこの名前だけを走らせる'
     continue
   }
   area=${BASH_REMATCH[1]} name=${BASH_REMATCH[2]}

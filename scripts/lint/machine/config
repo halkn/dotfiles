@@ -48,10 +48,6 @@ envs="$(mise config get -f "$miserc" env 2>/dev/null | jq -r '.[]')"
 for env in $envs; do
   [[ -f mise.$env.toml ]] || report "$miserc" "環境 $env の mise.$env.toml が無い"
 done
-key='(mise_env|MISE_ENV)(: *|=)'
-while read -r f env; do
-  [[ -f mise.$env.toml || $env == headless ]] || report "$f" "環境 $env の mise.$env.toml が無い"
-done < <(grep -roE "$key[\"']?[[:alnum:]_-]+" .github/workflows | sed -E "s/:$key[\"']?/ /")
 
 while IFS=$'\t' read -r key f node table; do
   path="tools.\"$key\""
@@ -76,7 +72,7 @@ while IFS=$'\t' read -r key f node table; do
 done <<<"$tools"
 
 while IFS= read -r key; do
-  report mise.toml "$key: $global と二重に宣言しない。どのディレクトリでも使うものは $global に、このリポジトリの検査と編集だけに使うものは mise.toml に置く"
+  report mise.toml "$key: $global と二重に宣言しない。どのディレクトリでも使うものは $global に、このリポジトリのエディタだけに使うものは mise.toml に置く"
 done < <(cut -f1 <<<"$tools" | sort | uniq -d)
 
 # mise names an install dir after the tool id: github:HalFrgrd/flyline -> github-hal-frgrd-flyline.

@@ -13,16 +13,12 @@
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
     "kago.nvim": {
-      "rev": "08e2ecc272ac4cb47355e439ce72e2a582f03433",
+      "rev": "70c857688099e62dd571deeffc901cf1ba4c8676",
       "src": "https://github.com/halkn/kago.nvim"
     },
     "kanagawa.nvim": {
       "rev": "bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3",
       "src": "https://github.com/rebelot/kanagawa.nvim"
-    },
-    "mini.test": {
-      "rev": "e0ef84ad615f8348f451ee29b1d220cb93f6946c",
-      "src": "https://github.com/nvim-mini/mini.test"
     },
     "nvim-treesitter": {
       "rev": "cd617932b93b88306d0e54dfd74b1b79e94ab17a",

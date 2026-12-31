@@ -15,8 +15,8 @@ this repository, and `.config/mise/config.toml` the tools used everywhere.
 | `.claude/` | Claude Code settings for working on this repository | — |
 | `mise.workstation.toml` | Links, OS packages, login shell and Claude Code; `.miserc.toml` selects it by default | — |
 | `mise.toml`, `mise-tasks/` | This repository's own tools, and the tasks below | — |
-| `pyproject.toml`, `uv.lock` | The pinned tools for the basic checks | — |
-| `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository; CI runs `scripts/check --all --machine` | — |
+| `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | The pinned tools for the basic checks | — |
+| `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository; CI runs both | — |
 | `test/` | Tests for the Claude Code hooks, the git `pre-push` hook and the lint rules | — |
 | `docs/` | [Design notes](docs/README.md) for changing this repository | — |
 | `.github/` | CI, Dependabot and the pull request template | — |
@@ -135,16 +135,26 @@ request conventions. It is written for coding agents and applies to people as
 well.
 
 The basic checks need no mise, so they also run in a cloud session or a plain
-clone. They use bash, git, jq, ripgrep with PCRE2 and uv:
+clone. They use bash, git, jq, ripgrep with PCRE2 and pnpm 12.26 or later:
 
 ```sh
-uv sync --locked
+pnpm install --frozen-lockfile
 scripts/check
 ```
 
-`uv sync` downloads from `pypi.org` and `files.pythonhosted.org`, and a Python
-from GitHub if there is none for uv to use. After that, `scripts/check` works
-offline. Without access to PyPI, `scripts/test` still runs the tests for the
-hooks and the lint rules; it is not a substitute for `scripts/check`.
+Neovim uses the same tools to lint and format the files here, so it needs the
+first command too, again after every change to the lockfile.
 
-Dependabot updates `uv.lock`. To do it by hand, run `uv lock --upgrade`.
+Claude Code's cloud sessions come with pnpm 10.28, which fails with
+`ERR_PNPM_NOT_SUPPORTED_ARCHIVE`. Put `npm install -g pnpm@12` in the setup
+script of the cloud environment.
+
+`pnpm install` downloads the tools from GitHub releases. After that,
+`scripts/check` works offline. Without access to GitHub, `scripts/test` still
+runs the tests for the hooks and the lint rules; it is not a substitute for
+`scripts/check`.
+
+`scripts/check --machine` runs mise and Neovim on their configuration, so it
+needs a machine set up with `mise bootstrap`.
+
+The tools are updated by hand, with `pnpm update --latest`.
