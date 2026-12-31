@@ -19,8 +19,8 @@
 
 ## Verification
 
-- 変更したら `scripts/fmt`、`scripts/check` の順に実行する
-- ツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは動く検査だけを走らせ、残りは PR の CI の結果で確かめる
+- 変更したら `scripts/fmt --all --machine`、`scripts/check --all --machine` の順に実行する
+- ツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは引数なしの `scripts/check` のうち動く検査だけを走らせ、残りは PR の CI の結果で確かめる
 - クラウドのセッションで直した変更は macOS で確かめていないので、PR 本文の「範囲外 / 既知の問題」にそう書く
 
 ## Conventions
@@ -32,7 +32,7 @@
 
 この節は手元の端末の Claude Code だけに当てはまる。`.claude/settings.json` の `denyWrite` に書いたパスは Bash から書けない。
 
-- `denyWrite` のファイルは Edit / Write tool で編集する。`scripts/fmt` が書込で失敗したら、`scripts/fmt --check` の差分を Edit で当てる
+- `denyWrite` のファイルは Edit / Write tool で編集する。`scripts/fmt` が書込で失敗したら、同じ引数に `--check` を足した差分を Edit で当てる
 - `denyWrite` のパスを変える git の操作のうち、hook が実行前に止めない形（`reset --hard`・`rebase`・`stash pop`・`cherry-pick`・alias・引用符や変数を含む引数）は、途中で失敗して作業ツリーが新旧混在になる。Bash で実行せず、ユーザーに `!` で頼む
 - `.config/zsh/.zshrc` は `denyWrite` に無いが、sandbox が同じく Bash から書かせない。このファイルを変える git の操作は `git switch` も含めて hook が止めないので、ユーザーに `!` で頼む
 - マージ直後に main へ移るときは、tree が同じなら `git update-ref refs/heads/main origin/main` の後に `git switch main` を実行する。tree が違うなら、ユーザーに `! git sm` を頼む

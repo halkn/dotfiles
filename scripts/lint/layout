@@ -7,6 +7,12 @@ report() {
   rc=1
 }
 
+# Without PCRE2 the checks below fail to run, which looks the same as finding nothing.
+rg --pcre2-version >/dev/null || {
+  report rg 'PCRE2 に対応した ripgrep が要る'
+  exit 1
+}
+
 files="$(git ls-files)" || exit 1
 shebang() {
   local first=
@@ -53,9 +59,14 @@ while IFS= read -r f; do
 done <<<"$files"
 
 while IFS= read -r f; do
+  [[ $f == scripts/lint/*/* && ! $f =~ ^scripts/lint/(extended|machine)/[^/]+$ ]] &&
+    report "$f" 'scripts/check が走らせない場所にある。基本検査は scripts/lint/ の直下に、それ以外は scripts/lint/ の extended/ か machine/ に置く'
+done <<<"$files"
+
+while IFS= read -r f; do
   [[ $f == test/* ]] || continue
-  [[ $f =~ ^test/([^/]+)/(.+)_test\.sh$ ]] || {
-    report "$f" 'test/ の下のファイルは test/<領域>/<名前>_test.sh にする。scripts/test はこの名前だけを走らせる'
+  [[ $f =~ ^test/(lint/machine|[^/]+)/([^/]+)_test\.sh$ ]] || {
+    report "$f" 'test/ の下のファイルは test/<領域>/<名前>_test.sh（端末構築の検査は test/lint/machine/<名前>_test.sh）にする。scripts/test はこの名前だけを走らせる'
     continue
   }
   area=${BASH_REMATCH[1]} name=${BASH_REMATCH[2]}
@@ -65,7 +76,7 @@ while IFS= read -r f; do
       [[ $name != open-worktree ]] || target=claude/open-worktree.sh
       ;;
     git) target=".config/git/hooks/$name" ;;
-    lint) target="scripts/lint/$name" ;;
+    lint | lint/machine) target="scripts/$area/$name" ;;
     *) target= ;;
   esac
   if [[ -z $target ]]; then
@@ -78,7 +89,7 @@ while IFS= read -r f; do
   case $f in
     claude/hooks/*.sh | claude/open-worktree.sh) want="test/claude/$(basename "$f" .sh)_test.sh" ;;
     .config/git/hooks/*) want="test/git/$(basename "$f")_test.sh" ;;
-    scripts/lint/claude | scripts/lint/config | scripts/lint/layout) want="test/lint/${f##*/}_test.sh" ;;
+    scripts/lint/machine/* | scripts/lint/claude | scripts/lint/layout) want="test/${f#scripts/}_test.sh" ;;
     *) continue ;;
   esac
   grep -qxF "$want" <<<"$files" || report "$f" "テストの $want が無い"
