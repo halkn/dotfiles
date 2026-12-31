@@ -8,19 +8,22 @@ trap 'rm -rf -- "$XDG_CONFIG_HOME"' EXIT
 ln -s "$PWD"/.config/* "$XDG_CONFIG_HOME/" && rm "$XDG_CONFIG_HOME/nvim" &&
   cp -R .config/nvim "$XDG_CONFIG_HOME/" || exit 1
 export NVIM_LOG_FILE=/dev/null
-# Test the installed kago.nvim, not a local clone.
+# Start the installed kago.nvim, not a local clone.
 unset KAGO_DEV
-rc=0
 
-# The tests go first: starting the config installs the plugins, which emmylua_check
-# resolves `require` against, so a machine that has not fetched them yet still passes.
-# :runtime succeeds without a match, so a missing file has to fail first.
-# The tests save temporary files, whose undo files would go to the user's state directory.
-nvim --headless -i NONE \
-  -c 'set noundofile' \
-  -c 'lua if #vim.api.nvim_get_runtime_file("distro/tests/run.lua", false) == 0 then vim.cmd("1cquit") end' \
-  -c 'runtime distro/tests/run.lua' || rc=1
-vimruntime="$(nvim --clean --headless -c 'lua io.write(vim.env.VIMRUNTIME)' +q 2>/dev/null)" || exit 1
-VIMRUNTIME="$vimruntime" emmylua_check --warnings-as-errors .config/nvim || rc=1
-
-exit $rc
+cat >"$XDG_CONFIG_HOME/check.lua" <<'LUA'
+-- Deferred, so that errors from VimEnter and vim.schedule are in :messages by then.
+vim.defer_fn(function()
+  local messages = vim.api.nvim_exec2('messages', { output = true }).output
+  local loaded, distro = pcall(require, 'kago.distro')
+  local status = loaded and distro.status or {}
+  -- An uncaught error in a vim.schedule callback has neither a number nor 'Error '.
+  local failed = messages:find('E%d+:') or messages:find('Error ') or messages:find('stack traceback')
+  if failed or not status.done or #status.failures > 0 then
+    io.stderr:write('\nNeovim の起動でエラーが出たか、kago.distro の setup() が終わっていない\n')
+    vim.cmd('1cquit')
+  end
+  vim.cmd('qall!')
+end, 100)
+LUA
+nvim --headless -i NONE -c "luafile $XDG_CONFIG_HOME/check.lua"

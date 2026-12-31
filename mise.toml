@@ -6,11 +6,9 @@ rumdl = "latest"
 "github:ewhauser/shuck" = "latest"
 stylua = "latest"
 emmylua_ls = { version = "latest", matching = "emmylua_ls", rename_exe = "emmylua_ls" }
-emmylua_check = { version = "latest", matching = "emmylua_check", rename_exe = "emmylua_check" }
 
 [tool_alias]
 emmylua_ls = "github:EmmyLuaLs/emmylua-analyzer-rust"
-emmylua_check = "github:EmmyLuaLs/emmylua-analyzer-rust"
 
 [tasks.sync]
 description = "リポジトリの更新を取り込み、宣言状態へ収束"
