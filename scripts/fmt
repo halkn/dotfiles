@@ -4,6 +4,8 @@ set -uo pipefail
 # shuck's cache path is relative (docs/shell.md), so every tool runs from the root.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
+# ~/.config may not link to this repository.
+export XDG_CONFIG_HOME="$PWD/.config"
 # `mise fmt` skips the file of an environment that is not selected, so select them all.
 MISE_ENV="$(git ls-files 'mise.*.toml' | sed 's/^mise\.//; s/\.toml$//' | paste -sd, -)"
 export MISE_ENV
