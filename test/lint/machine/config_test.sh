@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-repo="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
+repo="$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/lint-config.XXXXXX")" || exit 1
 trap 'rm -rf -- "$tmp"' EXIT
 # A failed init must not let git reach the repo that holds $TMPDIR.
@@ -20,10 +20,10 @@ n=0
 try() {
   local w=$tmp/$n out code
   cp -Rp "$clean" "$w"
-  out="$(cd "$w" && eval "$3" && "$repo/scripts/lint/config" 2>&1)"
+  out="$(cd "$w" && eval "$3" && "$repo/scripts/lint/machine/config" 2>&1)"
   code=$?
   [[ $code -eq $1 && $out == *"$2"* ]] && return
-  printf 'FAIL lint/config: %s: want exit %s "%s", got %s: %s\n' "$3" "$1" "$2" "$code" "$out" >&2
+  printf 'FAIL lint/machine/config: %s: want exit %s "%s", got %s: %s\n' "$3" "$1" "$2" "$code" "$out" >&2
   : >"$tmp/failed"
 }
 queue() {
@@ -74,12 +74,12 @@ bad 'bootstrap.user.login_shel は未知のキー' "swap mise.workstation.toml l
 empty=$tmp/empty
 cp -Rp "$clean" "$empty"
 printf '[settings]\nauto_install = false\n' >"$empty/$config"
-out="$(cd "$empty" && "$repo/scripts/lint/config" 2>&1)"
+out="$(cd "$empty" && "$repo/scripts/lint/machine/config" 2>&1)"
 [[ $? -eq 1 && $out == "$config: [tools] を読めない" ]] || {
-  printf 'FAIL lint/config: [tools] が無いときの出力が違う: %s\n' "$out" >&2
+  printf 'FAIL lint/machine/config: [tools] が無いときの出力が違う: %s\n' "$out" >&2
   : >"$tmp/failed"
 }
 
 wait
 [[ ! -e $tmp/failed ]] || exit 1
-echo 'lint/config_test: ok'
+echo 'lint/machine/config_test: ok'

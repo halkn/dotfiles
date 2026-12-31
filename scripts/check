@@ -3,6 +3,18 @@ set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
+all=0 machine=0
+for arg in "$@"; do
+  case $arg in
+    --all) all=1 ;;
+    --machine) machine=1 ;;
+    *)
+      echo '使い方: scripts/check [--all] [--machine]' >&2
+      exit 2
+      ;;
+  esac
+done
+
 # Every step runs at once and only reads the repository; the output is printed in the order below.
 out="$(mktemp -d "${TMPDIR:-/tmp}/check.XXXXXX")" || exit 1
 # Without job control a background job ignores Ctrl-C and shares this process group, so its children
@@ -46,17 +58,31 @@ step() {
   names+=("$name") pids+=("$!")
 }
 
-step fmt scripts/fmt --check
-for f in scripts/lint/*; do
-  step "lint/${f##*/}" "$f"
-done
-step shell shuck check .
-step yaml ryl check .
-# shellcheck is on the ubuntu runner but not on macOS, so leaving it to PATH would make CI fail
-# where it passes locally. The run: steps are one-line commands; shell-syntax still parses them.
-step actions arbitre --shellcheck=
-step test scripts/test
-step 'git diff --check' git diff --check
+lint() {
+  local f
+  for f in "$@"; do
+    [[ -d $f ]] || step "${f#scripts/}" "$f"
+  done
+}
+
+step fmt scripts/fmt --check "$@"
+if ((all || !machine)); then
+  lint scripts/lint/*
+  step shell shuck check .
+  step yaml ryl check .
+  # shellcheck is on the ubuntu runner but not on macOS, so leaving it to PATH would make CI fail
+  # where it passes locally. The run: steps are one-line commands; shell-syntax still parses them.
+  step actions arbitre --shellcheck=
+  step test scripts/test
+  step 'git diff --check' git diff --check
+fi
+if ((all)); then
+  lint scripts/lint/extended/*
+fi
+if ((machine)); then
+  lint scripts/lint/machine/*
+  step test/lint/machine scripts/test --machine
+fi
 
 for i in "${!names[@]}"; do
   titled=$i

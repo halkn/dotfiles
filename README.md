@@ -15,7 +15,7 @@ this repository, and `.config/mise/config.toml` the tools used everywhere.
 | `.claude/` | Claude Code settings for working on this repository | — |
 | `mise.workstation.toml` | Links, OS packages, login shell and Claude Code; `.miserc.toml` selects it by default | — |
 | `mise.toml`, `mise-tasks/` | This repository's own tools, and the tasks below | — |
-| `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository, as CI does | — |
+| `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository; CI runs `scripts/check --all --machine` | — |
 | `test/` | Tests for the Claude Code hooks, the git `pre-push` hook and the lint rules | — |
 | `docs/` | [Design notes](docs/README.md) for changing this repository | — |
 | `.github/` | CI, Dependabot and the pull request template | — |

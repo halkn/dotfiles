@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
+case ${1-} in
+  '') files=(test/*/*_test.sh) ;;
+  --machine) files=(test/lint/machine/*_test.sh) ;;
+  *)
+    echo '使い方: scripts/test [--machine]' >&2
+    exit 2
+    ;;
+esac
+
 # xargs stops starting files when one exits 255 or dies from a signal, so exit 1 instead.
-printf '%s\0' test/*/*_test.sh | xargs -0 -n 1 -P 4 bash -c 'bash "$1" || exit 1' _
+printf '%s\0' "${files[@]}" | xargs -0 -n 1 -P 4 bash -c 'bash "$1" || exit 1' _
