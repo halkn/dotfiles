@@ -7,8 +7,14 @@ on:
       - .config/mise/**
       - .github/workflows/bootstrap.yml
       - .miserc.toml
+      - mise-tasks/**
       - mise.toml
       - mise.workstation.toml
+      - scripts/check
+      - scripts/fmt
+      - scripts/lint/machine/**
+      - scripts/test
+      - test/lint/machine/**
   schedule:
     - cron: '47 0 * * 1'
 
@@ -45,5 +51,7 @@ jobs:
           # The runners share the anonymous rate limit.
           MISE_GITHUB_TOKEN: ${{ github.token }}
       - run: mise -C "$CLONE" bootstrap status --missing
+      - run: scripts/check --machine
+        working-directory: ${{ env.CLONE }}
       # `status` covers neither the final hook nor what a new shell finds.
       - run: cd && env -i HOME="$HOME" TERM=xterm bash -lic 'claude --version && nvim --version'
