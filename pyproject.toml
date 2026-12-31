@@ -1,0 +1,20 @@
+[project]
+name = "dotfiles"
+version = "0"
+# ryl needs 3.11.
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = [
+  "arbitre",
+  "rumdl",
+  "ryl",
+  "shuck-cli",
+]
+
+[tool.uv]
+package = false
+# Installs wheels only, so preparing the checks runs no build scripts.
+no-build = true
+# Same delay as minimum_release_age in .config/mise/config.toml.
+exclude-newer = "1 day"

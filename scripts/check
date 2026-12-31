@@ -68,11 +68,11 @@ lint() {
 step fmt scripts/fmt --check "$@"
 if ((all || !machine)); then
   lint scripts/lint/*
-  step shell shuck check .
-  step yaml ryl check .
+  step shell .venv/bin/shuck check .
+  step yaml .venv/bin/ryl check .
   # shellcheck is on the ubuntu runner but not on macOS, so leaving it to PATH would make CI fail
   # where it passes locally. The run: steps are one-line commands; shell-syntax still parses them.
-  step actions arbitre --shellcheck=
+  step actions .venv/bin/arbitre --shellcheck=
   step test scripts/test
   step 'git diff --check' git diff --check
 fi

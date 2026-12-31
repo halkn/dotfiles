@@ -1,0 +1,90 @@
+version = 1
+revision = 5
+requires-python = ">=3.11"
+
+[options]
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer-span = "P1D"
+
+[[package]]
+name = "arbitre"
+version = "3.2.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a1/a9/a3b075f639aedb2888727c76024cf348bd1e3e0762be457a6ab507c4c217/arbitre-3.2.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:2880486bd787b37d6c1a33f6b60bc13dd14ea834471e7e170d6d85ec4a893802", size = 9565187, upload-time = "2026-12-26T16:12:35.74Z" },
+    { url = "https://files.pythonhosted.org/packages/42/ab/eb4ce89ccf1a0f56ec10738409b2d5ed2a51e702b481ed5dcc9116a94ac9/arbitre-3.2.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:bb04c2787d03ebc11f4f7a53f9819cfff2bf444f2e95ce807d6e6c074efd7395", size = 8627205, upload-time = "2026-12-26T16:12:37.637Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/6e/02246c0c2e2dab16a748374f581465b04cb2149e08dc725ce5c9ba2c064f/arbitre-3.2.0-py3-none-manylinux_2_17_aarch64.whl", hash = "sha256:1a6235b5d3179b645988355270896b6b58dcdaa4a87988b3143b321ddd97d939", size = 8859876, upload-time = "2026-12-26T16:12:39.57Z" },
+    { url = "https://files.pythonhosted.org/packages/21/7c/a2018f5c8b844d5b19eed6eec85007d1ccac5a2046250890cb73da243f36/arbitre-3.2.0-py3-none-manylinux_2_17_x86_64.whl", hash = "sha256:92f9ee005e38ba7c38c6c7b1354f771ac3216a6bffe3e9e586884b21298d569a", size = 9735997, upload-time = "2026-12-26T16:12:41.432Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/34/7dae24c2067530403851c3e7b86e2e9f31a6aac6d72d551396e7d77e9844/arbitre-3.2.0-py3-none-win_amd64.whl", hash = "sha256:ff28ed4d1e2163050a9bfd5ffd066a7bcba265b7cbab2aa43d1e8ac05ac48605", size = 9158872, upload-time = "2026-12-26T16:12:43.671Z" },
+    { url = "https://files.pythonhosted.org/packages/06/59/5b5ba0c10d5dce00a905560ca4b6a8353bce1bfa81b792b1cb87c6070606/arbitre-3.2.0-py3-none-win_arm64.whl", hash = "sha256:4b7068a89e363044fc42892139a97f1315015dccefaf6afe9e51a91fe37824d6", size = 8631338, upload-time = "2026-12-26T16:12:45.507Z" },
+]
+
+[[package]]
+name = "dotfiles"
+version = "0"
+source = { virtual = "." }
+
+[package.dev-dependencies]
+dev = [
+    { name = "arbitre" },
+    { name = "rumdl" },
+    { name = "ryl" },
+    { name = "shuck-cli" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "arbitre" },
+    { name = "rumdl" },
+    { name = "ryl" },
+    { name = "shuck-cli" },
+]
+
+[[package]]
+name = "rumdl"
+version = "0.4.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5e/e7/cde3ddad346911099f5273049ffdfad7b99f38e84d0496b7d9d8d6c20962/rumdl-0.4.5.tar.gz", hash = "sha256:f0c18e2d577cb8d8e56b6326833d8ab0521728753aba4618a2038485df654e08", size = 7155256, upload-time = "2026-12-29T18:48:48.269Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/98/1a/a3a07df818e08a9d682e354df3c19eca21737631807644048bf816a58c05/rumdl-0.4.5-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:03663ee5a63ce9393ab910b11ef2042eb2b2e2dc1f755e750af0edf769cf7596", size = 11238021, upload-time = "2026-12-29T18:48:40.562Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/f6/6e72ad0576f25c4fe0b99146adb791f330c47992918a620fda99c2596073/rumdl-0.4.5-py3-none-macosx_11_0_arm64.whl", hash = "sha256:da7d9d08b86eb4fd406d160dbd852af2aa2d848b6d23857884ca131bf5669528", size = 10379640, upload-time = "2026-12-29T18:48:33.541Z" },
+    { url = "https://files.pythonhosted.org/packages/88/64/2562cff12dbe3d59726c4b8b91b097f9ac4f13d5de0bca56c6ee32091aa6/rumdl-0.4.5-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:cde7593592e903d12051829bada0b10a816d7820968d658617c5917b0cdb992f", size = 10716834, upload-time = "2026-12-29T18:48:36.314Z" },
+    { url = "https://files.pythonhosted.org/packages/86/8d/293a41ab3b6ca0b41971fe0f6438a2b96fba5d0cdc452c32a7350313de78/rumdl-0.4.5-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:fe2945f1a7a6abbb71f638971391c693bdb0469e6e42c2487afb3cf59ccbdd3a", size = 11659783, upload-time = "2026-12-29T18:48:44.526Z" },
+    { url = "https://files.pythonhosted.org/packages/61/fe/906611281dbba2b5ecc9d8e862f50b0abaa77f1c43af8224b25cbb8847b9/rumdl-0.4.5-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:826c7ac2b63f991b89821ef9ab1c12722988f92dace9d1998d44b4e8acce69a4", size = 10686115, upload-time = "2026-12-29T18:48:38.289Z" },
+    { url = "https://files.pythonhosted.org/packages/06/b3/baff37fb10af7555542ebeb676620ed348b2384feb34b366eac88455eeb3/rumdl-0.4.5-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:e5e006dede1d798d3458cbac2fee714ce52bea2449a0a8150f14f52bc9282fd1", size = 11629362, upload-time = "2026-12-29T18:48:46.445Z" },
+    { url = "https://files.pythonhosted.org/packages/be/0c/650d97b7014f524b3176a290360dcc867a079e788763c484c4bd95793236/rumdl-0.4.5-py3-none-win_amd64.whl", hash = "sha256:d6c6b9bf23685f220fb963d9171a3ac8856b8a2068172a0d89392bfb471b861c", size = 11861882, upload-time = "2026-12-29T18:48:42.65Z" },
+]
+
+[[package]]
+name = "ryl"
+version = "0.31.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c1/fc/4ce081e162468c397a20e7b028f986b912d0a2465269cf94e897c223c2cd/ryl-0.31.0.tar.gz", hash = "sha256:11ce1d218259e208dd8f36c2232daae9857b6f4c25309d3a319e8672dfaff817", size = 1209091, upload-time = "2026-12-24T14:02:31.19Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/02/2c/eb3b1bb76f84427d4cc7e1f5cd657060c8fcb32a522944ec579fbc5e62ab/ryl-0.31.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:18129cca72526bf436e791e8337bceb686c1b70e8acfae5857d92cd5754bc51a", size = 6824060, upload-time = "2026-12-24T14:02:10.998Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/1f/95a77cc4683ffaf43ed885ceab6c4e7ee6209e9eeadaaf00ab84a15797ad/ryl-0.31.0-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:f5519e8c3151553035425841f977007f109f809c9260b0034f98ffa6a928645b", size = 7011923, upload-time = "2026-12-24T14:02:12.966Z" },
+    { url = "https://files.pythonhosted.org/packages/54/f9/b9425796dbf655ae3de6f0975fa95571a9feb4af579bd0abb819f3be7991/ryl-0.31.0-py3-none-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:c9de4d374e8f57872983ca338274399fb5c117bcf121aab5d0f9e30c35bfaa41", size = 7010243, upload-time = "2026-12-24T14:02:14.862Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/49/28d7676680112c6dfe2a03c479af5480b98c5a328cfc7637ff3522e941ed/ryl-0.31.0-py3-none-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:685d11510c1d57c5bbd834089df2130dee0c09560fa8ea3efdead3ca12837631", size = 7645419, upload-time = "2026-12-24T14:02:16.631Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/be/d656c15c0b0f43a46d445e6fe6acb7490f40377593b06993172c3e2c97f0/ryl-0.31.0-py3-none-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:45a4c4318bc331eb926ec1f999f324e305beda294eb0457b12f3ff7876cb9b3c", size = 7981058, upload-time = "2026-12-24T14:02:18.495Z" },
+    { url = "https://files.pythonhosted.org/packages/b8/5c/83f36ff6a0ab97fb84d31e87e37926210e71109f8bd199777239c48cd1e9/ryl-0.31.0-py3-none-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:432bc33c0ebcbad88c1e67fdc626b020bcd20d8d02f049e7eaf82259ae645326", size = 8239371, upload-time = "2026-12-24T14:02:20.351Z" },
+    { url = "https://files.pythonhosted.org/packages/59/89/faa14448d716a04e7549b83e25dc34007d4b0b8055ef014d884746803bb6/ryl-0.31.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:fed50fd53db6e0c502411bc279ab8ef497f4af080bd018655c3335a28dbc18ac", size = 7538594, upload-time = "2026-12-24T14:02:22.655Z" },
+    { url = "https://files.pythonhosted.org/packages/80/ae/7ee4c3fa50bbd07bd7d1a8ff8df05d5f9cce6f72a5d9fd1f46cda428ff6b/ryl-0.31.0-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:8a257d700846a0489bcc5ac21e919fcf72e5f24fdd19fad4fad2f693b636a60b", size = 6986488, upload-time = "2026-12-24T14:02:24.366Z" },
+    { url = "https://files.pythonhosted.org/packages/07/36/ae25f88582a211673470a8c31b38480d0eb8d116e5da7609b6ea9bcb350d/ryl-0.31.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:416acff1d7e028e25e341b18ed1fbe6e6a6738fa39a43ad1b332d9bcf9f6902e", size = 7625146, upload-time = "2026-12-24T14:02:26.048Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/c7/1eda708b98300c04b8d13d5d7a2e77b3dda943283a7060fac6ba0cb676b0/ryl-0.31.0-py3-none-win_amd64.whl", hash = "sha256:af1d6dc2fde03860e71daa44d1b63d74c6da322f2f0827da82780cad92bf13c8", size = 7857040, upload-time = "2026-12-24T14:02:27.937Z" },
+    { url = "https://files.pythonhosted.org/packages/76/f7/fa4b02428288a2efbb2fc6c945feff25d26823a2d053570f1d523c940610/ryl-0.31.0-py3-none-win_arm64.whl", hash = "sha256:6b5f81df9941d454314bc5020710532c58caddc783dad3447e2c1d4a782754b2", size = 7246416, upload-time = "2026-12-24T14:02:29.677Z" },
+]
+
+[[package]]
+name = "shuck-cli"
+version = "0.2.13"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/03/47/7a06eda3451c3554c4d549f503891873c0ada5a234a78d83cdcb1bd320c8/shuck_cli-0.2.13-py3-none-macosx_11_0_arm64.whl", hash = "sha256:0945787aba1347f0f284ee1acdce65e0bc087cfc64ac39c2b7504ef812b52251", size = 5925979, upload-time = "2026-12-15T13:08:23.024Z" },
+    { url = "https://files.pythonhosted.org/packages/43/64/e401361b2892391bedd040de0da13d61f3e591ab4efa92bf07b6938814d1/shuck_cli-0.2.13-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:9f9dab1802b882348a1146d82af8b459fc85e7adb78f45ac3a8450276000f4ee", size = 6266643, upload-time = "2026-12-15T13:08:25.282Z" },
+    { url = "https://files.pythonhosted.org/packages/86/4c/ec958f152684f53eb4c87f2718c68dc61bd8f2bf2901e328d15f6fad56fe/shuck_cli-0.2.13-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:d89b114046e7a141798b2e3ce679b2bc4026fc1299d948fdb0e333b1943e8cba", size = 6920393, upload-time = "2026-12-15T13:08:27.592Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/fd/527412db3a02fe53ec1064cbe433ae8ab2b3fcc14082f718ab3bf14653a2/shuck_cli-0.2.13-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:1a6f8b2f5917b70eca66f740f546f6469eebdbfe7a674a7ddb6e42d7bc44cd07", size = 6244830, upload-time = "2026-12-15T13:08:29.968Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/c8/e875b1fc1adf958b65538d1111bee81185a9d62f8339d35ca74834159c6a/shuck_cli-0.2.13-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:b03e8182e6005e52588fa4343094062786505c6f67fd743cba304686e9ef1ea1", size = 7009436, upload-time = "2026-12-15T13:08:32.457Z" },
+    { url = "https://files.pythonhosted.org/packages/64/81/7fff014ea144fd46fd7832da985adede3b40754e0afaffacdde97c871c40/shuck_cli-0.2.13-py3-none-win_amd64.whl", hash = "sha256:da973e9ed3fea3574aac417a6a7d10c9200a98da996f066d7480992f77fc3706", size = 6630474, upload-time = "2026-12-15T13:08:34.626Z" },
+]
