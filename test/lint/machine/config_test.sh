@@ -55,16 +55,7 @@ bad 'mise.toml: ruff: 言語の標準で版を固定する' "swap mise.toml '[to
 bad 'mise.toml: rumdl: 版を固定しない' "swap mise.toml '[tools]' \$'[tools]\nrumdl = \"0.4\"'"
 bad 'mise.toml: jq: .config/mise/config.toml と二重に宣言しない' "swap mise.toml '[tools]' \$'[tools]\njq = \"latest\"'"
 
-miserc=.miserc.toml
-bad 'miserc.toml: 環境 workstatoin の mise.workstatoin.toml が無い' "swap $miserc workstation workstatoin"
-bad 'miserc.toml: 環境 headless の mise.headless.toml が無い' "swap $miserc workstation headless"
-bad 'miserc.toml: env を読めない' "swap $miserc 'env =' 'envs ='"
-bad 'mise.workstation.toml: [tools] を置かない' "printf '[tools]\nnode = \"latest\"\n' >>mise.workstation.toml"
-for f in mise.toml $config; do
-  bad "$f: [dotfiles]・[bootstrap] を置かない" "printf '[bootstrap.packages]\n\"apt:jq\" = \"latest\"\n' >>$f"
-  bad "$f: [dotfiles]・[bootstrap] を置かない" "printf '[dotfiles]\n\"~/.x\" = { source = \"x\" }\n' >>$f"
-done
-bad 'bootstrap.user.login_shel は未知のキー' "swap mise.workstation.toml login_shell login_shel"
+bad 'bootstrap.user.login_shel は未知のキー' "swap mise.toml login_shell login_shel"
 
 empty=$tmp/empty
 cp -Rp "$clean" "$empty"

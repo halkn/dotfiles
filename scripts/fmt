@@ -38,9 +38,6 @@ if ((!machine)); then
     failed+=(node_modules)
   fi
 else
-  # `mise fmt` skips the file of an environment that is not selected, so select them all.
-  MISE_ENV="$(git ls-files 'mise.*.toml' | sed 's/^mise\.//; s/\.toml$//' | paste -sd, -)"
-  export MISE_ENV
   # `mise fmt` rewrites every config even when nothing changes, so it runs only when needed.
   if [[ -n $check ]]; then
     step 'mise fmt' mise fmt --check

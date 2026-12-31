@@ -4,6 +4,46 @@ emmylua_ls = { version = "latest", matching = "emmylua_ls", rename_exe = "emmylu
 [tool_alias]
 emmylua_ls = "github:EmmyLuaLs/emmylua-analyzer-rust"
 
+# `~/.claude` cannot be linked as a whole directory because Claude Code writes its own state
+# there, so the glob links each entry of `claude/` instead. `claude/**/*` cannot replace it:
+# it matches both `hooks` and `hooks/*` and fails with a conflicting-declaration error.
+[dotfiles]
+"~/.config/*" = { source = ".config/*" }
+"~/.zshenv" = { source = ".zshenv" }
+# bash has no ZDOTDIR, so the two names it reads point straight into .config/bash.
+"~/.bash_profile" = { source = ".config/bash/bash_profile.bash" }
+"~/.bashrc" = { source = ".config/bash/bashrc.bash" }
+"~/.claude/*" = { source = "claude/*" }
+
+# Of the apt packages below, macOS needs only git and bash-completion: zsh, unzip and curl ship with
+# the OS, and the Claude Code sandbox uses Seatbelt rather than bubblewrap and socat. Its /bin/bash
+# is too old for current bash scripts, hence bash from Homebrew. Homebrew's git replaces Apple's
+# (docs/shell.md).
+# The casks stay off Linux: under WSL the terminal and its font belong to the Windows host.
+[bootstrap.packages]
+"apt:git" = { os = "linux" }
+"apt:curl" = { os = "linux" }
+"apt:zsh" = { os = "linux" }
+"apt:unzip" = { os = "linux" }
+"apt:bubblewrap" = { os = "linux" }
+"apt:socat" = { os = "linux" }
+"apt:bash-completion" = { os = "linux" }
+"brew:bash" = { os = "macos" }
+"brew:bash-completion@2" = { os = "macos" }
+"brew:git" = { os = "macos" }
+"brew-cask:ghostty" = { os = "macos" }
+"brew-cask:font-udev-gothic-nf" = { os = "macos" }
+
+# Absolute paths: a bare name resolves against the caller's PATH, which on a fresh Mac
+# finds /bin/bash (3.2) first. /bin/bash on Ubuntu is the usrmerge link to /usr/bin/bash.
+[bootstrap.user]
+login_shell = "{% if os() == 'macos' %}/opt/homebrew/bin/bash{% else %}/bin/bash{% endif %}"
+
+# Claude Code is in the mise registry, but `claude update` (run by `mise run update`) replaces it
+# in place behind mise's back, so it stays on its own installer.
+[bootstrap.hooks.final]
+run = "command -v claude >/dev/null || curl -fsSL https://claude.ai/install.sh | bash"
+
 [tasks.sync]
 description = "リポジトリの更新を取り込み、宣言状態へ収束"
 run = ["git pull --ff-only", "mise bootstrap --yes"]
