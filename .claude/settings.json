@@ -10,8 +10,11 @@
   "permissions": {
     "allow": [
       "Bash(scripts/check)",
+      "Bash(scripts/check --all --machine)",
       "Bash(scripts/fmt)",
       "Bash(scripts/fmt --check)",
+      "Bash(scripts/fmt --all --machine)",
+      "Bash(scripts/fmt --check --all --machine)",
       "Bash(mise tasks)",
       "Bash(mise tasks ls *)",
       "Bash(mise tasks info *)",
