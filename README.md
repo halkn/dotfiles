@@ -2,7 +2,7 @@
 
 My personal dotfiles for macOS and WSL Ubuntu: bash, Neovim, Claude Code, and
 the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
-`mise.workstation.toml` declares the machine, `mise.toml` the tools that check
+`mise.workstation.toml` declares the machine, `mise.toml` the tools for working on
 this repository, and `.config/mise/config.toml` the tools used everywhere.
 
 ## Layout
@@ -15,6 +15,7 @@ this repository, and `.config/mise/config.toml` the tools used everywhere.
 | `.claude/` | Claude Code settings for working on this repository | — |
 | `mise.workstation.toml` | Links, OS packages, login shell and Claude Code; `.miserc.toml` selects it by default | — |
 | `mise.toml`, `mise-tasks/` | This repository's own tools, and the tasks below | — |
+| `pyproject.toml`, `uv.lock` | The pinned tools for the basic checks | — |
 | `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository; CI runs `scripts/check --all --machine` | — |
 | `test/` | Tests for the Claude Code hooks, the git `pre-push` hook and the lint rules | — |
 | `docs/` | [Design notes](docs/README.md) for changing this repository | — |
@@ -132,3 +133,18 @@ Read the design notes in [docs/](docs/README.md) for the area you are about to
 change. [AGENTS.md](AGENTS.md) has the checks to run and the commit and pull
 request conventions. It is written for coding agents and applies to people as
 well.
+
+The basic checks need no mise, so they also run in a cloud session or a plain
+clone. They use bash, git, jq, ripgrep with PCRE2 and uv:
+
+```sh
+uv sync --locked
+scripts/check
+```
+
+`uv sync` downloads from `pypi.org` and `files.pythonhosted.org`, and a Python
+from GitHub if there is none for uv to use. After that, `scripts/check` works
+offline. Without access to PyPI, `scripts/test` still runs the tests for the
+hooks and the lint rules; it is not a substitute for `scripts/check`.
+
+Dependabot updates `uv.lock`. To do it by hand, run `uv lock --upgrade`.

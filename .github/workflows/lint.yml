@@ -32,4 +32,5 @@ jobs:
           cache_max_age_days: 7
           mise_env: headless
           bootstrap: true
+      - run: uv sync --locked
       - run: scripts/check --all --machine

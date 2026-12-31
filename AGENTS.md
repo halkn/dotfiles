@@ -20,7 +20,8 @@
 ## Verification
 
 - 変更したら `scripts/fmt --all --machine`、`scripts/check --all --machine` の順に実行する
-- ツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは引数なしの `scripts/check` のうち動く検査だけを走らせ、残りは PR の CI の結果で確かめる
+- `.venv` が無いか古いときは `uv sync --locked --offline` を実行する。手元の端末でキャッシュに無くて失敗したら、ユーザーに `! uv sync --locked` を頼む。クラウドのセッションでは `--offline` を外す
+- 他のツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは引数なしの `scripts/check` のうち動く検査だけを走らせ、残りは PR の CI の結果で確かめる
 - クラウドのセッションで直した変更は macOS で確かめていないので、PR 本文の「範囲外 / 既知の問題」にそう書く
 
 ## Conventions
