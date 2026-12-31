@@ -34,7 +34,7 @@ if ((!machine)); then
     step ryl "$bin/ryl" format ${check:+"$check"} .
     step stylua "$bin/stylua" ${check:+"$check"} .config/nvim
   else
-    echo 'node_modules が無いか pnpm-lock.yaml と揃っていない。pnpm install --frozen-lockfile を実行する' >&2
+    echo 'node_modules が無いか pnpm-lock.yaml と揃っていない。pnpm install --frozen-lockfile（pnpm 12.26 以降）を実行する' >&2
     failed+=(node_modules)
   fi
 else

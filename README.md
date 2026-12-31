@@ -145,6 +145,9 @@ scripts/check
 Neovim uses the same tools to lint and format the files here, so it needs the
 first command too, again after every change to the lockfile.
 
+An older pnpm, such as the 10.28 in Claude Code's cloud sessions, fails with
+`ERR_PNPM_NOT_SUPPORTED_ARCHIVE`; run `npm install -g pnpm@12` there first.
+
 `pnpm install` downloads the tools from GitHub releases. After that,
 `scripts/check` works offline. Without access to GitHub, `scripts/test` still
 runs the tests for the hooks and the lint rules; it is not a substitute for
