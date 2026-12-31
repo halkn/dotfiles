@@ -1,6 +1,6 @@
 [tools]
-# rumdl, ryl and shuck are only for the language servers that Neovim starts from PATH; the checks
-# use the versions in uv.lock.
+# Only for Neovim, which starts them from PATH; the checks use the versions in uv.lock and
+# pnpm-lock.yaml.
 rumdl = "latest"
 "aqua:owenlamont/ryl" = "latest"
 "github:ewhauser/shuck" = "latest"

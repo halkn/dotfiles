@@ -1,3 +1,6 @@
+# pnpm writes it, and scripts/fmt compares it with the copy pnpm installed.
+exclude = ["pnpm-lock.yaml"]
+
 [lint.rules]
 anchors = "enable"
 colons = "enable"

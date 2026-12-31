@@ -3,17 +3,13 @@ set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
-all=0 machine=0
-for arg in "$@"; do
-  case $arg in
-    --all) all=1 ;;
-    --machine) machine=1 ;;
-    *)
-      echo '使い方: scripts/check [--all] [--machine]' >&2
-      exit 2
-      ;;
-  esac
-done
+case "$#$*" in
+  0 | 1--machine) ;;
+  *)
+    echo '使い方: scripts/check [--machine]' >&2
+    exit 2
+    ;;
+esac
 
 # Every step runs at once and only reads the repository; the output is printed in the order below.
 out="$(mktemp -d "${TMPDIR:-/tmp}/check.XXXXXX")" || exit 1
@@ -66,7 +62,10 @@ lint() {
 }
 
 step fmt scripts/fmt --check "$@"
-if ((all || !machine)); then
+if [[ ${1-} == --machine ]]; then
+  lint scripts/lint/machine/*
+  step test/lint/machine scripts/test --machine
+else
   lint scripts/lint/*
   step shell .venv/bin/shuck check .
   step yaml .venv/bin/ryl check .
@@ -75,13 +74,6 @@ if ((all || !machine)); then
   step actions .venv/bin/arbitre --shellcheck=
   step test scripts/test
   step 'git diff --check' git diff --check
-fi
-if ((all)); then
-  lint scripts/lint/extended/*
-fi
-if ((machine)); then
-  lint scripts/lint/machine/*
-  step test/lint/machine scripts/test --machine
 fi
 
 for i in "${!names[@]}"; do

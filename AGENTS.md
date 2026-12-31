@@ -8,7 +8,7 @@
 
 | 触る対象 | doc |
 | --- | --- |
-| `mise.toml`・`mise.workstation.toml`・`.miserc.toml`・`mise-tasks/`・`scripts/`・`.config/mise/`、ツールの追加 | [docs/mise.md](docs/mise.md) |
+| `mise.toml`・`mise.workstation.toml`・`.miserc.toml`・`mise-tasks/`・`scripts/`・`package.json`・`pyproject.toml`・`.config/mise/`、ツールの追加 | [docs/mise.md](docs/mise.md) |
 | `.zshenv`・`.config/zsh/`・`.config/bash/`・`.config/herdr/`・`test/` | [docs/shell.md](docs/shell.md) |
 | `.config/nvim/` | [docs/neovim.md](docs/neovim.md) |
 | `claude/`・`.claude/` | [docs/claude-code.md](docs/claude-code.md) |
@@ -19,9 +19,10 @@
 
 ## Verification
 
-- 変更したら `scripts/fmt --all --machine`、`scripts/check --all --machine` の順に実行する
+- 変更したら `scripts/fmt`、`scripts/check` の順に実行する。手元の端末では、続けて `scripts/fmt --machine`、`scripts/check --machine` も実行する
+- `node_modules` が無いか古いときは、手元の端末ではユーザーに `! pnpm install --frozen-lockfile` を頼む。クラウドのセッションでは自分で実行する
 - `.venv` が無いか古いときは `uv sync --locked --offline` を実行する。手元の端末でキャッシュに無くて失敗したら、ユーザーに `! uv sync --locked` を頼む。クラウドのセッションでは `--offline` を外す
-- 他のツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは引数なしの `scripts/check` のうち動く検査だけを走らせ、残りは PR の CI の結果で確かめる
+- 他のツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは `--machine` を使わず、mise と Neovim の設定の検査は PR の CI の結果で確かめる
 - クラウドのセッションで直した変更は macOS で確かめていないので、PR 本文の「範囲外 / 既知の問題」にそう書く
 
 ## Conventions
@@ -33,7 +34,7 @@
 
 この節は手元の端末の Claude Code だけに当てはまる。`.claude/settings.json` の `denyWrite` に書いたパスは Bash から書けない。
 
-- `denyWrite` のファイルは Edit / Write tool で編集する。`scripts/fmt` が書込で失敗したら、`scripts/fmt --check --all --machine` の差分を Edit で当てる
+- `denyWrite` のファイルは Edit / Write tool で編集する。`scripts/fmt` が書込で失敗したら、`scripts/fmt --check` の差分を Edit で当てる
 - `denyWrite` のパスを変える git の操作のうち、hook が実行前に止めない形（`reset --hard`・`rebase`・`stash pop`・`cherry-pick`・alias・引用符や変数を含む引数）は、途中で失敗して作業ツリーが新旧混在になる。Bash で実行せず、ユーザーに `!` で頼む
 - `.config/zsh/.zshrc` は `denyWrite` に無いが、sandbox が同じく Bash から書かせない。このファイルを変える git の操作は `git switch` も含めて hook が止めないので、ユーザーに `!` で頼む
 - マージ直後に main へ移るときは、tree が同じなら `git update-ref refs/heads/main origin/main` の後に `git switch main` を実行する。tree が違うなら、ユーザーに `! git sm` を頼む

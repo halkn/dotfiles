@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "devDependencies": {
+    "stylua": "aqua:JohnnyMorganz/StyLua@^2.7.0"
+  },
+  "dependenciesMeta": {
+    "stylua": {
+      "tool": true
+    }
+  }
+}
