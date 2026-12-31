@@ -2,8 +2,8 @@
 
 My personal dotfiles for macOS and WSL Ubuntu: bash, Neovim, Claude Code, and
 the CLI tooling around them, set up by [mise](https://mise.jdx.dev/):
-`mise.workstation.toml` declares the machine, `mise.toml` the tools for working on
-this repository, and `.config/mise/config.toml` the tools used everywhere.
+`mise.toml` declares the machine and the tools for working on this repository, and
+`.config/mise/config.toml` the tools used everywhere.
 
 ## Layout
 
@@ -13,8 +13,7 @@ this repository, and `.config/mise/config.toml` the tools used everywhere.
 | `.zshenv` | Points zsh at `.config/zsh` | `~/.zshenv` |
 | `claude/` | Claude Code user settings, hooks and global instructions | `~/.claude/*` |
 | `.claude/` | Claude Code settings for working on this repository | — |
-| `mise.workstation.toml` | Links, OS packages, login shell and Claude Code; `.miserc.toml` selects it by default | — |
-| `mise.toml`, `mise-tasks/` | This repository's own tools, and the tasks below | — |
+| `mise.toml`, `mise-tasks/` | Links, OS packages, login shell and Claude Code; this repository's own tools, and the tasks below | — |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | The pinned tools for the basic checks | — |
 | `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository; CI runs both | — |
 | `test/` | Tests for the Claude Code hooks, the git `pre-push` hook and the lint rules | — |

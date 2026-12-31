@@ -1,2 +1,0 @@
-# MISE_ENV=headless leaves out the machine state.
-env = ["workstation"]

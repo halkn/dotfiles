@@ -7,10 +7,8 @@ on:
       - .config/mise/**
       - .config/nvim/**
       - .github/workflows/bootstrap.yml
-      - .miserc.toml
       - mise-tasks/**
       - mise.toml
-      - mise.*.toml
       - scripts/check
       - scripts/fmt
       - scripts/lint/machine/**
@@ -28,7 +26,7 @@ concurrency:
 
 jobs:
   # The setup in README.md on a machine with nothing but mise. It stands in for WSL.
-  workstation:
+  bootstrap:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

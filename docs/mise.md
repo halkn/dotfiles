@@ -1,6 +1,6 @@
 # mise の設計
 
-対象は `mise.toml`・`mise.workstation.toml`・`.miserc.toml`・`.config/mise/`・`mise-tasks/`・`scripts/`・`package.json`。
+対象は `mise.toml`・`.config/mise/`・`mise-tasks/`・`scripts/`・`package.json`。
 
 ## 原則
 
@@ -14,12 +14,9 @@
 
 ## 環境
 
-- 環境の違いは、マシンの状態（リンク・OS パッケージ・ログインシェル・Claude Code 本体）まで管理するかの 1 点だけにする
-- 環境ごとに変えるのは `MISE_ENV` の値だけにし、入口のコマンドは揃える。環境の名前で分岐するスクリプトを書かない
-- 既定は `workstation` にし、マシンの状態を変えずに mise のツールだけを入れる環境では `MISE_ENV=headless` で外す。逆にすると、手元のマシンで指定を忘れたときに、リンクやパッケージがエラーも出ずに古いまま残る
-- 既定の環境はリポジトリ直下の `.miserc.toml` で選ぶ。`.config/mise/` に置くと、`~/.config/mise` のリンクが無いマシンで `mise bootstrap` が何もせずに成功し、リンクを直せない
-- `workstation` の構築の検査に macOS の runner は使わない。待ち時間が長く、普段の Mac で同じ宣言を適用しているため
-- macOS と WSL は別の環境にしない。違うのはパッケージの名前などの実現の仕方だけなので、項目ごとの `os` で分ける
+- mise の環境（`MISE_ENV`）で宣言を分けない。mise で構築するのは端末だけで、CI もその宣言をそのまま適用して確かめるため。端末を構築しない環境の検査は、mise に依存しない[基本検査](#task-と検査の入口)で足りる
+- 構築の検査に macOS の runner は使わない。待ち時間が長く、普段の Mac で同じ宣言を適用しているため
+- macOS と WSL で宣言を分けない。違うのはパッケージの名前などの実現の仕方だけなので、項目ごとの `os` で分ける
 
 ## ツールの宣言先
 
