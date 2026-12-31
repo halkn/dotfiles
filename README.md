@@ -56,12 +56,13 @@ this repository, and `.config/mise/config.toml` the tools used everywhere.
    the same command again.
 
 1. Set your git identity and log in to GitHub. git authenticates to GitHub
-   through `gh`, and `rpo` reads its login.
+   over HTTPS through `gh`, and `rpo` reads its login. Pushing changes to
+   `.github/workflows` needs the `workflow` scope.
 
    ```sh
    git config -f "${XDG_CONFIG_HOME:-$HOME/.config}/git/config.local" user.name "Your Name"
    git config -f "${XDG_CONFIG_HOME:-$HOME/.config}/git/config.local" user.email "you@example.com"
-   gh auth login
+   gh auth login --git-protocol https --scopes workflow
    ```
 
 1. Reopen the terminal and run `herdr` to start [herdr](https://herdr.dev).
