@@ -1,12 +1,12 @@
 # mise の設計
 
-対象は `mise.toml`・`mise.workstation.toml`・`.miserc.toml`・`.config/mise/`・`mise-tasks/`・`scripts/`・`tools.json`。
+対象は `mise.toml`・`mise.workstation.toml`・`.miserc.toml`・`.config/mise/`・`mise-tasks/`・`scripts/`・`package.json`・`pyproject.toml`。
 
 ## 原則
 
 - マシンの状態（symlink・ツール・OS パッケージ・ログインシェル）は全て mise の設定に宣言し、`mise bootstrap` で収束させる。同じ状態を手順書やスクリプトに二重に書かない
 - 端末のインストールの入口は `mise bootstrap` だけにする。開発リポジトリ（この dotfiles 以外）が宣言するツールだけは、そのリポジトリで `mise install` を実行して入れる
-- このリポジトリの検査のツールは mise で入れず、版を固定する。端末一式を入れない環境でも検査でき、端末の更新で検査の結果が変わらないようにするため。PyPI にあるものは `uv.lock`、無いものは `tools.json` に宣言する
+- このリポジトリの基本検査のツールは mise で入れず、版を固定する。端末一式を入れない環境でも検査でき、端末の更新で検査の結果が変わらないようにするため。PyPI にあるものは `uv.lock`、無いものは pnpm の `aqua:` で `pnpm-lock.yaml` に宣言する
 - 端末のツールのバージョンを動かす入口は `mise run update` だけにする。`mise run sync` は、マシンを pull した宣言に収束させるだけにする
 - OS 固有の処理は必要な箇所に閉じ込め、macOS / WSL の分岐を設定全体に持ち込まない
 - mise の役目は、マシンを同じ状態に揃えることと、言語の標準（uv・pnpm・go）で入れられないツールを開発リポジトリごとに入れて検査に使うことの 2 つにする
@@ -25,7 +25,7 @@
 
 - mise で入れるツールはバージョンを固定しない。lockfile の checksum が無いので、既存のリリースの asset が差し替えられると、差し替え後の asset が `minimum_release_age` を通り抜けて入ることは許容する
 - ツールは、できるだけ他の依存が無い形で入れる。その上で registry の短縮名を優先し、registry に無いものや依存が増えるものだけ backend を明示する
-- mise の宣言は `bootstrap.yml` で確かめ、必須の `lint` は mise に依存させない。端末のツールの取得の失敗で、関係の無い変更まで merge できなくなるのを防ぐため
+- 端末の検査は `bootstrap.yml` で走らせ、必須の `lint` は mise に依存させない。端末のツールの取得の失敗で、関係の無い変更まで merge できなくなるのを防ぐため
 - npm の配布物は、`npm:@playwright/cli` だけを例外として入れる。同梱の skill が案内する CLI が npm でしか配布されない。ブラウザも `postinstall` で取得し、CLI とバージョンを揃える。macOS に限る理由は [playwright-cli](claude-code.md#playwright-cli) にある
   - `pnpm add -g` はグローバルな node が要り、宣言も残らないので採らない。`pnpm dlx` は実行時に取得するので採らない
 - `.config/mise/config.toml` には、どのディレクトリでも使うものと、Go の開発セット（`go`・`gopls`・`golangci-lint`）を置く
@@ -49,13 +49,11 @@
 
 ## task と検査の入口
 
-- 検査は、必要な依存で 3 つに分ける。検査を動かすためだけに端末一式を入れずに済ませるため
+- 検査は、必要な依存で 2 つに分ける。検査を動かすためだけに端末一式を入れずに済ませるため
   - 基本検査（引数なし）: 端末の構築も、エディタや herdr の本体も要らないもの。迷ったらここに置く。置き場所を間違えると、依存が無い環境で失敗して気づける
-  - 拡張検査（`--all` で基本検査に加わる）: Neovim や herdr など、設定を読む本体を動かすもの
-  - 端末構築の検査（`--machine` で選ぶ）: mise を使って mise の宣言を調べるもの
+  - 端末の検査（`--machine` で選ぶ）: mise や Neovim など、設定を読む本体を動かすもの。版は固定せず、端末で実際に使う版で確かめる
 - 分類は `scripts/lint/` の中のディレクトリで表し、一覧をスクリプトに書かない。書き漏れた検査が、走らないまま成功に見えるのを防ぐため
-- 検査のツールは `.venv/bin` か `scripts/tools path` のパスで呼ぶ。PATH から探すと、固定した版が無いときに端末の別の版で動いてしまう
-- 検査はツールも plugin も取得しない。宣言と揃っていなければ、準備のコマンドを示して落とす。通信できない環境でも結果が変わらないようにするため
-- `scripts/tools` は GitHub のリリースにある少数の検査用ツールだけを扱う。複数の版の切り替えや汎用の宣言は足さず、端末の CLI も入れない。それが要るなら mise を使う
+- 基本検査のツールは `.venv/bin` と `node_modules/.bin` のパスで呼ぶ。PATH から探すと、固定した版が無いときに端末の別の版で動いてしまう
+- 基本検査はツールを取得しない。lock と揃っていなければ、準備のコマンドを示して落とす。通信できない環境でも結果が変わらないようにするため
 - 1 行のコマンドで済む検査は `scripts/lint/` にファイルを足さず、`scripts/check` に直接書く
 - `scripts/check` の検査は、待ち時間を減らすため全て同時に走らせる。互いの結果を変えないよう、リポジトリに書き込む検査や、他の検査の後に走る前提の検査は足さない

@@ -10,9 +10,7 @@
 .config/mise/config.*.local.toml
 
 .mise_cache/
-
-# scripts/prepare
-.tools/
+node_modules/
 
 .config/nvim/lua/local.lua
 

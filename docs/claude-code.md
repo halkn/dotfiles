@@ -102,7 +102,7 @@ Azure DevOps の PR コメントには `allow` の例外が届かない。書き
 
 - 読取は既定で閉じ、ツールが要る場所だけを `allowRead` で開ける。丸ごと開けて例外を列挙する形は、列挙から漏れたものが開いたままになるので取らない
 - 書込は、ツールが自分の状態を書く場所だけを開ける。他のプロセスが後で読み込んで実行する場所には開けない。skill の出力は作業ディレクトリに置く
-- `allowRead` を減らしたら `scripts/check --all --machine` を実行する。設定を読めなくなったツールはエラーを出さずに既定値で動くことが多い
+- `allowRead` を減らしたら `scripts/check` と `scripts/check --machine` を実行する。設定を読めなくなったツールはエラーを出さずに既定値で動くことが多い
 - `~/.claude` の下は、Bash に要るのに `blockReadsOutsideWorkingDirectories` が開け直さないものだけを `allowRead` に足す。セッションの transcript は開けず、要るときは `/add-dir` で足す
 - ツールの data / state ディレクトリは読取だけを開ける。インストール系の操作と `mise trust` が sandbox 内で失敗することは受け入れる
 - rule のパスは symlink を解決した実体のパスで書く。sandbox が実体のパスで判定するため。`~/.config` は実ディレクトリにし、中身をエントリごとに symlink にする
@@ -119,7 +119,6 @@ Azure DevOps の PR コメントには `allow` の例外が届かない。書き
 | `claude/` | Claude Code が読み込む・実行する。自己改変には人の確認を挟む。`.claude/settings*.json` も同じ理由で ask に置く |
 | `.config/git` | 書き換えた直後の `git push` で hook が sandbox の外で動き、人がレビューする間が無い |
 | `.config/herdr/plugins` | gitignore されていて `git status` に出ず、設定もコマンドを持ちうる |
-| `.tools/` | gitignore されていて `git status` に出ず、人が端末で検査を実行すると中のバイナリが sandbox の外で動く |
 
 塞いだパスを変える git の操作は sandbox 内で途中まで進んで失敗し、作業ツリーが新旧混在になる。そのため、`block-prompting-shapes.sh` が `git switch` / `checkout` / `merge` / `restore` を実行前に止める。見るのは、作業中のリポジトリが `.claude/settings.json` に宣言した `denyWrite` だけにする。判定できない形は実行させ、sandbox の失敗に任せる。
 

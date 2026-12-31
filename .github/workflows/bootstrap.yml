@@ -5,11 +5,12 @@ on:
     paths:
       - .config/bash/**
       - .config/mise/**
+      - .config/nvim/**
       - .github/workflows/bootstrap.yml
       - .miserc.toml
       - mise-tasks/**
       - mise.toml
-      - mise.workstation.toml
+      - mise.*.toml
       - scripts/check
       - scripts/fmt
       - scripts/lint/machine/**
@@ -51,7 +52,9 @@ jobs:
           # The runners share the anonymous rate limit.
           MISE_GITHUB_TOKEN: ${{ github.token }}
       - run: mise -C "$CLONE" bootstrap status --missing
-      - run: scripts/check --machine
+      # A failed plugin fetch leaves the Neovim tests waiting instead of exiting.
+      - run: mise exec -- scripts/check --machine
         working-directory: ${{ env.CLONE }}
+        timeout-minutes: 5
       # `status` covers neither the final hook nor what a new shell finds.
       - run: cd && env -i HOME="$HOME" TERM=xterm bash -lic 'claude --version && nvim --version'

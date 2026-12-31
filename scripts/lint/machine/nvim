@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# ~/.config may not link here. nvim/ is a copy, since nvim rewrites the plugin lock.
+XDG_CONFIG_HOME="$(mktemp -d "${TMPDIR:-/tmp}/lint-nvim.XXXXXX")" || exit 1
+export XDG_CONFIG_HOME
+trap 'rm -rf -- "$XDG_CONFIG_HOME"' EXIT
+ln -s "$PWD"/.config/* "$XDG_CONFIG_HOME/" && rm "$XDG_CONFIG_HOME/nvim" &&
+  cp -R .config/nvim "$XDG_CONFIG_HOME/" || exit 1
+export NVIM_LOG_FILE=/dev/null
+# Test the installed kago.nvim, not a local clone.
+unset KAGO_DEV
+
+# :runtime succeeds without a match, so a missing file has to fail first.
+# The tests save temporary files, whose undo files would go to the user's state directory.
+nvim --headless -i NONE \
+  -c 'set noundofile' \
+  -c 'lua if #vim.api.nvim_get_runtime_file("distro/tests/run.lua", false) == 0 then vim.cmd("1cquit") end' \
+  -c 'runtime distro/tests/run.lua'

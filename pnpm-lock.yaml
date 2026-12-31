@@ -1,0 +1,87 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependenciesMeta:
+      stylua:
+        tool: true
+    devDependencies:
+      stylua:
+        specifier: aqua:JohnnyMorganz/StyLua@^2.7.0
+        version: StyLua@aqua:JohnnyMorganz/StyLua@2.7.0
+
+packages:
+
+  StyLua@aqua:JohnnyMorganz/StyLua@2.7.0:
+    resolution:
+      type: variations
+      variants:
+        - resolution:
+            archive: zip
+            bin:
+              stylua: stylua
+            integrity: sha256-qr5T0C6PE6ihBaTUQPA1LLbrTyKYnzN8ebxe9lkneFY=
+            type: binary
+            url: https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-linux-x86_64-musl.zip
+          targets:
+            - cpu: x64
+              os: linux
+            - cpu: x64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: zip
+            bin:
+              stylua: stylua
+            integrity: sha256-xeS2JcSyxkuhK0PjrXYsN5yNYWEOFEUAwpo1VH64PDI=
+            type: binary
+            url: https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-linux-aarch64.zip
+          targets:
+            - cpu: arm64
+              os: linux
+            - cpu: arm64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: zip
+            bin:
+              stylua: stylua
+            integrity: sha256-wJZHz2xzsS+UO5QjUDZj5dyZO6mWL7hE5RVhaqpZXm0=
+            type: binary
+            url: https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-macos-x86_64.zip
+          targets:
+            - cpu: x64
+              os: darwin
+        - resolution:
+            archive: zip
+            bin:
+              stylua: stylua
+            integrity: sha256-NEkMxwnuy5Qyls1GBFgKcj2HXUVqYc90A4db/Unkhtw=
+            type: binary
+            url: https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-macos-aarch64.zip
+          targets:
+            - cpu: arm64
+              os: darwin
+        - resolution:
+            archive: zip
+            bin:
+              stylua: stylua.exe
+            integrity: sha256-E3cIdxr/64HK+ubxb9w0yMGAqZSPf7F4I3m8Ru3EPFA=
+            type: binary
+            url: https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-windows-x86_64.zip
+          targets:
+            - cpu: x64
+              os: win32
+            - cpu: arm64
+              os: win32
+    version: 2.7.0
+    hasBin: true
+
+snapshots:
+
+  StyLua@aqua:JohnnyMorganz/StyLua@2.7.0: {}

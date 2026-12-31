@@ -53,14 +53,13 @@ bad 'dotfiles にコマンドを置かない' "add bin/x '#!/usr/bin/env bash'"
 bad 'テストの test/claude/x_test.sh が無い' "add claude/hooks/x.sh '#!/usr/bin/env bash' 'set -euo pipefail'"
 bad 'テストの test/claude/open-worktree_test.sh が無い' 'git rm -qf test/claude/open-worktree_test.sh'
 bad 'テストの test/lint/layout_test.sh が無い' 'git rm -qf test/lint/layout_test.sh'
-bad 'テストの test/scripts/tools_test.sh が無い' 'git rm -qf test/scripts/tools_test.sh'
-bad '対象の scripts/x が無い' "add test/scripts/x_test.sh '#!/usr/bin/env bash'"
 bad '対象の scripts/lint/x が無い' "add test/lint/x_test.sh '#!/usr/bin/env bash'"
 bad 'テストの test/lint/machine/config_test.sh が無い' 'git rm -qf test/lint/machine/config_test.sh'
+bad 'テストの test/lint/machine/x_test.sh が無い' "add scripts/lint/machine/x '#!/usr/bin/env bash'"
 bad '対象の scripts/lint/machine/x が無い' "add test/lint/machine/x_test.sh '#!/usr/bin/env bash'"
-bad 'extended/ か machine/ に置く' "add scripts/lint/x/y '#!/usr/bin/env bash'"
-bad 'extended/ か machine/ に置く' "add scripts/lint/machine/x/y '#!/usr/bin/env bash'"
-bad 'scripts/test はこの名前だけを走らせる' "add test/lint/extended/nvim_test.sh '#!/usr/bin/env bash'"
+bad 'scripts/lint/machine/ に置く' "add scripts/lint/x/y '#!/usr/bin/env bash'"
+bad 'scripts/lint/machine/ に置く' "add scripts/lint/machine/x/y '#!/usr/bin/env bash'"
+bad 'scripts/test はこの名前だけを走らせる' "add test/lint/x/nvim_test.sh '#!/usr/bin/env bash'"
 bad 'scripts/test はこの名前だけを走らせる' "add test/claude/machine/x_test.sh '#!/usr/bin/env bash'"
 bad 'set -e は使わず' "add scripts/x.sh '#!/usr/bin/env bash' 'set -euo pipefail'"
 

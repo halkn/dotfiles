@@ -44,7 +44,10 @@
 実行したコマンドと出力。例:
 
 ```
-$ scripts/check --all --machine
+$ scripts/check
+（出力、または「グリーン」）
+
+$ scripts/check --machine
 （出力、または「グリーン」）
 ```
 

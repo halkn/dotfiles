@@ -15,8 +15,8 @@ this repository, and `.config/mise/config.toml` the tools used everywhere.
 | `.claude/` | Claude Code settings for working on this repository | — |
 | `mise.workstation.toml` | Links, OS packages, login shell and Claude Code; `.miserc.toml` selects it by default | — |
 | `mise.toml`, `mise-tasks/` | This repository's own tools, and the tasks below | — |
-| `pyproject.toml`, `uv.lock`, `tools.json` | The pinned tools for the checks | — |
-| `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository; CI runs all of them | — |
+| `pyproject.toml`, `uv.lock`, `package.json`, `pnpm-lock.yaml` | The pinned tools for the basic checks | — |
+| `scripts/` | Format (`scripts/fmt`) and check (`scripts/check`) this repository; CI runs both | — |
 | `test/` | Tests for the Claude Code hooks, the git `pre-push` hook and the lint rules | — |
 | `docs/` | [Design notes](docs/README.md) for changing this repository | — |
 | `.github/` | CI, Dependabot and the pull request template | — |
@@ -135,32 +135,22 @@ request conventions. It is written for coding agents and applies to people as
 well.
 
 The basic checks need no mise, so they also run in a cloud session or a plain
-clone. They use bash, git, jq, ripgrep with PCRE2 and uv:
+clone. They use bash, git, jq, ripgrep with PCRE2, uv and pnpm 12.26 or later:
 
 ```sh
 uv sync --locked
+pnpm install --frozen-lockfile
 scripts/check
 ```
 
 `uv sync` downloads from `pypi.org` and `files.pythonhosted.org`, and a Python
-from GitHub if there is none for uv to use. After that, `scripts/check` works
-offline. Without access to PyPI, `scripts/test` still runs the tests for the
-hooks and the lint rules; it is not a substitute for `scripts/check`.
+from GitHub if there is none for uv to use. `pnpm install` downloads StyLua from
+GitHub. After that, `scripts/check` works offline. Without access to them,
+`scripts/test` still runs the tests for the hooks and the lint rules; it is not
+a substitute for `scripts/check`.
 
-`scripts/check --all` adds the checks that run Neovim, StyLua, EmmyLua and herdr.
-They need macOS on arm64 or Linux on x86_64, and unzip:
+`scripts/check --machine` runs mise and Neovim on their configuration, so it
+needs a machine set up with `mise bootstrap`.
 
-```sh
-scripts/prepare
-scripts/check --all
-```
-
-`scripts/prepare` runs `uv sync --locked`, then downloads the tools and the
-Neovim plugins from GitHub into `.tools/`, apart from the ones you use. Run it
-again when `tools.json` or `.config/nvim/nvim-pack-lock.json` changes.
-
-`scripts/check --machine` checks the mise configuration, so it needs mise.
-
-Dependabot updates `uv.lock`; by hand, it is `uv lock --upgrade`. For
-`tools.json`, run `scripts/tools update`, which needs `gh` and takes
-releases that are at least a day old, then `scripts/prepare`.
+Dependabot updates `uv.lock`; by hand, it is `uv lock --upgrade`. StyLua is
+updated by hand, with `pnpm update --latest`.

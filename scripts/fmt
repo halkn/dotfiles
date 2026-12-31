@@ -4,14 +4,13 @@ set -uo pipefail
 # shuck's cache path is relative (docs/shell.md), so every tool runs from the root.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
-check='' all=0 machine=0 rumdl=fmt
+check='' machine=0 rumdl=fmt
 for arg in "$@"; do
   case $arg in
     --check) check=--check rumdl=check ;;
-    --all) all=1 ;;
     --machine) machine=1 ;;
     *)
-      echo '使い方: scripts/fmt [--check] [--all] [--machine]' >&2
+      echo '使い方: scripts/fmt [--check] [--machine]' >&2
       exit 2
       ;;
   esac
@@ -24,7 +23,7 @@ step() {
   "$@" || failed+=("$name")
 }
 
-if ((all || !machine)); then
+if ((!machine)); then
   # A stale .venv would still run. scripts/check relies on this too: it runs its other .venv tools
   # regardless, but fails with this step. --frozen, not --locked, which resolves again and so fails
   # when a user's uv settings name another index; CI's uv sync --locked compares pyproject.toml.
@@ -37,15 +36,15 @@ if ((all || !machine)); then
     echo '.venv を使えない（原因は上の uv の出力）。古いか無いなら UV_PROJECT_ENVIRONMENT=.venv uv sync --locked を実行する' >&2
     failed+=(.venv)
   fi
-fi
-if ((all)); then
-  if stylua="$(scripts/tools path stylua)"; then
-    step stylua "$stylua" ${check:+"$check"} .config/nvim
+  # pnpm leaves a copy of the lockfile it installed. Asking pnpm itself needs write access to its
+  # store, which the Claude Code sandbox does not give.
+  if cmp -s pnpm-lock.yaml node_modules/.pnpm/lock.yaml; then
+    step stylua node_modules/.bin/stylua ${check:+"$check"} .config/nvim
   else
-    failed+=(stylua)
+    echo 'node_modules が無いか pnpm-lock.yaml と揃っていない。pnpm install --frozen-lockfile を実行する' >&2
+    failed+=(node_modules)
   fi
-fi
-if ((machine)); then
+else
   # `mise fmt` skips the file of an environment that is not selected, so select them all.
   MISE_ENV="$(git ls-files 'mise.*.toml' | sed 's/^mise\.//; s/\.toml$//' | paste -sd, -)"
   export MISE_ENV
