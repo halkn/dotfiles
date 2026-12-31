@@ -20,7 +20,7 @@
 ## Verification
 
 - 変更したら `scripts/fmt`、`scripts/check` の順に実行する。手元の端末では、続けて `scripts/fmt --machine`、`scripts/check --machine` も実行する
-- `node_modules` が無いか古いときは、手元の端末ではユーザーに `! pnpm install --frozen-lockfile` を頼む。クラウドのセッションでは自分で実行する。`pnpm --version` が 12.26 より古ければ、先に `npm install -g pnpm@12` で上げる
+- `node_modules` が無いか古いときは、手元の端末ではユーザーに `! pnpm install --frozen-lockfile` を頼む。クラウドのセッションでは自分で実行する
 - 他のツールが無いとき、手元の端末ではユーザーに `mise bootstrap` を頼む。クラウドのセッションでは `--machine` を使わず、mise と Neovim の設定の検査は PR の CI の結果で確かめる
 - クラウドのセッションで直した変更は macOS で確かめていないので、PR 本文の「範囲外 / 既知の問題」にそう書く
 
