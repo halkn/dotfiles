@@ -15,7 +15,6 @@ herdr = "latest"
 "github:HalFrgrd/flyline" = "latest"
 
 ripgrep = "latest"
-fd = "latest"
 fzf = "latest"
 eza = "latest"
 jq = "latest"
