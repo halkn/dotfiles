@@ -13,7 +13,7 @@
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
     "kago.nvim": {
-      "rev": "1a3cafbb6c0ec433da3d4ee970dc4b69ab59f540",
+      "rev": "08e2ecc272ac4cb47355e439ce72e2a582f03433",
       "src": "https://github.com/halkn/kago.nvim"
     },
     "kanagawa.nvim": {
